@@ -62,6 +62,11 @@ DEVELOPER_LABELS = ("결과는 검토·승인한 뒤 저장할 수 있습니다.
 
 
 def developer_mode():
+    """개발·평가 화면으로 열지 알려 준다.
+
+    입력: 없음(환경 변수 GENAI_STUDIO_DEVELOPER=1 또는 실행 인자 --developer를 본다).
+    반환: bool — 개발 화면이면 True, 사용자 화면이면 False.
+    """
     return os.environ.get("GENAI_STUDIO_DEVELOPER") == "1" or "--developer" in sys.argv
 
 
@@ -98,6 +103,11 @@ class ProductFlow:
     """작업실 제어(StudioController)에 얹는 사용자 화면. 개발 화면 위젯은 지우지 않고 숨긴다."""
 
     def __init__(self, studio):
+        """사용자 화면의 흐름을 작업실에 붙인다: 버튼을 이 흐름의 동작에 다시 연결하고, 숨길 개발용 칸을 정하고, 입력 카드들을 만든다.
+
+        입력: studio — 작업 제어기(StudioController). 주 창은 studio.window로 얻는다.
+        반환: 없음.
+        """
         self.studio, self.window = studio, studio.window
         w = self.window
         self.identity = self.character = self.garment = None
@@ -197,11 +207,21 @@ class ProductFlow:
         self.scene_input.textChanged.connect(lambda *_: self.hand_approved.setChecked(False))
 
     def pick_hand_reference(self):
+        """손·손목 참고 그림을 고르게 하고 등록한다.
+
+        입력: 없음(파일은 선택 창에서 고른다).
+        반환: 없음. 취소하면 그대로 둔다.
+        """
         path, _ = QFileDialog.getOpenFileName(self.window, "검토한 손·손목 그림 선택", "", "그림 (*.png *.jpg *.jpeg *.webp)")
         if path:
             self.set_hand_reference(path)
 
     def set_hand_reference(self, path):
+        """손 참고 그림을 등록하거나 해제한다. 승인 체크는 항상 풀린다.
+
+        입력: path — 그림 경로. 비어 있으면 해제.
+        반환: 없음.
+        """
         self.hand_reference_path = Path(path) if path else None
         self.hand_approved.setChecked(False)
         self.hand_label.setText(str(self.hand_reference_path) if path else "선택 없음")
@@ -398,6 +418,11 @@ class ProductFlow:
         self.garment_timer.start()
 
     def collect_garment_check(self):
+        """뒤에서 돌린 의상 확인이 끝났는지 보고, 끝났으면 결과를 간직하고 화면에 알린다(타이머가 주기적으로 부른다).
+
+        입력: 없음.
+        반환: 없음. 확인에 실패해도 생성은 막지 않는다. 그사이 입력이 바뀌었으면 화면에는 표시하지 않는다.
+        """
         if self.garment_future is None:
             self.garment_timer.stop()
             return
@@ -418,6 +443,11 @@ class ProductFlow:
             self.show_garment_check(warnings)
 
     def show_garment_check(self, warnings):
+        """의상 확인에서 나온 주의 글을 카드에 보여 준다.
+
+        입력: warnings — 주의 목록(항목마다 "message"가 있는 dict). 없거나 비면 카드를 숨긴다.
+        반환: 없음.
+        """
         message = " ".join(w["message"] for w in warnings or [])
         self.garment_note.setText(message)
         self.garment_card.setVisible(bool(message))
@@ -458,10 +488,20 @@ class ProductFlow:
         return combo
 
     def adult_toggled(self, checked):
+        """성인 확인 체크가 바뀌면, 어느 캐릭터 그림에 대한 확인인지 함께 적어 둔다.
+
+        입력: checked — 체크했으면 True.
+        반환: 없음.
+        """
         self.adult_for = str(self.window.style_path) if checked and self.window.style_path else None
         self.inputs_changed()
 
     def adult_confirmed(self):
+        """지금 고른 캐릭터에 대해 성인 확인이 되어 있는지 알려 준다.
+
+        입력: 없음.
+        반환: bool — 체크되어 있고 그 확인이 지금 캐릭터 그림에 대한 것이면 True.
+        """
         return (
             self.adult_check.isChecked()
             and self.adult_for is not None
@@ -580,6 +620,11 @@ class ProductFlow:
         return problem
 
     def inputs_changed(self):
+        """입력이 바뀔 때마다 부른다. 캐릭터가 바뀌었으면 성인 확인을 풀고, 화면과 상태 글을 다시 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.adult_check.isChecked() and self.adult_for != str(self.window.style_path):
             self.adult_check.blockSignals(True)          # 다른 캐릭터를 골랐으면 확인을 푼다
             self.adult_check.setChecked(False)
@@ -625,6 +670,12 @@ class ProductFlow:
     # 흐름
 
     def start(self):
+        """'이미지 생성'을 눌렀을 때의 시작점. 조건을 확인하고 실행 폴더를 만든 뒤 캐릭터 분석을 뒤에서 시작한다.
+
+        입력: 없음(화면에서 고른 캐릭터·의상·성별·후보 수·장면을 읽는다).
+        반환: 없음. 실행 중이거나 캐릭터·성인 확인이 없거나 장면 입력에 문제가 있으면 시작하지 않는다.
+        흐름: 모델 확인 → 실행 폴더 생성 → 장면·메모리 상태·성인 확인 기록 저장 → 캐릭터 분석(끝나면 analysis_ready).
+        """
         s, w = self.studio, self.window
         if (
             s.task is not None
@@ -679,6 +730,11 @@ class ProductFlow:
                  self.analysis_ready, on_error=self.failed)
 
     def analysis_ready(self, analysis):
+        """캐릭터 분석이 끝나면 이어서 그림 생성을 뒤에서 시작한다.
+
+        입력: analysis — 캐릭터 분석 결과.
+        반환: 없음. 생성이 끝나면 done, 실패하면 failed가 불린다.
+        """
         s = self.studio
         s.analysis = analysis
         self.identity = ident = auto_identity(self.character, analysis, s.memory())
@@ -687,6 +743,11 @@ class ProductFlow:
         directory = s.run_directory / "flux"
 
         def operation(cancel, progress):
+            """뒤에서 도는 생성 작업 본체(run_style_redraw 호출).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: run_style_redraw의 결과(dict).
+            """
             from genai_lab.style_redraw_pipeline import run_style_redraw
             progress(f"상태: 이미지 만드는 중 · 후보 {count}장")
 
@@ -701,6 +762,11 @@ class ProductFlow:
         s.launch(operation, self.done, on_error=self.failed)
 
     def done(self, outcome):
+        """생성이 끝났을 때 후보 목록과 미리보기를 채운다.
+
+        입력: outcome — 생성 결과(dict). "state"가 "review_pending"이어야 성공.
+        반환: 없음. 성공이 아니면 failed로 넘긴다. 인체·귀·옷 검사에 걸린 후보는 이름에 표시하고 이유를 도움말로 단다.
+        """
         from genai_lab.style_redraw_results import StyleRedrawResults
         self.timer.stop()
         s, w = self.studio, self.window
@@ -749,10 +815,20 @@ class ProductFlow:
         s.discard()
 
     def failed(self, error, details=""):
+        """미리보기 확인 타이머를 멈추고 작업실의 오류 안내로 넘긴다.
+
+        입력: error — 일어난 예외, details — 자세한 내용(글).
+        반환: 없음.
+        """
         self.timer.stop()
         self.studio.fail(error, details)
 
     def reject(self):
+        """지금 후보를 거절하고, 고른 이유를 반영해 같은 시드로 다시 만든다.
+
+        입력: 없음(이유는 선택 창에서 고른다).
+        반환: 없음. 취소하면 그대로 둔다. 다시 만들기에 실패하면 이전 후보 화면으로 되돌린다.
+        """
         from genai_lab.style_redraw_pipeline import REJECTION_INSTRUCTIONS, retry_rejected_candidate
         s, w = self.studio, self.window
         if s.task or not w.reject_candidate_button.isEnabled():
@@ -771,12 +847,22 @@ class ProductFlow:
         self.timer.start()
 
         def failed(error, details=""):
+            """다시 만들기에 실패했을 때 오류를 알리고 이전 후보와 실행 폴더로 되돌린다.
+
+            입력: error — 일어난 예외, details — 자세한 내용(글).
+            반환: 없음.
+            """
             self.failed(error, details)
             s.results, s.run_directory = previous, parent_directory
             w.candidate_preview.setPixmap(QPixmap(str(previous.current_path)))
             s.controls()
 
         def complete(outcome):
+            """다시 만든 결과를 받는다. 후보가 없으면 실패로 처리하고, 있으면 done으로 넘긴다.
+
+            입력: outcome — 다시 만든 결과(dict).
+            반환: 없음.
+            """
             if outcome.get("state") != "review_pending":
                 failed(RuntimeError(outcome.get("message", "수정 후보가 없습니다.")))
                 return
@@ -784,6 +870,11 @@ class ProductFlow:
             self.done(outcome)
 
         def operation(cancel, progress):
+            """뒤에서 도는 다시 만들기 본체(retry_rejected_candidate 호출).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: retry_rejected_candidate의 결과(dict).
+            """
             progress(f"거절한 후보를 같은 시드 {previous.candidate['seed']}로 수정하고 있습니다.")
             return retry_rejected_candidate(previous, reason, directory, s.runtime, cancelled=cancel)
 
@@ -809,6 +900,11 @@ class ProductFlow:
     # 2D 라이브
 
     def stop_live_preview(self):
+        """미리보기 칸에서 재생 중인 움직이는 그림을 멈추고 뗀다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.live_movie is not None:
             self.live_movie.stop()
             self.window.candidate_preview.setMovie(None)
@@ -828,6 +924,11 @@ class ProductFlow:
         return self.live_source
 
     def start_live(self):
+        """고른 그림으로 5초짜리 움직이는 그림(2D 라이브) 만들기를 뒤에서 시작한다.
+
+        입력: 없음(대상 그림은 selected_live_source로 정한다).
+        반환: 없음. 실행 중이거나 대상 그림이 없으면 시작하지 않는다. 준비에 실패하면 안내만 하고 화면은 그대로 둔다.
+        """
         s, w = self.studio, self.window
         source = self.selected_live_source()
         if (
@@ -858,6 +959,11 @@ class ProductFlow:
         w.status_label.setText("상태: 2D 라이브 준비 중")
 
         def operation(cancel, progress):
+            """뒤에서 도는 움직이는 그림 생성 본체(run_live_illustration 호출).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: run_live_illustration의 결과(dict).
+            """
             from genai_lab.live_illustration.pipeline import run_live_illustration
             return run_live_illustration(source["image"], directory, runtime, seconds=5, style_lora_weight=source["style_lora_weight"],
                                          cancelled=cancel, progress=lambda stage: progress("상태: " + LIVE_STAGES.get(stage, stage)))
@@ -865,6 +971,11 @@ class ProductFlow:
         s.launch(operation, self.live_done, on_error=lambda error, details="": self.live_failed(error, details))
 
     def live_done(self, outcome):
+        """움직이는 그림 생성이 끝났을 때 결과를 재생하거나 상태를 알린다.
+
+        입력: outcome — 결과(dict). "state"가 "done"·"needs_review"면 성공, "cancelled"면 취소, 그 밖은 실패.
+        반환: 없음.
+        """
         w = self.window
         state = (outcome or {}).get("state")
         if state == "cancelled":

@@ -29,10 +29,20 @@ from genai_lab.app_home import app_home, runtime_python
 
 
 def digest(path):
+    """파일 내용의 SHA-256 값을 구한다.
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 글자 64자.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def record(path, value):
+    """값을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸).
+
+    입력: path — 저장할 파일 경로, value — JSON으로 바꿀 수 있는 값.
+    반환: 없음.
+    """
     Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -69,6 +79,11 @@ class StudioRuntime:
     garment_warnings: GarmentWarningSettings = field(default_factory=GarmentWarningSettings.load)
 
     def __post_init__(self):
+        """만들어진 설정 값이 올바른지 확인한다.
+
+        입력: 없음.
+        반환: 없음. 머리 작업 시간 한도가 양의 유한값이 아니거나 켜고 끄는 설정이 bool이 아니면 ValueError.
+        """
         import math
         if (
             not isinstance(self.head_paste_timeout, (int, float))
@@ -82,6 +97,11 @@ class StudioRuntime:
 
     @classmethod
     def from_environment(cls):
+        """실행 설정을 만든다. 환경 변수 GENAI_STUDIO_RUNTIME이 가리키는 JSON 파일이 있으면 그 값으로, 없으면 기본값으로.
+
+        입력: 없음.
+        반환: StudioRuntime.
+        """
         config = os.environ.get("GENAI_STUDIO_RUNTIME")
         if not config:
             return cls()
@@ -114,6 +134,11 @@ class StudioRuntime:
 
 
 def cpu_process(command, log, cancelled, timeout):
+    """분석 프로그램을 GPU 없이 따로 실행하고 끝날 때까지 기다린다. 출력은 기록 파일에 쓴다.
+
+    입력: command — 실행할 명령(목록), log — 출력을 쓸 기록 파일 경로, cancelled — 취소 여부를 알려 주는 함수, timeout — 시간 한도(초).
+    반환: 없음. 취소하면 OnePassCancelled, 시간 초과나 실패면 RuntimeError(기록 파일 위치를 알려 준다).
+    """
     env = child_environment(CUDA_VISIBLE_DEVICES="", ONNX_MODE="cpu")     # 필요한 이름만 넘기고 오프라인 고정(D-170)
     with Path(log).open("wb") as output:
         process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, env=env,
@@ -297,6 +322,11 @@ def long_hair_notice(summary):
 class StudioResults:
     """사용자 검토·내보내기 기록을 분리한다. 원본 검사 근거를 바꾸지 않는다."""
     def __init__(self, batch, *, appendage_review_required=False):
+        """생성 묶음에서 사용자 검토 화면이 쓸 상태(후보별 배경·마무리·머리 붙이기 기록)를 만든다.
+
+        입력: batch — 생성 묶음(candidates와 directory가 있다), appendage_review_required — 꼬리·귀 확인을 꼭 받아야 하면 True.
+        반환: 없음. 후보가 없거나 자동 머리 결과 수가 후보 수와 다르면 ValueError.
+        """
         if not batch.candidates:
             raise ValueError("완료된 후보가 없습니다.")
 
@@ -332,6 +362,11 @@ class StudioResults:
         self.persist()
 
     def persist(self, **extra):
+        """지금의 선택·승인·보기 상태를 실행 폴더의 user-review.json에 저장한다.
+
+        입력: extra — 기록에 함께 넣을 값(이름=값).
+        반환: 없음.
+        """
         record(self.batch.directory / "user-review.json", {
             "status": self.status, "selected": self.selected,
             "head_view": self.head_view, "auto_head": self.auto_head, "rejections": self.rejections,
@@ -359,6 +394,11 @@ class StudioResults:
             return {"status": "unavailable", "informational_only": True}
 
     def select(self, index):
+        """후보를 바꿔 고른다. 꼬리 편집·선택 마무리·승인 상태를 모두 풀고 기록을 다시 저장한다.
+
+        입력: index — 후보 번호(0부터).
+        반환: 없음. 없는 번호면 ValueError.
+        """
         if not 0 <= index < len(self.batch.candidates):
             raise ValueError("후보 번호 오류")
 
@@ -372,14 +412,26 @@ class StudioResults:
 
     @property
     def candidate(self):
+        """지금 고른 후보.
+
+        반환: 생성 묶음의 후보 하나.
+        """
         return self.batch.candidates[self.selected]
 
     @property
     def raw_path(self):
+        """지금 고른 후보의 처음 생성된 그림(뒤처리 전) 경로.
+
+        반환: Path.
+        """
         return self.candidate.raw.path if self.two_pass else self.candidate.path
 
     @property
     def basis_path(self):
+        """꼬리 편집을 뺀, 지금 보기 기준의 결과 그림 경로(선택 마무리 → 머리 붙이기 → 원래 결과 순으로 고른다).
+
+        반환: Path.
+        """
         if self.optional_finishing:
             return Path(self.optional_finishing["product_file"])
         if self.active_head and not self.show_before_head:
@@ -389,6 +441,10 @@ class StudioResults:
 
     @property
     def original_basis_path(self):
+        """머리 붙이기·선택 마무리 전의 결과 그림 경로(배경 정리본 → 마무리본 → 생성 그림 순으로 있는 것).
+
+        반환: Path.
+        """
         if self.two_pass:
             return self.candidate.path
 
@@ -407,10 +463,18 @@ class StudioResults:
 
     @property
     def head_view(self):
+        """지금 어느 머리 상태를 보고 있는지.
+
+        반환: str — "before"(붙이기 전) 또는 "pasted"(붙인 뒤).
+        """
         return "before" if self.show_before_head or not self.active_head else "pasted"
 
     @property
     def head_notice(self):
+        """자동 머리 붙이기에 대한 안내 글.
+
+        반환: str — 자동 머리 처리가 없으면 빈 글, 건너뛰었으면 그 이유.
+        """
         if not self.auto_head:
             return ""
 
@@ -438,6 +502,10 @@ class StudioResults:
 
     @property
     def head_paste_unavailable_reason(self):
+        """머리 붙이기를 지금 쓸 수 없는 이유.
+
+        반환: str — 쓸 수 있으면 빈 글.
+        """
         if not self.two_pass:
             return "원본 비율 참고로 만든 결과에서만 사용할 수 있습니다."
         if self.auto_head:
@@ -479,6 +547,10 @@ class StudioResults:
 
     @property
     def finishing_unavailable_reason(self):
+        """고화질 마무리를 지금 쓸 수 없는 이유.
+
+        반환: str — 쓸 수 있으면 빈 글.
+        """
         if self.tail_edit:
             return "꼬리를 고친 뒤에는 고화질 마무리를 적용할 수 없습니다."
         if self.optional_finishing or self.finishings[self.selected]:
@@ -532,13 +604,26 @@ class StudioResults:
 
     @property
     def active_finishing(self):
+        """지금 결과에 적용된 마무리 기록(선택 마무리가 있으면 그것, 없으면 생성 때의 것).
+
+        반환: dict 또는 None.
+        """
         return self.optional_finishing["finishing"] if self.optional_finishing else self.finishings[self.selected]
 
     @property
     def active_background(self):
+        """지금 결과에 적용된 배경 정리 기록(선택 마무리가 있으면 그것, 없으면 생성 때의 것).
+
+        반환: dict 또는 None.
+        """
         return self.optional_finishing["background"] if self.optional_finishing else self.backgrounds[self.selected]
 
     def adopt_finishing(self, directory):
+        """따로 돌린 고화질 마무리 결과를 지금 후보의 결과로 받아들인다. 승인 상태는 풀린다.
+
+        입력: directory — 마무리 결과 폴더.
+        반환: 없음. 마무리를 쓸 수 없는 상태면 ValueError. 저장에 실패하면 이전 상태로 되돌리고 예외를 그대로 올린다.
+        """
         from genai_lab.studio_optional_finishing import finishing_info
         if self.finishing_unavailable_reason:
             raise ValueError(self.finishing_unavailable_reason)
@@ -557,6 +642,10 @@ class StudioResults:
 
     @property
     def background_notice(self):
+        """배경 정리·마무리 상태에 대한 안내 글.
+
+        반환: str.
+        """
         if self.optional_finishing:
             return "고화질 마무리·흰 배경 정리 완료 · 눈색과 장식을 직접 확인해 주세요."
         if self.two_pass:
@@ -570,9 +659,18 @@ class StudioResults:
 
     @property
     def current_path(self):
+        """지금 화면에 보이는 결과 그림 경로(꼬리 편집을 채택했으면 그 결과, 아니면 basis_path).
+
+        반환: Path.
+        """
         return Path(self.tail_edit["directory"]) / "product.png" if self.tail_edit else self.basis_path
 
     def verify_basis(self):
+        """지금 보기 기준의 결과 그림과 기록이 만든 때와 같은지 확인한다(머리 붙이기·선택 마무리 포함).
+
+        입력: 없음.
+        반환: str — 기준 결과 그림의 SHA-256. 그림이나 기록이 바뀌었으면 ValueError.
+        """
         before_sha = self.verify_original_basis()
         if self.active_head and not self.show_before_head:
             from genai_lab.studio_head_paste import head_product_info
@@ -593,6 +691,11 @@ class StudioResults:
         return before_sha
 
     def verify_original_basis(self):
+        """머리 붙이기·선택 마무리 전의 결과 그림과 기록이 만든 때와 같은지 확인한다.
+
+        입력: 없음.
+        반환: str — 그 결과 그림의 SHA-256. 그림이나 기록이 바뀌었으면 ValueError.
+        """
         raw_sha = self.verify_original()
         if self.two_pass:
             data = json.loads(self.candidate.record_path.read_text(encoding="utf-8"))
@@ -635,6 +738,11 @@ class StudioResults:
         return self.finishings[self.selected]["finished_sha256"] if self.finishings[self.selected] else raw_sha
 
     def verify_original(self):
+        """처음 생성된 그림이 정상 완료 기록과 같은 파일인지 확인한다.
+
+        입력: 없음.
+        반환: str — 처음 생성된 그림의 SHA-256. 기록이 완료 상태가 아니거나 그림이 바뀌었으면 ValueError.
+        """
         candidate = self.candidate.raw if self.two_pass else self.candidate
         data = json.loads(candidate.record_path.read_text(encoding="utf-8"))
         if not data.get("valid") or not data.get("completed") or digest(candidate.path) != data.get("raw_sha256"):
@@ -643,6 +751,11 @@ class StudioResults:
         return data["raw_sha256"]
 
     def verify_current(self):
+        """지금 화면에 보이는 결과(꼬리 편집 포함)가 기록과 같은지 확인한다.
+
+        입력: 없음.
+        반환: str — 지금 결과 그림의 SHA-256. 바뀌었으면 ValueError.
+        """
         original_sha = self.verify_basis()
         if self.tail_edit:
             from genai_lab.qwen_tail_edit import tail_product_info
@@ -654,6 +767,11 @@ class StudioResults:
         return original_sha
 
     def adopt_tail_edit(self, directory):
+        """따로 돌린 꼬리 편집 결과를 지금 후보의 결과로 받아들인다. 승인 상태는 풀린다.
+
+        입력: directory — 꼬리 편집 결과 폴더.
+        반환: 없음.
+        """
         from genai_lab.qwen_tail_edit import tail_product_info
         info = tail_product_info(directory, self.verify_basis())
         self.tail_edit = info
@@ -663,6 +781,11 @@ class StudioResults:
         self.persist()
 
     def approve(self, checks):
+        """사용자가 확인 항목을 모두 체크했을 때 지금 결과를 승인한다.
+
+        입력: checks — 확인 항목(dict). "character"·"garment"·"exposure"가 모두 True여야 하고, 꼬리·귀 확인이 필요한 결과면 "appendages"도 있어야 한다.
+        반환: 없음. 항목이 빠졌거나 체크하지 않은 것이 있으면 ValueError. 승인한 그림의 SHA-256을 기록한다.
+        """
         required = {"character", "garment", "exposure"}
         if self.appendage_review_required:
             required.add("appendages")
@@ -675,6 +798,11 @@ class StudioResults:
         self.persist()
 
     def export(self, destination):
+        """승인한 결과를 PNG로 저장하고, 옆에 검토 기록(.review.json)을 함께 쓴다.
+
+        입력: destination — 저장할 PNG 경로.
+        반환: Path — 저장한 PNG 경로(저장하다 실패하면 이번에 만든 파일은 지운다). 승인하지 않았거나 승인 뒤 그림이 바뀌었거나 PNG가 아니면 ValueError, 같은 이름의 파일이 있으면 FileExistsError.
+        """
         if self.status != "user_approved" or self.verify_current() != self.approved_sha:
             raise ValueError("현재 결과를 먼저 확인해 주세요.")
 

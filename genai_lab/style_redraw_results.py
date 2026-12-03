@@ -10,6 +10,11 @@ from genai_lab.style_redraw_anatomy import candidate_anatomy, require_reviewable
 
 
 def _sha(path):
+    """파일 내용의 SHA-256 값을 구한다.
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 글자 64자.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
@@ -24,6 +29,12 @@ class StyleRedrawResults:
     background_notice = "배경·자세는 장면 문장으로 FLUX가 그립니다. 실제 반영을 확인해 주세요."
 
     def __init__(self, outcome):
+        """생성 결과에서 사용자가 고를 수 있는 후보 목록을 만든다.
+
+        입력: outcome — 생성 결과(dict). "state"가 "review_pending"이어야 하고 "candidates"에 후보 그림 경로가 있어야 한다.
+        반환: 없음. 후보가 없거나 검사 때문에 고를 수 있는 후보가 하나도 없으면 ValueError.
+        흐름: generation.json에서 후보별 검사 기록을 읽음 → 검토할 수 있는 후보만 남김 → 문제 표시가 없는 첫 후보를 기본 선택.
+        """
         if outcome.get("state") != "review_pending":
             raise ValueError(outcome.get("message") or "후보가 없습니다.")
 
@@ -54,13 +65,26 @@ class StyleRedrawResults:
 
     @property
     def candidate(self):
+        """지금 고른 후보.
+
+        반환: dict — 그림 경로("path"), 시드("seed"), 검사 기록 등.
+        """
         return self.candidates[self.selected]
 
     @property
     def current_path(self):
+        """지금 고른 후보의 그림 파일 경로.
+
+        반환: Path.
+        """
         return Path(self.candidate["path"])
 
     def verify_current(self):
+        """지금 고른 후보 그림이 생성 때와 같은 파일인지 확인한다.
+
+        입력: 없음.
+        반환: str — 그림의 SHA-256. 검토할 수 없는 후보이거나 그림이 바뀌었으면 ValueError.
+        """
         require_reviewable(self.candidate)
         digest = _sha(self.current_path)
         if digest != self.candidate["sha256"]:
@@ -69,6 +93,11 @@ class StyleRedrawResults:
         return digest
 
     def select(self, index):
+        """후보를 바꿔 고른다. 다른 후보로 바꾸면 승인 상태가 풀리고 기록을 다시 저장한다.
+
+        입력: index — 후보 번호(0부터).
+        반환: 없음. 없는 번호이거나 그림이 바뀌었으면 ValueError.
+        """
         if not 0 <= index < len(self.candidates):
             raise ValueError("없는 후보입니다.")
         if index != self.selected:
@@ -86,6 +115,11 @@ class StyleRedrawResults:
 
     @property
     def head_notice(self):
+        """지금 고른 후보에 대해 화면 상태 줄에 보여 줄 안내 글을 만든다.
+
+        입력: 없음.
+        반환: str — 후보 번호·시드와, 사람이 직접 확인해야 할 점(인체 검사 근거, 화면 밖으로 잘림 등)을 이어 붙인 글.
+        """
         c = self.candidate
         label = f"후보 {self.selected + 1}/{len(self.candidates)}" + (
             f" (seed {c['seed']})" if c["seed"] is not None else f" ({c['variant']})"
@@ -156,6 +190,11 @@ class StyleRedrawResults:
                 + " 자동 표시는 품질 판정이 아닙니다.")
 
     def user_rejected(self):
+        """지금 고른 후보를 사용자가 거절한 기록이 있는지 알려 준다.
+
+        입력: 없음.
+        반환: bool.
+        """
         return any(self.directory.glob(f"rejected-{self.candidate['sha256']}-*.json"))
 
     def approve_saved_by_user(self):
@@ -169,6 +208,11 @@ class StyleRedrawResults:
         self.persist()
 
     def persist(self, **extra):
+        """지금의 선택·승인 상태를 실행 폴더의 user-review.json에 저장한다.
+
+        입력: extra — 기록에 함께 넣을 값(이름=값).
+        반환: 없음.
+        """
         record = dict(mode="style_redraw", status=self.status, selected=self.selected, candidate=self.candidate,
                       approved_sha256=self.approved_sha, checks=self.checks, **extra)
         (self.directory / "user-review.json").write_text(
@@ -176,6 +220,11 @@ class StyleRedrawResults:
         )
 
     def export(self, destination):
+        """승인한 후보를 AI 생성 표시가 든 PNG로 저장하고, 옆에 검토 기록(.review.json)을 함께 쓴다.
+
+        입력: destination — 저장할 PNG 경로.
+        반환: Path — 저장한 PNG 경로(저장하다 실패하면 이번에 만든 파일은 지운다). 승인하지 않았거나 PNG가 아니면 ValueError, 같은 이름의 파일이 있으면 FileExistsError.
+        """
         if self.user_rejected() or self.status != "user_approved" or self.verify_current() != self.approved_sha:
             raise ValueError("현재 결과를 먼저 승인해 주세요.")
 

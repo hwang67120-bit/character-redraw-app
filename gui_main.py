@@ -39,6 +39,12 @@ class GenAILabWindow(LegacyWorkflowWindow):
     """작업실 창. 지금 화면(사용자 화면·개발 화면)이 쓰는 메서드만 여기 두고, 예전 SDXL 생성 연쇄는
     LegacyWorkflowWindow(genai_lab/legacy_gui_workflow.py, QMainWindow 하위 클래스)에서 상속한다."""
     def __init__(self):
+        """주 창을 만든다: 상태 변수를 비우고, 작업실 화면과 작업 제어기를 붙인다.
+
+        입력: 없음.
+        반환: 없음. 상태는 self에 둔다(캐릭터 그림은 style_path, 의상 그림은 selected_outfit_path).
+        흐름: 상태 변수 초기화 → build_studio로 화면 구성 → StudioController 연결 → 개발 모드가 아니면 ProductFlow(사용자 화면) 연결.
+        """
         super().__init__()
 
         # 생성 엔진 및 설정 저장 변수
@@ -111,6 +117,11 @@ class GenAILabWindow(LegacyWorkflowWindow):
             self.studio.product = ProductFlow(self.studio)
 
     def open_qwen_pose_editor(self):
+        """설정·완성 이미지·골격 파일을 차례로 고르게 한 뒤 Qwen 자세 편집 창을 연다.
+
+        입력: 없음(파일은 선택 창에서 고른다).
+        반환: 없음. 다른 작업이 실행 중이거나 파일 선택을 취소하면 아무것도 하지 않는다. 준비에 실패하면 경고 창만 띄운다.
+        """
         if hasattr(self, "studio") and self.studio.occupied:
             QMessageBox.information(self, "작업 확인", "현재 작업을 마치거나 결과를 저장하지 않음으로 정리한 뒤 계속해 주세요.")
             return
@@ -141,6 +152,11 @@ class GenAILabWindow(LegacyWorkflowWindow):
             settings = QwenPoseSettings.load(settings_path)
 
             def release_generation():
+                """자세 편집이 GPU를 쓰기 전에 생성 파이프라인을 내려놓고 GPU 캐시를 비운다.
+
+                입력: 없음.
+                반환: 없음.
+                """
                 pipeline = self.pipeline
                 self.pipeline = None
                 if pipeline is not None:
@@ -160,6 +176,11 @@ class GenAILabWindow(LegacyWorkflowWindow):
             QMessageBox.warning(self, "Qwen 실행 준비 실패", str(error))
 
     def select_image(self, target_type):
+        """입력 그림 하나를 고르게 하고 그 칸에 등록한다.
+
+        입력: target_type — 넣을 칸. "style"(캐릭터), "outfit"(의상), "pose"(자세 참조) 중 하나.
+        반환: 없음. 작업이나 분석이 실행 중이면 안내만 하고 끝낸다. 등록하면 그 칸에 딸린 이전 분석·승인 상태를 풀고 화면을 갱신한다.
+        """
         if hasattr(self, "studio") and self.studio.occupied:
             QMessageBox.information(self, "작업 확인", "현재 작업을 마치거나 결과를 저장하지 않음으로 정리한 뒤 계속해 주세요.")
             return
@@ -272,10 +293,10 @@ class GenAILabWindow(LegacyWorkflowWindow):
             self.update_input_ready_status()
 
     def can_start_registered_generation(self, *, require_outfit=True) -> bool:
+        """등록하면 시작할 수 있다. 승인은 작업 흐름 안에서 한다."""
         if hasattr(self, "studio") and self.studio.occupied:
             return False
 
-        """등록하면 시작할 수 있다. 승인은 작업 흐름 안에서 한다."""
         if not self.style_path or self.pending_character_candidate is not None:
             return False
         if require_outfit and CLOTHING_REFERENCE_GENERATION_MODE and self.selected_outfit_path is None:
@@ -297,11 +318,11 @@ class GenAILabWindow(LegacyWorkflowWindow):
         )
 
     def update_input_ready_status(self) -> None:
+        """등록된 입력 수와 전체 자동 실행 가능 여부를 표시한다."""
         if hasattr(self, "studio") and self.studio.occupied:
             self.studio.controls()
             return
 
-        """등록된 입력 수와 전체 자동 실행 가능 여부를 표시한다."""
         refresh_reference_previews(self)
         required_input_count = 2 if CLOTHING_REFERENCE_GENERATION_MODE else 3
         registered_input_count = sum(
@@ -455,11 +476,11 @@ class GenAILabWindow(LegacyWorkflowWindow):
 
     @Slot()
     def clear_outfit_reference(self) -> None:
+        """선택 의상 입력만 해제하고 캐릭터 기준 이미지는 유지한다."""
         if hasattr(self, "studio") and self.studio.occupied:
             QMessageBox.information(self, "작업 확인", "현재 작업을 마치거나 결과를 저장하지 않음으로 정리한 뒤 계속해 주세요.")
             return
 
-        """선택 의상 입력만 해제하고 캐릭터 기준 이미지는 유지한다."""
         if (
             self.outfit_worker_thread is not None
             and self.outfit_worker_thread.isRunning()
@@ -560,10 +581,10 @@ class GenAILabWindow(LegacyWorkflowWindow):
 
     @Slot()
     def show_candidate_original_size(self) -> None:
+        """저장하지 않은 후보를 100% 크기의 스크롤 화면으로 표시한다."""
         if self.studio.results is not None:
             return self.studio.original()
 
-        """저장하지 않은 후보를 100% 크기의 스크롤 화면으로 표시한다."""
         if self.pending_character_candidate is None:
             return
 
@@ -754,6 +775,11 @@ if __name__ == "__main__":
     else:
         from genai_lab.model_setup_ui import ModelSetupWindow
         def ready(home):
+            """모델 준비가 끝나면 작업실 창을 열고 준비 화면을 닫는다.
+
+            입력: home — 준비 화면이 넘겨 준 값(open_window에 그대로 넘긴다).
+            반환: 없음.
+            """
             windows.append(open_window(home))
             setup.close()
         setup = ModelSetupWindow(on_ready=ready, reason=value)

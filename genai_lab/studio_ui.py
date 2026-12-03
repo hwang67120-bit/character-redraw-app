@@ -19,6 +19,11 @@ class ImagePreview(QLabel):
     """원본 이미지를 보관해 크기 변경 때 작은 사본을 다시 확대하지 않게 한다."""
 
     def __init__(self, text="", parent=None):
+        """창 크기에 맞춰 그림을 줄여 보여 주는 미리보기 칸을 만든다.
+
+        입력: text — 그림이 없을 때 보일 글, parent — 부모 위젯.
+        반환: 없음.
+        """
         super().__init__(text, parent)
         self._original = QPixmap()
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -27,10 +32,20 @@ class ImagePreview(QLabel):
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
 
     def setPixmap(self, pixmap):
+        """보여 줄 그림을 바꾼다. 원본을 따로 간직하고 지금 칸 크기에 맞춰 그린다.
+
+        입력: pixmap — 보여 줄 그림(QPixmap).
+        반환: 없음.
+        """
         self._original = QPixmap(pixmap)
         self._fit()
 
     def _fit(self):
+        """간직한 원본 그림을 지금 칸 크기에 맞게(가로세로 비율 유지) 줄여 그린다.
+
+        입력: 없음.
+        반환: 없음. 그림이 없으면 아무것도 하지 않는다.
+        """
         if not self._original.isNull():
             super().setPixmap(self._original.scaled(
                 self.contentsRect().size(), Qt.AspectRatioMode.KeepAspectRatio,
@@ -38,14 +53,29 @@ class ImagePreview(QLabel):
             ))
 
     def resizeEvent(self, event):
+        """칸 크기가 바뀌면 그림을 새 크기에 맞춰 다시 그린다.
+
+        입력: event — Qt 크기 변경 이벤트.
+        반환: 없음.
+        """
         super().resizeEvent(event)
         self._fit()
 
     def clear(self):
+        """그림과 간직한 원본을 모두 지운다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         self._original = QPixmap()
         super().clear()
 
     def setText(self, text):
+        """그림을 지우고 글을 보여 준다.
+
+        입력: text — 보여 줄 글.
+        반환: 없음.
+        """
         self.clear()
         super().setText(text)
 
@@ -54,6 +84,11 @@ class ReferencePreview(ImagePreview):
     """파일 미리보기 크기를 제한한다. 미리보기 실패가 입력 검증을 바꾸지 않는다."""
 
     def __init__(self, title):
+        """입력 그림(캐릭터·의상)의 작은 고정 크기 미리보기 칸을 만든다.
+
+        입력: title — 그림이 없을 때 보일 이름(접근성 이름에도 쓴다).
+        반환: 없음.
+        """
         super().__init__(title)
         self.setFixedSize(76, 90)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -63,6 +98,11 @@ class ReferencePreview(ImagePreview):
         self._placeholder = title
 
     def show_path(self, path):
+        """파일 경로의 그림을 작게 읽어 보여 준다. 같은 파일(경로·수정 시각·크기가 같음)이면 다시 읽지 않는다.
+
+        입력: path — 그림 파일 경로. 비어 있으면 이름만 보여 준다.
+        반환: 없음. 읽지 못하면 '미리보기 불가'를 보여 준다.
+        """
         try:
             stat = Path(path).stat() if path else None
             key = (str(path), stat.st_mtime_ns, stat.st_size) if stat else None
@@ -92,6 +132,11 @@ class ReferencePreview(ImagePreview):
 
 
 def _label(text, role=None):
+    """줄바꿈되는 일반 글 라벨을 만든다.
+
+    입력: text — 보일 글, role — 스타일 이름(objectName). 없으면 기본 모양.
+    반환: QLabel.
+    """
     label = QLabel(text)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
@@ -103,6 +148,11 @@ def _label(text, role=None):
 
 
 def _button(text, action, *, enabled=True, primary=False):
+    """눌렀을 때 할 일을 연결한 버튼을 만든다.
+
+    입력: text — 버튼 글, action — 눌렀을 때 부를 함수, enabled — 처음에 누를 수 있는지, primary — 강조 버튼 모양으로 할지.
+    반환: QPushButton.
+    """
     button = QPushButton(text)
     button.clicked.connect(action)
     button.setEnabled(enabled)
@@ -114,6 +164,11 @@ def _button(text, action, *, enabled=True, primary=False):
 
 
 def _card(title, subtitle=None):
+    """제목(과 부제목)이 든 카드 틀을 만든다.
+
+    입력: title — 카드 제목, subtitle — 흐린 글씨의 부제목(없어도 됨).
+    반환: (frame, layout) — 카드 위젯과, 내용을 더 넣을 세로 배치.
+    """
     frame = QFrame()
     frame.setObjectName("card")
     layout = QVBoxLayout(frame)
@@ -127,6 +182,11 @@ def _card(title, subtitle=None):
 
 
 def _reference_row(layout, preview, label, select, clear=None):
+    """미리보기·이름·선택(·해제) 버튼을 한 줄로 묶어 카드에 넣는다.
+
+    입력: layout — 줄을 넣을 배치, preview — 미리보기 칸, label — 이름 라벨, select — 선택 버튼, clear — 해제 버튼(없어도 됨).
+    반환: 없음.
+    """
     row = QHBoxLayout()
     row.setSpacing(12)
     row.addWidget(preview)
@@ -247,6 +307,11 @@ def build_studio(window, framing_options, clothing_mode):
     box.addWidget(window.studio_mode_note)
 
     def update_method(*_):
+        """고른 방식(옷 바꾸기·새로 그리기)에 맞춰 선택 칸을 켜고 끄고 안내 글을 바꾼다.
+
+        입력: 받지 않는다(Qt 신호가 주는 값은 버린다).
+        반환: 없음.
+        """
         edit = window.studio_method_combo.currentData() == "edit"
         window.studio_head_accessory_checkbox.setEnabled(edit)
         window.studio_proportion_checkbox.setEnabled(not edit)
@@ -332,6 +397,11 @@ def build_studio(window, framing_options, clothing_mode):
     window.diagnostics_panel.hide()
 
     def toggle_diagnostics(checked):
+        """진단 영역을 펴거나 접고 화살표 방향을 맞춘다.
+
+        입력: checked — 펼쳤으면 True.
+        반환: 없음.
+        """
         window.diagnostics_panel.setVisible(checked)
         window.diagnostics_toggle.setArrowType(Qt.ArrowType.DownArrow if checked else Qt.ArrowType.RightArrow)
 
@@ -433,6 +503,11 @@ def build_studio(window, framing_options, clothing_mode):
 
 
 def refresh_reference_previews(window):
+    """캐릭터·의상 미리보기를 지금 등록된 파일로 맞춘다.
+
+    입력: window — 주 창(style_path, selected_outfit_path를 읽는다).
+    반환: 없음.
+    """
     window.style_preview.show_path(window.style_path)
     window.outfit_preview.show_path(window.selected_outfit_path)
 
