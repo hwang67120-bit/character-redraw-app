@@ -36,6 +36,11 @@ class InstallCheckError(Exception):
 
 
 def sha256(path):
+    """파일의 SHA-256을 구한다(큰 파일도 조금씩 읽는다).
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -45,6 +50,11 @@ def sha256(path):
 
 
 def load_case(config=CONFIG):
+    """설치 확인에 쓸 고정 사례를 읽는다.
+
+    입력: config — 설정 폴더(case.json과 그림이 있다).
+    반환: dict — 사례 내용에 character_path를 더한 것. 그림이 바뀌었으면 InstallCheckError.
+    """
     case = json.loads((config / "case.json").read_text(encoding="utf-8"))
     character = config / case["character"]
     if sha256(character) != case["character_sha256"]:
@@ -54,11 +64,21 @@ def load_case(config=CONFIG):
 
 
 def load_reference(config=CONFIG):
+    """개발 PC에서 기록해 둔 기준 결과를 읽는다.
+
+    입력: config — 설정 폴더.
+    반환: dict. 기준 파일(reference.json)이 없으면 None.
+    """
     path = config / "reference.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def thumbnail(path):
+    """그림을 비교용 작은 크기로 줄인다.
+
+    입력: path — 그림 경로.
+    반환: PIL 그림(RGB).
+    """
     with Image.open(path) as image:
         return image.convert("RGB").resize(THUMB, Image.Resampling.LANCZOS)
 
@@ -74,6 +94,11 @@ def difference(now, reference):
 
 
 def verdict(same_sha, diff):
+    """결과 그림이 기준과 얼마나 같은지 판정한다.
+
+    입력: same_sha — 파일이 기준과 완전히 같은지, diff — 줄인 그림끼리의 차이(mean_abs·changed_fraction, 없으면 None).
+    반환: str — "identical"(완전히 같음), "similar"(차이가 허용 범위 안), "different".
+    """
     if same_sha:
         return "identical"
     if diff is not None and diff["mean_abs"] <= SIMILAR_MEAN_ABS and diff["changed_fraction"] <= SIMILAR_CHANGED:
@@ -199,6 +224,11 @@ def run_check(out, runtime=None, cancelled=None, *, config=CONFIG, draw=draw_cas
 
 
 def finish(report, out, started):
+    """보고서에 걸린 시간을 적고 report.json으로 저장한다.
+
+    입력: report — 보고 내용, out — 결과 폴더, started — 시작 시각(초).
+    반환: dict — 저장한 보고서.
+    """
     report["seconds"] = round(time.time() - started, 1)
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("REPORT", out / "report.json", flush=True)
@@ -231,6 +261,11 @@ def record(work, runtime=None, *, config=CONFIG, draw=draw_case):
 
 
 def main(argv=None):
+    """명령줄 시작점. "run 결과폴더"는 설치 확인을, "record 결과폴더"는 기준 기록을 한다.
+
+    입력: argv — 명령줄 값(없으면 sys.argv).
+    반환: int — 종료 코드(0 끝남, 1 오류, 2 사용법 틀림, 3 확인이 끝까지 가지 못함).
+    """
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 2 or args[0] not in ("run", "record"):
         print(__doc__, file=sys.stderr)

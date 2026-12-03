@@ -23,10 +23,20 @@ GPU_NOT_VERIFIED = "GPU 생성 검증: 아직 안 됨 — 이 화면은 파일�
 
 
 def download_command(home, out, run_id):
+    """모델 받기 작업을 실행할 명령을 만든다.
+
+    입력: home — 모델 폴더, out — 결과 파일, run_id — 실행 번호.
+    반환: list — 명령줄.
+    """
     return [sys.executable, "-m", "genai_lab.model_download", str(home), str(out), run_id]
 
 
 def default_command(home, out, run_id):
+    """모델 파일 검사 작업을 실행할 명령을 만든다.
+
+    입력: home — 모델 폴더, out — 결과 파일, run_id — 실행 번호.
+    반환: list — 명령줄.
+    """
     return [sys.executable, "-m", "genai_lab.model_setup", "check", str(home), str(out), run_id]
 
 
@@ -34,6 +44,11 @@ class ModelSetupWindow(QWidget):
     def __init__(
         self, on_ready=None, *, command=default_command, download=download_command, record_file=None, reason=""
     ):
+        """'모델 준비' 창(폴더 고르기·모델 받기·검사·취소·작업실 열기)을 만든다.
+
+        입력: on_ready — 준비가 끝나 작업실을 열 때 부를 함수, command — 검사 명령을 만드는 함수, download — 받기 명령을 만드는 함수, record_file — 검증 기록 파일, reason — 이 창이 뜬 까닭(안내 글).
+        반환: 없음.
+        """
         super().__init__()
         self.setWindowTitle("모델 준비")
         self.resize(760, 560)
@@ -93,15 +108,30 @@ class ModelSetupWindow(QWidget):
 
     # 상태
     def running(self):
+        """받기나 검사가 돌고 있는지.
+
+        입력: 없음.
+        반환: bool.
+        """
         return self.process is not None
 
     def verified_for_current(self):
+        """지금 고른 폴더가 지금 목록 기준으로 검증된 기록이 있는지.
+
+        입력: 없음.
+        반환: bool — 기록의 상태·폴더·목록 지문이 모두 맞으면 True.
+        """
         record = self.last_record or model_setup.load_record(self.record_file)
         return bool(record and self.folder and record.get("status") == model_setup.FILES_VERIFIED
                     and Path(record["model_home"]).resolve() == self.folder.resolve()
                     and record.get("fingerprint") == model_setup.manifest_fingerprint())
 
     def refresh(self):
+        """돌고 있는지와 검증 여부에 따라 버튼들을 켜고 끈다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         busy = self.running()
         self.choose_button.setEnabled(not busy)
         self.download_button.setEnabled(not busy)
@@ -114,6 +144,11 @@ class ModelSetupWindow(QWidget):
 
     # 폴더
     def choose_folder(self):
+        """모델 폴더를 고르는 창을 띄운다(작업 중에는 띄우지 않는다).
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.running():
             return
 
@@ -122,6 +157,11 @@ class ModelSetupWindow(QWidget):
             self.set_folder(path)
 
     def set_folder(self, path):
+        """모델 폴더를 정하고, 그 폴더의 지난 검증 기록이 있으면 보여 준다.
+
+        입력: path — 폴더 경로.
+        반환: bool — 정했으면 True, 작업 중이라 바꾸지 않았으면 False.
+        """
         if self.running():                 # 검사 중에는 폴더를 바꾸지 않는다(결과 혼동 방지)
             return False
 
@@ -141,6 +181,11 @@ class ModelSetupWindow(QWidget):
 
     # 받기와 검사는 같은 실행 번호·취소·결과 검증 경로를 쓴다.
     def start_download(self):
+        """모델 받기를 시작한다. 폴더를 고르지 않았으면 사용자 폴더 아래 기본 자리를 쓴다.
+
+        입력: 없음.
+        반환: bool — 시작했으면 True.
+        """
         if self.running():
             return False
         if self.folder is None:
@@ -150,9 +195,19 @@ class ModelSetupWindow(QWidget):
         return self.start_preparation(self.download_command, "모델 받기")
 
     def start_check(self):
+        """모델 파일 검사를 시작한다.
+
+        입력: 없음.
+        반환: bool — 시작했으면 True.
+        """
         return self.start_preparation(self.command, "검사")
 
     def start_preparation(self, command_builder, operation):
+        """받기 또는 검사를 따로 도는 작업으로 시작한다.
+
+        입력: command_builder — 명령을 만드는 함수, operation — 화면에 보일 작업 이름.
+        반환: bool — 시작했으면 True. 이미 돌고 있거나 폴더가 없으면 False.
+        """
         if self.running() or self.folder is None:   # 중복 실행 방지
             return False
 
@@ -180,10 +235,20 @@ class ModelSetupWindow(QWidget):
         return True
 
     def on_start_error(self, run_id, error):
+        """작업이 시작조차 못 했을 때 끝난 것으로 처리한다.
+
+        입력: run_id — 실행 번호, error — Qt 프로세스 오류.
+        반환: 없음.
+        """
         if error == QProcess.ProcessError.FailedToStart:
             self.on_finished(run_id, -1)
 
     def on_output(self, process):
+        """작업이 내보낸 줄을 읽어 진행 상황을 화면에 보인다("progress "로 시작하는 줄).
+
+        입력: process — 작업 프로세스.
+        반환: 없음.
+        """
         if not isValid(self.status):
             return
 
@@ -196,6 +261,11 @@ class ModelSetupWindow(QWidget):
                 self.status.setText(f"상태: {self.operation} 중 · " + line[len("progress "):])
 
     def cancel(self):
+        """돌고 있는 작업을 끝낸다.
+
+        입력: 없음.
+        반환: bool — 끝냈으면 True, 돌고 있지 않았으면 False.
+        """
         if not self.running():
             return False
 
@@ -204,6 +274,11 @@ class ModelSetupWindow(QWidget):
         return True
 
     def on_finished(self, run_id, exit_code):
+        """작업이 끝났을 때 결과 파일을 읽어 검증 기록으로 저장하고 화면에 보인다.
+
+        입력: run_id — 실행 번호, exit_code — 종료 코드.
+        반환: 없음. 취소했거나 중간에 끝났으면 저장하지 않는다. 이전 실행의 늦은 신호는 무시한다.
+        """
         if run_id != self.run_id or not isValid(self.status):   # 이전 실행·이미 닫힌 창의 늦은 신호는 무시
             return
 
@@ -239,6 +314,11 @@ class ModelSetupWindow(QWidget):
         self.refresh()
 
     def show_record(self, record):
+        """검증 기록의 내용을 상태 글과 자세한 안내로 보인다.
+
+        입력: record — 검증 기록(dict).
+        반환: 없음.
+        """
         if record["status"] == model_setup.FILES_VERIFIED:
             self.status.setText(f"상태: 모델 파일 검증 완료({record['checked_at']}, {record['seconds']}초). '작업실 열기'를 누르세요.")
             self.details.setPlainText("이 폴더의 모델 파일이 목록과 같습니다(있음·크기·SHA).\n" + GPU_NOT_VERIFIED)
@@ -247,6 +327,11 @@ class ModelSetupWindow(QWidget):
             self.details.setPlainText(record.get("message", ""))
 
     def closeEvent(self, event):            # noqa: N802 — 창을 닫으면 돌던 검사도 끝낸다(저장하지 않음)
+        """창을 닫을 때 돌던 작업도 끝낸다(저장하지 않음).
+
+        입력: event — Qt 닫기 이벤트.
+        반환: 없음.
+        """
         self.cancel()
         if self.process is not None:
             self.process.waitForFinished(5000)
@@ -254,6 +339,11 @@ class ModelSetupWindow(QWidget):
         super().closeEvent(event)
 
     def open_studio(self):
+        """검증된 폴더로 작업실을 연다.
+
+        입력: 없음.
+        반환: bool — 열었으면 True. 검증되지 않았거나 작업 중이면 False.
+        """
         if not self.verified_for_current() or self.running():
             return False
 

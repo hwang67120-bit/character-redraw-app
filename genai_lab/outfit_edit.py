@@ -41,24 +41,49 @@ NOT_PASTED = ("tail", "wings")   # D-103: 몸에 붙는 부분은 원본 자리�
 
 
 def sha(path):
+    """파일의 SHA-256을 구한다.
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def write_json(path, data):
+    """값을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸).
+
+    입력: path — 저장할 파일, data — 저장할 값.
+    반환: 없음.
+    """
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def require(condition, message):
+    """조건이 거짓이면 오류를 낸다.
+
+    입력: condition — 확인할 조건, message — 오류 글.
+    반환: 없음. 거짓이면 ValueError.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def load(path, mode="RGB"):
+    """그림 파일을 배열로 읽는다.
+
+    입력: path — 그림 경로, mode — 색 형식(기본 "RGB").
+    반환: numpy 배열.
+    """
     with Image.open(path) as image:
         return np.asarray(image.convert(mode))
 
 
 def gray(image):
+    """RGB 그림을 흑백으로 바꾼다.
+
+    입력: image — RGB 배열.
+    반환: 흑백 배열.
+    """
     return cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
 
 
@@ -102,6 +127,11 @@ def match_head(person, edited, window, face=None):
 
 
 def near_identity(match):
+    """머리 맞춤 결과가 거의 제자리(크기·회전·이동이 모두 허용 범위 안)인지 본다.
+
+    입력: match — 머리 맞춤 측정 결과(status, scale, rotate_deg, head_shift_px).
+    반환: bool — 측정됐고 세 값이 모두 허용 범위 안이면 True.
+    """
     return (match["status"] == "measured" and abs(match["scale"] - 1) <= RESIDUAL_SCALE
             and abs(match["rotate_deg"]) <= RESIDUAL_ROTATE and max(map(abs, match["head_shift_px"])) <= RESIDUAL_SHIFT)
 
@@ -142,11 +172,21 @@ def content_mask(image):
 
 
 def outside_frame(points, width, height):
+    """점들이 그림 밖에 있는지 본다.
+
+    입력: points — (x 배열, y 배열), width·height — 그림 크기.
+    반환: bool 배열 — 밖에 있는 점이 True.
+    """
     x, y = points
     return (x < 0) | (y < 0) | (x > width - 1) | (y > height - 1)
 
 
 def pad_image(image, pad, value):
+    """그림 둘레에 여백을 붙인다.
+
+    입력: image — 배열(흑백 또는 색), pad — (왼쪽, 위, 오른쪽, 아래) 픽셀, value — 여백에 채울 값.
+    반환: 여백이 붙은 배열.
+    """
     left, top, right, bottom = pad
     widths = ((top, bottom), (left, right)) + (((0, 0),) if image.ndim == 3 else ())
     return np.pad(image, widths, constant_values=value)
@@ -204,6 +244,11 @@ def fit_white(image, size):
 
 
 def lab(image):
+    """RGB 그림을 Lab 색 공간으로 바꾼다(L은 0~100으로 맞춘다).
+
+    입력: image — RGB uint8 배열.
+    반환: float32 배열.
+    """
     return cv2.cvtColor(image, cv2.COLOR_RGB2LAB).astype(np.float32) * np.float32([100 / 255, 1, 1])
 
 
@@ -248,6 +293,11 @@ def hair_shape(person, aligned, hair, face, pasted):
 
 
 def composite(person, edited, change):
+    """바뀐 자리만 편집 결과를 쓰고 나머지는 원본을 그대로 둔다(경계는 부드럽게).
+
+    입력: person — 원본 그림, edited — 편집된 그림, change — 바뀐 자리(bool 배열).
+    반환: uint8 그림. 바뀐 자리 밖은 원본 픽셀 그대로다.
+    """
     weight = cv2.GaussianBlur(change.astype(np.float32), (0, 0), FEATHER)
     weight[~change] = 0
     return np.clip(np.rint(person * (1 - weight[..., None]) + edited * weight[..., None]), 0, 255).astype(np.uint8)
@@ -276,12 +326,22 @@ def head_weight(protect):
 
 
 def head_composite(person, edited, protect):
+    """머리는 원본을, 나머지는 편집 결과를 쓴다.
+
+    입력: person — 원본 그림, edited — 편집된 그림, protect — 지킬 머리 영역(bool 배열).
+    반환: (그림, core) — 합친 그림과, 원본을 그대로 쓴 머리 중심부.
+    """
     weight, core = head_weight(protect)
     result = np.clip(np.rint(person * weight[..., None] + edited * (1 - weight[..., None])), 0, 255).astype(np.uint8)
     return result, core
 
 
 def head_window(protect):
+    """머리 영역을 정해진 폭만큼 넓힌다.
+
+    입력: protect — 머리 영역(bool 배열).
+    반환: bool 배열.
+    """
     return cv2.dilate(protect.astype(np.uint8), np.ones((2 * HEAD_WINDOW + 1,) * 2, np.uint8)) > 0
 
 
@@ -297,6 +357,11 @@ class MemoryGuard:
     한도는 apply_cap()으로 할당 상한을 걸어 지키고, check()는 넘었는지 다시 확인해 멈춘다."""
 
     def __init__(self, cuda, limit_gib, log_path=None):
+        """GPU 메모리 사용을 단계마다 기록하고 한도를 넘으면 멈추는 감시기를 만든다.
+
+        입력: cuda — torch.cuda 모듈, limit_gib — 한도(GiB, None이면 한도 없음), log_path — 기록 파일(없어도 됨).
+        반환: 없음.
+        """
         self.cuda, self.limit, self.log_path, self.stages, self.stopped = cuda, limit_gib, log_path, [], None
         self.current = "시작"
 
@@ -306,6 +371,11 @@ class MemoryGuard:
         self.write()
 
     def apply_cap(self, device=0):
+        """이 프로세스가 쓸 수 있는 GPU 메모리 비율을 한도에 맞춰 건다.
+
+        입력: device — GPU 번호.
+        반환: float — 건 비율. 한도가 없으면 None.
+        """
         if self.limit is None:
             return None
 
@@ -315,11 +385,21 @@ class MemoryGuard:
         return fraction
 
     def write(self):
+        """지금까지의 단계별 기록을 파일에 쓴다(기록 파일이 있을 때만).
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.log_path is not None:  # 한도로 멈춰도 어느 단계까지 썼는지 남는다
             write_json(self.log_path, dict(limit_gib=self.limit, current=self.current, stages=self.stages,
                                            stopped=self.stopped))
 
     def check(self, stage):
+        """한 단계가 끝났을 때 GPU 메모리를 재서 기록하고, 한도를 넘었으면 멈춘다.
+
+        입력: stage — 단계 이름.
+        반환: 없음. 한도를 넘으면 MemoryError.
+        """
         self.current = stage
         peak = self.cuda.max_memory_reserved() / 2 ** 30
         self.stages.append(dict(stage=stage, allocated_gib=round(self.cuda.memory_allocated() / 2 ** 30, 3),
@@ -333,6 +413,11 @@ class MemoryGuard:
             raise MemoryError(self.stopped)
 
     def fail(self, error):
+        """메모리 할당에 실패했을 때 그 순간의 사용량과 멈춘 단계를 기록한다.
+
+        입력: error — 일어난 예외.
+        반환: 없음.
+        """
         try:
             at_failure = dict(allocated_gib=round(self.cuda.memory_allocated() / 2 ** 30, 3),
                               reserved_gib=round(self.cuda.memory_reserved() / 2 ** 30, 3),
@@ -345,7 +430,17 @@ class MemoryGuard:
         self.write()
 
     def step_callback(self, name):
+        """생성 걸음마다 메모리를 재는 콜백을 만든다.
+
+        입력: name — 단계 이름 앞머리.
+        반환: 함수 — 파이프라인의 걸음 끝 콜백으로 넘길 것.
+        """
         def callback(pipe, step, timestep, kwargs):
+            """한 걸음이 끝날 때 메모리를 재고, 다음에 올 단계 이름을 적어 둔다.
+
+            입력: pipe — 파이프라인, step — 걸음 번호, timestep — 시간 값, kwargs — 콜백 값.
+            반환: kwargs 그대로.
+            """
             self.check(f"{name}/step{step}" + ("(조건 그림 VAE 인코딩 포함)" if step == 0 else ""))
             last = step + 1 == pipe.num_timesteps if hasattr(pipe, "num_timesteps") else False
             self.current = f"{name}/decode" if last else f"{name}/step{step + 1}"
@@ -490,9 +585,19 @@ def outfit_conditions(head_accessories, garment_terms=(), remove_props=True, gen
     conditions, excluded = [], []
 
     def add(key, text, source, reason, basis=None):
+        """문장에 넣을 조건 하나를 목록에 더한다.
+
+        입력: key — 항목 이름, text — 문장에 들어갈 글, source — 어디서 온 값인지, reason — 넣는 까닭, basis — 근거.
+        반환: 없음.
+        """
         conditions.append(dict(key=key, text=text, source=source, reason=reason, basis=basis))
 
     def skip(key, source, reason, basis=None):
+        """문장에 넣지 않은 항목을 까닭과 함께 적어 둔다.
+
+        입력: key — 항목 이름, source — 어디서 온 값인지, reason — 뺀 까닭, basis — 근거.
+        반환: 없음.
+        """
         excluded.append(dict(key=key, source=source, reason=reason, basis=basis))
 
     add("replace_outfit", OUTFIT_REPLACE, "policy", "편집 목적. 걸친 코트·넥타이·장갑까지 원래 옷은 하나도 남기지 않는다(D-097·D-108).")

@@ -71,6 +71,11 @@ class GenerationOrchestrator:
         require_reference_run_fn: Callable[..., Any] | None = None,
         save_replay_bundle_fn: Callable[..., Path] | None = None,
     ) -> None:
+        """생성 한 번의 단계 순서(입력 준비 → 승인 → 기본 생성 → 후보 선택 → 마무리)를 지키게 하는 조정기를 만든다.
+
+        입력: config — 설정, request — 생성 요청, project_root — 프로젝트 폴더, run_log — 실행 기록기, cancelled — 취소 여부를 알려 주는 함수, status_callback — 상태 글을 받는 함수. 그 밖의 값은 시험에서 단계별 함수를 바꿔 끼우는 데 쓴다.
+        반환: 없음.
+        """
         if prepare_visual_inputs_fn is None or generate_visual_batch_fn is None:
             from genai_lab.visual_reference import (
                 generate_visual_batch,
@@ -142,6 +147,11 @@ class GenerationOrchestrator:
         )
 
     def _require_phase(self, expected: GenerationPhase) -> None:
+        """지금 단계가 기대한 단계인지 확인한다.
+
+        입력: expected — 있어야 할 단계.
+        반환: 없음. 다르면 GenerationOrchestrationError.
+        """
         if self.phase is not expected:
             raise GenerationOrchestrationError(
                 f"생성 단계 순서 오류: 현재={self.phase.value}, "
@@ -149,6 +159,11 @@ class GenerationOrchestrator:
             )
 
     def _record(self, stage: str, status: str, **details: Any) -> None:
+        """단계의 시작·끝·실패를 추적 목록과 실행 기록에 남긴다.
+
+        입력: stage — 단계 이름, status — 상태, details — 덧붙일 값들.
+        반환: 없음.
+        """
         event = {"stage": stage, "status": status}
         event.update(details)
         self.trace.append(event)
@@ -172,6 +187,11 @@ class GenerationOrchestrator:
         self.run_log = None
 
     def prepare_visual_inputs(self, source: Any, garment: Any) -> Any:
+        """캐릭터·옷 그림에서 생성에 쓸 참조 입력을 준비한다(처음 단계에서만).
+
+        입력: source — 캐릭터 그림, garment — 옷 그림.
+        반환: 준비된 입력. 끝나면 단계가 '입력 준비됨'으로 넘어간다.
+        """
         self._require_phase(GenerationPhase.CREATED)
         self._record("prepare_visual_inputs", "started")
         try:
@@ -199,6 +219,11 @@ class GenerationOrchestrator:
         return prepared
 
     def approve_visual_inputs(self, inputs: Any) -> str:
+        """준비한 입력을 이번 실행에 쓰도록 승인한다.
+
+        입력: inputs — prepare_visual_inputs가 준 입력(다른 객체는 받지 않는다).
+        반환: str — 승인 지문(64자). 끝나면 단계가 '입력 승인됨'으로 넘어간다.
+        """
         self._require_phase(GenerationPhase.INPUTS_PREPARED)
         if inputs is not self._prepared_inputs:
             raise GenerationOrchestrationError(
@@ -225,6 +250,11 @@ class GenerationOrchestrator:
         return fingerprint
 
     def restore_approved_inputs(self, inputs: Any) -> str:
+        """지난 실행을 다시 돌릴 때, 이미 승인된 입력을 되살린다.
+
+        입력: inputs — 승인 지문이 붙어 있는 입력.
+        반환: str — 승인 지문. 지문이 없으면 GenerationOrchestrationError.
+        """
         self._require_phase(GenerationPhase.CREATED)
         approval = getattr(inputs, "approved_generation", None)
         fingerprint = getattr(approval, "fingerprint", None)
@@ -244,6 +274,11 @@ class GenerationOrchestrator:
         return fingerprint
 
     def require_approved_inputs(self, inputs: Any) -> Any:
+        """생성에 쓰려는 입력이 승인받은 바로 그 입력인지 확인한다.
+
+        입력: inputs — 생성에 쓸 입력.
+        반환: 승인 기록. 승인 단계가 아니거나 다른 입력이면 GenerationOrchestrationError.
+        """
         self._require_phase(GenerationPhase.INPUTS_APPROVED)
         if inputs is not self._prepared_inputs:
             raise GenerationOrchestrationError(
@@ -259,6 +294,11 @@ class GenerationOrchestrator:
     def generate_base_candidates(self, pipeline: Any, inputs: Any, *,
                                  reference_pose=None, onepass=None,
                                  onepass_on_image=None) -> Any:
+        """승인된 입력으로 기본 후보들을 생성한다.
+
+        입력: pipeline — 생성 파이프라인, inputs — 승인된 입력, reference_pose — 참조 자세(없어도 됨), onepass — 한 번에 그리는 경로의 요청(주면 그 경로를 쓰고 pipeline·reference_pose는 주지 않는다), onepass_on_image — 그림이 하나 나올 때마다 부를 함수.
+        반환: 후보 묶음.
+        """
         # 기능이 꺼져 있으면 새 생성기나 설정을 가져오지 않는다.
         if onepass is not None:
             if pipeline is not None or reference_pose is not None:
@@ -353,6 +393,11 @@ class GenerationOrchestrator:
         return batch
 
     def _generate_onepass_candidates(self, inputs, request, on_image):
+        """한 번에 그리는 경로로 후보들을 생성하고 근거 기록을 남긴다.
+
+        입력: inputs — 승인된 입력, request — 요청, on_image — 그림이 하나 나올 때마다 부를 함수.
+        반환: 후보 묶음. 취소·실패하면 단계를 그에 맞게 바꾸고 예외를 다시 낸다.
+        """
         approval = self.require_approved_inputs(inputs)
         from genai_lab.onepass_generation import generate_onepass_request, OnePassCancelled
 
@@ -435,6 +480,11 @@ class GenerationOrchestrator:
     def _write_base_evidence(
         self, batch: Any, approval: Any
     ) -> GenerationExecutionEvidence | None:
+        """기본 생성이 어떤 승인·입력으로 돌았는지 근거 파일을 후보 폴더에 쓴다.
+
+        입력: batch — 후보 묶음, approval — 승인 기록.
+        반환: GenerationExecutionEvidence(파일 경로와 내용). 묶음에 폴더가 없으면 None.
+        """
         directory = getattr(batch, "directory", None)
         if directory is None:
             return None
@@ -758,6 +808,11 @@ class GenerationOrchestrator:
 
     @property
     def final_review_evidence(self) -> Any | None:
+        """마지막 검토의 근거 기록.
+
+        입력: 없음.
+        반환: 근거 기록. 아직 없으면 None.
+        """
         return self._final_review_evidence
 
     def record_final_review_decision(self, decision: Any) -> Path:
@@ -906,6 +961,11 @@ class GenerationOrchestrator:
         garment_initial_prefill_rgb: tuple[int, int, int] | None = None,
         garment_refinement_prompt_override: str | None = None,
     ) -> Any:
+        """고른 후보에 SDXL 부분 다듬기 단계를 실행한다(예전 경로).
+
+        입력: pipeline — 다듬기 파이프라인, selection — 고른 기본 후보(승인된 기본 후보만 받는다), output_directory — 결과 폴더, status_callback — 상태 글을 받는 함수, 그 밖은 옷 영역 다듬기에 쓰는 선택 값들.
+        반환: RefinementExecutionResult. 승인된 기본 후보가 아니면 GenerationOrchestrationError.
+        """
         if selection.input_mode != "approved_base":
             raise GenerationOrchestrationError(
                 "SDXL 국소 정밀화는 승인 Animagine Base만 입력받습니다."
@@ -1108,6 +1168,11 @@ class GenerationOrchestrator:
         person_report: dict[str, Any],
         final_review_evidence_path: Path,
     ) -> None:
+        """마지막 결과가 어떤 후보·검토를 거쳐 나왔는지 근거 파일을 쓴다.
+
+        입력: result — 마지막 결과, selection — 고른 후보, output_directory — 결과 폴더, person_report — 사람 수 확인 결과, final_review_evidence_path — 마지막 검토 근거 파일.
+        반환: 없음.
+        """
         record = {
             "version": self.VERSION,
             "execution_scope": "product_pipeline",
@@ -1146,6 +1211,11 @@ class GenerationOrchestrator:
 
     @staticmethod
     def _write_manifest(path: Path, record: dict[str, Any]) -> None:
+        """기록을 JSON으로 안전하게 저장한다(임시 파일에 쓴 뒤 바꿔치기).
+
+        입력: path — 저장할 파일, record — 저장할 값.
+        반환: 없음.
+        """
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(path.suffix + ".tmp")
         temporary.write_text(

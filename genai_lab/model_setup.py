@@ -59,6 +59,11 @@ def settings_for_home(home):
 
 
 def _file_sha(path):
+    """파일의 SHA-256을 구한다(큰 파일도 조금씩 읽는다).
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -122,6 +127,11 @@ def save_result(result, *, path=None):
 
 
 def load_record(path=None):
+    """저장해 둔 모델 검증 기록을 읽는다.
+
+    입력: path — 기록 파일(없으면 기본 자리).
+    반환: dict. 파일이 없거나 읽을 수 없거나 형식 번호가 다르면 None.
+    """
     path = Path(path) if path else record_path()
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
@@ -194,6 +204,11 @@ def main(argv):
     _, home, out, run_id = argv
 
     def progress(text):
+        """진행 상황 한 줄을 내보낸다(화면 쪽이 "progress "로 시작하는 줄을 읽는다).
+
+        입력: text — 보일 글.
+        반환: 없음.
+        """
         print("progress " + text, flush=True)
 
     result = run_check(home, run_id, progress=progress)

@@ -43,6 +43,11 @@ class MissingModelFiles(RuntimeError):
     """필수 모델이 없거나 다르다. 성공으로 넘어가지 않는다."""
 
     def __init__(self, result):
+        """모델 파일 검사 결과를 담은 예외를 만든다.
+
+        입력: result — 검사 결과(오류 글은 여기서 만든다).
+        반환: 없음.
+        """
         self.result = result
         super().__init__(message(result))
 
@@ -72,6 +77,11 @@ def component_location(key, folder, runtime):
 
 
 def _sha(path):
+    """파일의 SHA-256을 구한다(큰 파일도 조금씩 읽는다).
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -129,6 +139,11 @@ def _check_component(key, component, runtime, deep, locations):
 
 
 def _check_qwen(settings, deep, locations):
+    """Qwen 모델 파일이 목록대로 있는지 확인한다.
+
+    입력: settings — Qwen 설정(model_root·gguf_file·artifact_manifest), deep — SHA까지 볼지, locations — 찾은 자리를 적어 둘 dict.
+    반환: list — 문제마다 component, label, path, problem.
+    """
     root, gguf = Path(settings.model_root), Path(settings.gguf_file)
     locations["qwen"] = str(root)
     problems = []

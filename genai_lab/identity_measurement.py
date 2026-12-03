@@ -6,16 +6,31 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 def to_lab(rgb):
+    """RGB 그림을 Lab 색 공간으로 바꾼다(L은 0~100, a·b는 0을 가운데로).
+
+    입력: rgb — RGB uint8 배열.
+    반환: float32 배열.
+    """
     L = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
     L[..., 0] *= 100 / 255
     L[..., 1:] -= 128
     return L
 
 def largest(mask):
+    """마스크에서 가장 큰 덩어리만 남긴다.
+
+    입력: mask — bool 배열.
+    반환: bool 배열. 덩어리가 없으면 입력 그대로.
+    """
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
     return (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))) if n > 1 else mask.astype(bool)
 
 def kmeans3(lab_pixels):
+    """색 픽셀들을 세 무리로 나눈다(같은 입력이면 같은 결과가 나오게 씨앗을 고정).
+
+    입력: lab_pixels — Lab 색 픽셀들(N x 3).
+    반환: (centers, frac) — 세 무리의 중심 색과 각 무리의 비율. 픽셀이 30개보다 적으면 (None, None).
+    """
     if len(lab_pixels) < 30:
         return None, None
 
@@ -54,6 +69,11 @@ def measure_pixels(image, pose, alpha, head_box, *, use_arm_parts=False, handwea
     fp, fs = pose.get('face_points') or [], pose.get('face_scores') or []
 
     def fpt(i):
+        """얼굴 점 하나를 꺼낸다.
+
+        입력: i — 얼굴 점 번호.
+        반환: (x, y). 점이 없거나 신뢰도가 0.3보다 낮으면 None.
+        """
         return tuple(fp[i]) if i < len(fp) and i < len(fs) and fs[i] >= 0.3 else None
 
     nose = J.get('nose') or fpt(30)
@@ -76,6 +96,11 @@ def measure_pixels(image, pose, alpha, head_box, *, use_arm_parts=False, handwea
 
 
 def sample_skin(lab, mask, nose, fpt, out):
+    """얼굴의 피부색을 잰다. 양 볼의 작은 칸을 쓰고, 볼을 못 찾으면 코 자리를 쓴다.
+
+    입력: lab — Lab 그림, mask — 캐릭터 영역, nose — 코 좌표, fpt — 얼굴 점을 주는 함수, out — 측정 기록(코 자리를 쓰면 notes에 'skin_fallback'을 더한다).
+    반환: Lab 색 하나(중앙값).
+    """
     patches = []
     h_img, w_img = mask.shape
     for a, b in ((2, 31), (14, 35)):
@@ -95,6 +120,11 @@ def sample_skin(lab, mask, nose, fpt, out):
 
 
 def seg_dist(p, a, b):
+    """점에서 선분까지의 거리.
+
+    입력: p — 점 하나 또는 점들, a·b — 선분의 두 끝.
+    반환: 거리(점이 여럿이면 배열).
+    """
     a, b, p = np.asarray(a, float), np.asarray(b, float), np.asarray(p, float)
     ab = b - a
     t = np.clip(((p - a) @ ab) / max(ab @ ab, 1e-9), 0, 1)
@@ -102,6 +132,11 @@ def seg_dist(p, a, b):
 
 
 def walk(mask, P, Q, t):
+    """두 점을 잇는 축 위의 한 자리에서 축에 직각으로 양쪽을 걸어가며 마스크 안의 점들을 모은다(폭을 재는 데 쓴다).
+
+    입력: mask — bool 배열, P·Q — 축의 두 끝, t — 축 위의 자리(0이 P, 1이 Q).
+    반환: 점들의 배열(0.5픽셀 간격). 축이 너무 짧거나 시작 자리가 마스크 밖이면 None.
+    """
     h, w = mask.shape
     P, Q = np.array(P, float), np.array(Q, float)
     ax = Q - P
@@ -130,6 +165,11 @@ def walk(mask, P, Q, t):
 
 
 def arm_bands(mask, J, H):
+    """양팔이 차지하는 띠(관절을 잇는 선과 굵기)를 구한다. 몸통 폭을 잴 때 팔을 빼는 데 쓴다.
+
+    입력: mask — 캐릭터 영역, J — 관절 좌표(dict), H — 머리 높이(길이 단위).
+    반환: (bands, notes) — 팔마다 {"side", "chain"(관절 좌표들), "r"(반지름)}와, 못 구한 팔·대신 쓴 굵기에 대한 메모.
+    """
     bands, notes = [], []
     for side in ('right', 'left'):
         s, e, wr = J.get(f'{side}_shoulder'), J.get(f'{side}_elbow'), J.get(f'{side}_wrist')
@@ -155,6 +195,11 @@ def arm_bands(mask, J, H):
 
 
 def touching_arms(points, bands):
+    """점들이 어느 팔의 띠에 닿는지 본다.
+
+    입력: points — 점들, bands — arm_bands의 결과.
+    반환: list — 닿은 팔의 이름("right"·"left").
+    """
     return [band["side"] for band in bands if any(
         (seg_dist(points, a, b) < band["r"]).any()
         for a, b in zip(band["chain"], band["chain"][1:]))]
@@ -168,6 +213,11 @@ class ArmRegion:
     reason: str | None
 
     def record(self):
+        """팔 영역 정보를 기록용으로 준다.
+
+        입력: 없음.
+        반환: dict — available(마스크가 있는지), usable, reason, pixels.
+        """
         return {"available": self.mask is not None, "usable": self.usable,
                 "reason": self.reason, "pixels": int(self.mask.sum()) if self.mask is not None else 0}
 
@@ -274,6 +324,11 @@ def measure_torso_with_arms(silhouette, skin, start, finish, fraction, H, bands,
 
 
 def measure_body(mask, skin_body, J, H, out, draw, *, arm_region=None):
+    """몸의 비율을 재서 out에 적는다. 모든 길이는 머리 높이 H로 나눈 값이다.
+
+    입력: mask — 캐릭터 영역, skin_body — 몸의 피부 영역, J — 관절 좌표, H — 머리 높이, out — 측정 기록(여기에 채운다), draw — 겹쳐 그릴 선을 모으는 dict, arm_region — 팔 영역(있으면 몸통 폭에서 팔을 뺀다).
+    반환: 없음. out에 B1(키), B2(어깨 너비), B3~B5(몸통 세 자리의 폭) 등을 채우고, 잴 수 없는 값은 None으로 둔다.
+    """
     h_img, w_img = mask.shape
     ys, xs = np.nonzero(mask)
     out['B1'] = round(float((ys.max() - ys.min()) / H), 3) if ('right_ankle' in J or 'left_ankle' in J) else None
@@ -290,6 +345,11 @@ def measure_body(mask, skin_body, J, H, out, draw, *, arm_region=None):
             draw['arm_parts'] = arm_region.mask
 
     def width(P, Q, t, kind):
+        """몸의 한 자리에서 폭을 잰다.
+
+        입력: P·Q — 축의 두 끝(예: 목과 엉덩이 가운데), t — 축 위의 자리, kind — 부위 종류('torso'면 팔 영역을 써서 팔을 뺀다).
+        반환: 폭 측정 결과(dict). 잴 수 없으면 None, 그림 밖이면 {'invalid': 'outside'}.
+        """
         if kind == 'torso' and arm_region is not None:
             result, line = measure_torso_with_arms(mask, skin_body, P, Q, t, H, bands, arm_region, sw)
             if line is not None:
@@ -356,6 +416,11 @@ def measure_body(mask, skin_body, J, H, out, draw, *, arm_region=None):
 
 
 def measure_hair(lab, mask, skin_face, skin, J, fpt, head_box, out, draw):
+    """머리카락 영역을 찾아 피부색과 얼마나 구분되는지 등을 out에 적는다.
+
+    입력: lab — Lab 그림, mask — 캐릭터 영역, skin_face — 얼굴 피부 영역, skin — 피부색, J — 관절 좌표, fpt — 얼굴 점을 주는 함수, head_box — 머리 상자, out — 측정 기록, draw — 겹쳐 그릴 것을 모으는 dict.
+    반환: 없음. 눈을 못 찾거나 머리카락을 피부와 가를 수 없으면 out의 notes에 까닭을 적는다.
+    """
     bx0, by0, bx1, by1 = head_box
     H = by1 - by0
     h_img, w_img = mask.shape
@@ -405,6 +470,11 @@ def measure_hair(lab, mask, skin_face, skin, J, fpt, head_box, out, draw):
 
 
 def draw_overlay(rgb, mask, skin_face, head_box, draw):
+    """측정에 쓴 영역과 선을 원본 위에 겹쳐 그린 확인용 그림을 만든다.
+
+    입력: rgb — 원본 그림, mask — 캐릭터 영역, skin_face — 얼굴 피부 영역, head_box — 머리 상자, draw — 측정하며 모은 영역·선.
+    반환: PIL 그림.
+    """
     bx0, by0, bx1, by1 = head_box
     ov = rgb.copy()
     if 'hair' in draw:

@@ -11,6 +11,11 @@ SOURCES_ENV = "GENAI_DOWNLOAD_SOURCES"   # 시험용: 다른 출처 목록 파�
 
 
 def sources_file():
+    """다운로드 출처 목록 파일의 자리.
+
+    입력: 없음.
+    반환: Path — 환경 변수로 정했으면 그 파일, 아니면 내장 목록.
+    """
     import os
     value = os.environ.get(SOURCES_ENV, "").strip()
     return Path(value) if value else SOURCES
@@ -44,6 +49,11 @@ def safe_relative(value):
 
 
 def https_url(value):
+    """다운로드 주소가 고정 HTTPS 주소인지 확인한다(계정 정보·물음표 뒤 값·# 뒤 값이 없어야 한다).
+
+    입력: value — 주소.
+    반환: str — 같은 주소. 어긋나면 DownloadError.
+    """
     parts = urlsplit(value or "")
     if (
         parts.scheme != "https"
@@ -59,6 +69,11 @@ def https_url(value):
 
 
 def inline_row(path, data, component):
+    """내려받지 않고 내용을 직접 써 넣는 작은 파일의 목록 줄을 만든다.
+
+    입력: path — 설치될 상대 경로, data — 파일 내용(bytes), component — 속한 구성 요소.
+    반환: dict — path, size, sha256, content, component, url(None).
+    """
     return dict(path=path, size=len(data), sha256=hashlib.sha256(data).hexdigest(),
                 content=data.decode("utf-8"), component=component, url=None)
 
@@ -116,6 +131,11 @@ def original_row(sources, component, item):
 
 
 def catalogue(sources_path=None):
+    """받아야 할 모델 파일의 전체 목록을 만든다(출처 목록 + 모델 파일 목록 + 4비트 저장본 목록).
+
+    입력: sources_path — 출처 목록 파일(없으면 기본).
+    반환: dict — schema, files(파일마다 path·size·sha256·url 등), total_bytes 등. 목록 형식이 다르면 DownloadError.
+    """
     sources = json.loads(Path(sources_path or sources_file()).read_text(encoding="utf-8"))
     if sources.get("schema") != 2:
         raise DownloadError("다운로드 출처 목록 형식이 다릅니다.")
@@ -141,6 +161,11 @@ def catalogue(sources_path=None):
 
 
 def validate_rows(rows):
+    """목록의 줄들이 안전하고 빠진 값이 없는지 확인한다.
+
+    입력: rows — 목록 줄들.
+    반환: 없음. 비었거나 경로가 겹치거나 크기·SHA가 없으면 DownloadError.
+    """
     if not rows:
         raise DownloadError("빈 다운로드 목록")
 

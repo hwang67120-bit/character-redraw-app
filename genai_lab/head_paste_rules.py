@@ -39,12 +39,27 @@ BG_NEAR_DE = 10.0
 BG_PLAIN_MIN = 0.6
 
 def k(radius):
+    """둥근 모양의 형태 연산 틀을 만든다.
+
+    입력: radius — 반지름(픽셀).
+    반환: 배열.
+    """
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1, 2 * radius + 1))
 
 def dil(mask, radius):
+    """마스크를 넓힌다.
+
+    입력: mask — bool 배열, radius — 넓힐 폭.
+    반환: bool 배열.
+    """
     return cv2.dilate(mask.astype(np.uint8), k(radius)) > 0
 
 def ero(mask, radius):
+    """마스크를 좁힌다.
+
+    입력: mask — bool 배열, radius — 좁힐 폭.
+    반환: bool 배열.
+    """
     return cv2.erode(mask.astype(np.uint8), k(radius)) > 0
 
 def head_crop(rgb, hmask):
@@ -61,6 +76,11 @@ def head_crop(rgb, hmask):
     return (crop_head(rgb, box), crop_head(hmask, box, Image.Resampling.BILINEAR) > 127, box)
 
 def crop_head(image, box, mode=Image.Resampling.LANCZOS):
+    """그림에서 머리 상자를 잘라 정해진 정사각 크기로 맞춘다.
+
+    입력: image — 배열, box — 머리 상자, mode — 크기 바꾸는 방식.
+    반환: 배열(N x N).
+    """
     return np.asarray(Image.fromarray(image).crop(box).resize((N, N), mode))
 
 def padding_mask(orig):
@@ -71,13 +91,28 @@ def padding_mask(orig):
     return np.isin(labels, list(border)) & (gray > 0)
 
 def validate_parts(parts):
+    """머리 분할 결과가 정해진 항목·크기·형식인지 확인한다.
+
+    입력: parts — 부위 이름별 bool 배열.
+    반환: 없음. 어긋나면 ValueError.
+    """
     require(set(parts) == set(TAGS), '머리 분할 항목이 다릅니다.')
     require(all((a.shape == (N, N) and a.dtype == np.bool_ for a in parts.values())), '머리 분할 크기·형식이 다릅니다.')
 
 def lab(a):
+    """RGB 값을 Lab 색 공간으로 바꾼다.
+
+    입력: a — RGB 배열(0~255).
+    반환: float32 배열.
+    """
     return cv2.cvtColor(np.clip(a, 0, 255).astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
 
 def rgb_of(l):
+    """Lab 값을 RGB로 되돌린다.
+
+    입력: l — Lab 배열.
+    반환: 배열(0~255).
+    """
     return np.clip(cv2.cvtColor(l.astype(np.float32), cv2.COLOR_LAB2RGB) * 255, 0, 255)
 
 def hair_mask(orig, hm, po, pad):
@@ -97,6 +132,11 @@ def hair_mask(orig, hm, po, pad):
     rng = np.random.default_rng(0)
 
     def sample(m):
+        """마스크 안의 색 픽셀을 최대 2만 개까지 무작위로 뽑는다.
+
+        입력: m — bool 배열.
+        반환: Lab 픽셀들.
+        """
         p = lab[m]
         return p[rng.choice(len(p), min(20000, len(p)), replace=False)]
 
@@ -130,6 +170,11 @@ def hair_mask(orig, hm, po, pad):
     )
 
 def split_features(features):
+    """얼굴 요소 마스크를 눈알 쪽(남길 것)과 눈썹으로 나눈다.
+
+    입력: features — 얼굴 요소 bool 배열.
+    반환: (keep, brow, top, bottom) — 남길 마스크, 눈썹 마스크, 눈알의 위 끝·아래 끝 행 번호. 눈알 덩어리를 못 찾으면 ValueError.
+    """
     n, labels, st, _ = cv2.connectedComponentsWithStats(features.astype(np.uint8), 8)
     balls = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 3000]
     if not balls:
@@ -157,6 +202,11 @@ def paste_profile(appearance):
     return dict(rule='G3+H2+L1', facial_hair=bool(FACIAL_HAIR & tags))
 
 def rule_name(profile):
+    """쓰인 규칙의 이름.
+
+    입력: profile — 규칙 설정(없어도 됨).
+    반환: str — 설정이 없으면 기본 규칙 이름.
+    """
     return profile['rule'] if profile else 'G3+H2'
 
 def background_measure(orig, hm, parts):
@@ -286,6 +336,11 @@ def warp_head(orig, hm, parts, H, matrix):
     plain = np.allclose(matrix[:, :2], np.eye(2))
 
     def move(mask):
+        """마스크를 같은 변환으로 옮긴다.
+
+        입력: mask — bool 배열.
+        반환: bool 배열.
+        """
         return cv2.warpAffine(mask.astype(np.uint8), matrix, (N, N), flags=cv2.INTER_NEAREST, borderValue=0) > 0
 
     moved = cv2.warpAffine(orig, matrix, (N, N), flags=cv2.INTER_NEAREST if plain else cv2.INTER_LINEAR,
@@ -312,6 +367,11 @@ def face_offset(parts, pg):
     """원본 비율 참고 좌표에서 원본·생성 눈 가운데 차이(px). 눈이 둘이 아니면 눈 묶음 기준점으로 잰다."""
 
     def middle(p):
+        """눈·코·입의 가운데 자리를 구한다.
+
+        입력: p — 부위 이름별 마스크.
+        반환: (x, y).
+        """
         points = eye_points(p['eyes'] | p['nose'] | p['mouth'])
         return np.mean(points, axis=0) if points else np.float32(eye_anchor(p['eyes'] | p['nose'] | p['mouth']))
 
@@ -399,6 +459,11 @@ def uncover_eyes(feat_g, H):
     return keep, ratios
 
 def hair_palette(lab_pixels, centers):
+    """머리카락 픽셀이 대표 색들에 각각 얼마나 가까운지 비율로 낸다.
+
+    입력: lab_pixels — Lab 픽셀들, centers — 대표 색들.
+    반환: 배열 — 대표 색마다의 비율(합 1).
+    """
     distance = np.linalg.norm(lab_pixels[:, None] - centers[None], axis=2)
     return np.bincount(distance.argmin(1), minlength=len(centers)) / max(1, len(lab_pixels))
 
@@ -434,12 +499,22 @@ def figure_measurements(o_hair, g_hair, orig, gen, head_bottom):
     """전체 그림(정규화 좌표)에서 원본·생성 머리 모양과 색을 비교한다. 표시용이며 자동 거부는 없다."""
 
     def tails(mask):
+        """머리 아래로 내려온 큰 덩어리의 수를 센다.
+
+        입력: mask — bool 배열.
+        반환: int — 넓이 1500픽셀 이상인 덩어리 수.
+        """
         below = mask.copy()
         below[:head_bottom] = False
         n, _, st, _ = cv2.connectedComponentsWithStats(below.astype(np.uint8), 8)
         return sum(1 for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 1500)
 
     def lowest(mask):
+        """마스크의 가장 아래 행.
+
+        입력: mask — bool 배열.
+        반환: int. 비어 있으면 None.
+        """
         rows = np.nonzero(mask.any(1))[0]
         return int(rows.max()) if len(rows) else None
 

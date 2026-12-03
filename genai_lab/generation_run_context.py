@@ -15,11 +15,21 @@ class GenerationRunContextError(ValueError):
 
 
 def _project_path(value: object, project_root: Path) -> Path:
+    """설정에 적힌 경로를 실제 경로로 바꾼다.
+
+    입력: value — 경로 값, project_root — 프로젝트 폴더.
+    반환: Path — 절대 경로면 그대로, 아니면 프로젝트 폴더 기준.
+    """
     path = Path(str(value))
     return path if path.is_absolute() else project_root / path
 
 
 def _is_relative_to(path: Path, root: Path) -> bool:
+    """경로가 어떤 폴더 안에 있는지 본다.
+
+    입력: path — 경로, root — 폴더.
+    반환: bool.
+    """
     try:
         path.relative_to(root)
         return True
@@ -31,6 +41,11 @@ def _validate_path_isolation(
     run_root: Path,
     training_roots: tuple[Path, ...],
 ) -> None:
+    """실행 폴더가 학습 자료 폴더와 겹치지 않는지 확인한다.
+
+    입력: run_root — 실행 폴더, training_roots — 학습 자료 폴더들.
+    반환: 없음. 같거나 한쪽이 다른 쪽 안에 있으면 GenerationRunContextError.
+    """
     resolved_run = run_root.resolve()
     for training_root in training_roots:
         resolved_training = training_root.resolve()
@@ -46,6 +61,11 @@ def _validate_path_isolation(
 
 
 def sha256_file(path: Path) -> str:
+    """파일의 SHA-256을 구한다(큰 파일도 조금씩 읽는다).
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -79,6 +99,11 @@ class GenerationRunContext:
         *,
         refinement_mode: str | None,
     ) -> "GenerationRunContext":
+        """이번 실행의 폴더들과 기록 파일을 만든다.
+
+        입력: config — 설정, project_root — 프로젝트 폴더, refinement_mode — 이번 실행에 고정할 다듬기 방식(없어도 됨).
+        반환: GenerationRunContext. 설정이 잘못됐거나 폴더가 학습 자료와 겹치면 GenerationRunContextError.
+        """
         section = config.get("generation_run_context", {})
         if section is None:
             section = {}
@@ -145,6 +170,11 @@ class GenerationRunContext:
         return context
 
     def directory_for_mode(self, mode: str) -> Path:
+        """다듬기 방식에 해당하는 결과 폴더를 준다(없으면 만든다).
+
+        입력: mode — 다듬기 방식.
+        반환: Path. 실행을 시작할 때 고정한 방식과 다르면 GenerationRunContextError.
+        """
         if mode != self.refinement_mode:
             raise GenerationRunContextError(
                 "요청에 봉인된 정밀화 모드와 실행 모드가 다릅니다: "
@@ -162,6 +192,11 @@ class GenerationRunContext:
         *,
         digest: bool = False,
     ) -> None:
+        """만들어진 파일 하나를 실행 기록에 적는다.
+
+        입력: name — 기록 이름, path — 파일 경로, digest — True면 SHA-256도 적는다.
+        반환: 없음.
+        """
         artifact = {"path": str(Path(path))}
         if digest and Path(path).is_file():
             artifact["sha256"] = sha256_file(Path(path))
@@ -170,17 +205,32 @@ class GenerationRunContext:
         self.write()
 
     def event(self, stage: str, status: str, **details: Any) -> None:
+        """단계의 일(이름·상태)을 실행 기록에 더하고 곧바로 저장한다.
+
+        입력: stage — 단계 이름, status — 상태, details — 덧붙일 값들.
+        반환: 없음.
+        """
         entry = {"stage": stage, "status": status, **details}
         self.record.setdefault("events", []).append(entry)
         self.write()
 
     def finish(self, status: str, **details: Any) -> None:
+        """실행의 마지막 상태와 끝난 시각을 적고 저장한다.
+
+        입력: status — 마지막 상태, details — 덧붙일 값들.
+        반환: 없음.
+        """
         self.record["status"] = status
         self.record["finished_at"] = datetime.now().astimezone().isoformat()
         self.record.update(details)
         self.write()
 
     def write(self) -> None:
+        """실행 기록을 파일로 안전하게 저장한다(임시 파일에 쓴 뒤 바꿔치기).
+
+        입력: 없음.
+        반환: 없음.
+        """
         temporary = self.manifest_path.with_suffix(".json.tmp")
         temporary.write_text(
             json.dumps(self.record, ensure_ascii=False, indent=2) + "\n",

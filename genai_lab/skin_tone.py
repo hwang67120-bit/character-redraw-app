@@ -22,6 +22,11 @@ class SkinRecommendationSettings:
     hue_max: float = 70
 
     def __post_init__(self):
+        """만들어질 때 추천 설정의 값 범위를 확인한다.
+
+        입력: 없음.
+        반환: 없음. 잘못된 값이면 오류.
+        """
         validate_recommendation_settings(self)
 
 
@@ -43,11 +48,21 @@ class SkinToneChoice:
     measurement: dict = field(default_factory=dict)
 
     def __post_init__(self):
+        """만들어질 때 피부 톤 선택값을 확인한다.
+
+        입력: 없음.
+        반환: 없음. None·"dark"·"tan"·"unspecified"가 아니면 ValueError.
+        """
         if self.value not in (None, "dark", "tan", "unspecified"):
             raise ValueError("피부 톤 선택값 오류")
 
 
 def is_skin_tag(tag):
+    """피부 톤을 말하는 태그인지 본다.
+
+    입력: tag — 태그.
+    반환: bool — "dark skin", "tan", "dark-skinned …"이면 True.
+    """
     value = tag.replace("_", " ").strip()
     return value in ("dark skin", "tan") or value.startswith("dark-skinned ")
 
@@ -148,6 +163,11 @@ def cheek_centers(points, scores, size):
 
 
 def validate_face_landmarks(points, scores):
+    """얼굴 점 기록의 모양(68개)과 숫자가 유효한지 확인한다.
+
+    입력: points — 얼굴 점 좌표(68 x 2), scores — 신뢰도(68).
+    반환: 없음. 어긋나면 ValueError.
+    """
     shape_valid = points.shape == (68, 2) and scores.shape == (68,)
     finite = np.isfinite(points).all() and np.isfinite(scores).all()
     if not (shape_valid and finite):
@@ -155,6 +175,11 @@ def validate_face_landmarks(points, scores):
 
 
 def checked_cheek_center(points, scores, outer, inner, size):
+    """볼 한쪽의 가운데 자리를 구한다.
+
+    입력: points·scores — 얼굴 점 좌표와 신뢰도, outer·inner — 볼 바깥·안쪽 점 번호, size — (너비, 높이).
+    반환: (x, y) 정수. 신뢰도가 0.3보다 낮거나 7×7 칸이 그림 밖으로 나가면 ValueError.
+    """
     if min(scores[outer], scores[inner]) < .3:
         raise ValueError("양 볼 관절 신뢰도가 부족합니다.")
 
@@ -185,6 +210,11 @@ def median_cheek_color(rgb, centers):
 
 
 def cheek_measurement_record(sample, centers, settings):
+    """볼에서 잰 색으로 측정 기록을 만든다.
+
+    입력: sample — 잰 Lab 색, centers — 잰 자리들, settings — 추천 설정(밝기·색상 범위).
+    반환: dict — status "measured", centers, lab, rgb(견본 색), 그리고 밝기·색상이 추천 범위에 드는지.
+    """
     hue = math.degrees(math.atan2(float(sample[2]), float(sample[1]))) % 360
     lightness_matches = settings.lightness_min <= sample[0] <= settings.lightness_max
     hue_matches = settings.hue_min <= hue <= settings.hue_max
@@ -215,6 +245,11 @@ def observe_skin_tone(directory, settings=SkinRecommendationSettings()):
 
 
 def read_skin_observation(directory):
+    """분석 폴더에서 캐릭터 그림과 자세 기록을 읽는다.
+
+    입력: directory — 분석 폴더(character.png와 pose.json이 있다).
+    반환: (rgb, pose) — 그림 배열과 자세 기록. 사람이 한 명이 아니면 ValueError.
+    """
     pose = json.loads((directory / "pose.json").read_text(encoding="utf-8"))
     if pose.get("person_count") != 1:
         raise ValueError("한 명의 얼굴 관절이 필요합니다.")
@@ -226,6 +261,11 @@ def read_skin_observation(directory):
 
 
 def attach_skin_sources(result, directory):
+    """측정 결과에 어떤 그림·자세 기록에서 쟀는지(SHA-256)를 붙인다.
+
+    입력: result — 측정 결과, directory — 분석 폴더.
+    반환: result(같은 dict).
+    """
     from genai_lab.proportion_inputs import sha
     result["source_sha256"] = sha(directory / "character.png")
     result["pose_sha256"] = sha(directory / "pose.json")

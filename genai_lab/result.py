@@ -72,6 +72,11 @@ class CharacterSaveError(OSError):
 
 
 def create_new_run_directory(output_root: Path) -> Path:
+    """새 실행 폴더를 만든다. 이름은 지금 시각이고, 같은 이름이 있으면 번호를 붙인다.
+
+    입력: output_root — 결과를 모으는 폴더.
+    반환: Path — 새 폴더(안에 images 폴더가 있다).
+    """
     output_root.mkdir(parents=True, exist_ok=True)
     name = datetime.now().strftime("%Y%m%d-%H%M%S")
     candidate = output_root / name
@@ -85,6 +90,11 @@ def create_new_run_directory(output_root: Path) -> Path:
 
 
 def resolve_resume_directory(candidate: Path, output_root: Path) -> Path:
+    """이어서 실행할 폴더가 쓸 수 있는 폴더인지 확인한다.
+
+    입력: candidate — 이어서 실행할 폴더, output_root — 결과를 모으는 폴더.
+    반환: Path — 확인된 폴더. 결과 폴더 밖이거나 result.json·images가 없으면 ValueError.
+    """
     candidate = candidate.resolve()
     root = output_root.resolve()
     if not candidate.is_relative_to(root):
@@ -98,6 +108,11 @@ def resolve_resume_directory(candidate: Path, output_root: Path) -> Path:
 
 
 def load_existing_result(run_directory: Path, fingerprint: str) -> dict[str, Any]:
+    """이어서 실행할 폴더의 result.json을 읽는다.
+
+    입력: run_directory — 실행 폴더, fingerprint — 지금 설정의 지문.
+    반환: dict — 지난 실행 기록. 읽을 수 없거나 설정 지문이 다르면 ValueError.
+    """
     try:
         result = json.loads(
             (run_directory / "result.json").read_text(encoding="utf-8")
@@ -115,6 +130,11 @@ def load_existing_result(run_directory: Path, fingerprint: str) -> dict[str, Any
 
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
+    """JSON을 안전하게 저장한다(임시 파일에 쓴 뒤 바꿔치기해, 쓰다 멈춰도 옛 파일이 남는다).
+
+    입력: path — 저장할 파일, data — 저장할 값.
+    반환: 없음.
+    """
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -123,6 +143,11 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def _file_integrity(path: Path | str | None) -> dict[str, Any]:
+    """파일이 있는지와 SHA-256을 기록용으로 준다.
+
+    입력: path — 파일 경로(None이어도 됨).
+    반환: dict — status("not_provided"·"not_available" 등), path, sha256.
+    """
     if path is None:
         return {"status": "not_provided", "path": None, "sha256": None}
 
@@ -148,6 +173,11 @@ def _file_integrity(path: Path | str | None) -> dict[str, Any]:
 
 
 def _mapping_record(value: Any) -> dict[str, Any]:
+    """값을 기록용 dict로 바꾼다.
+
+    입력: value — None, dict, 또는 record()를 가진 객체.
+    반환: dict(None이면 빈 dict). 그 밖의 형식이면 CharacterSaveError.
+    """
     if value is None:
         return {}
     if isinstance(value, dict):
@@ -367,6 +397,11 @@ def initial_result(
     environment: dict[str, Any],
     fingerprint: str,
 ) -> dict[str, Any]:
+    """실행을 시작할 때의 기록 틀을 만든다.
+
+    입력: config — 설정, prompts — 요청 목록, environment — 실행 환경 정보, fingerprint — 설정 지문.
+    반환: dict — status "running", 시작 시각, 요청별 기록 등.
+    """
     return {
         "status": "running",
         "started_at": datetime.now().astimezone().isoformat(),
@@ -385,6 +420,11 @@ def initial_result(
 def update_request_result(
     result: dict[str, Any], request_id: str, **updates: Any
 ) -> None:
+    """실행 기록에서 요청 하나의 값을 고친다.
+
+    입력: result — 실행 기록, request_id — 요청 번호, updates — 바꿀 값들.
+    반환: 없음. 그 번호가 없으면 ValueError.
+    """
     for request in result["requests"]:
         if request["request_id"] == request_id:
             request.update(updates)
@@ -394,6 +434,11 @@ def update_request_result(
 
 
 def refresh_summary(result: dict[str, Any]) -> None:
+    """요청들의 상태를 세어 요약(전체·끝남·실패)을 다시 적는다. 건너뛴 것은 끝난 것으로 센다.
+
+    입력: result — 실행 기록.
+    반환: 없음(result["summary"]를 고친다).
+    """
     statuses = [item["status"] for item in result["requests"]]
     result["summary"] = {
         "total": len(statuses),

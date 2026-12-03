@@ -30,10 +30,20 @@ MEANING = {
 
 
 def default_out_root():
+    """설치 확인 결과를 둘 기본 폴더.
+
+    입력: 없음.
+    반환: Path — 사용자 폴더 아래 GenAILab/install-check.
+    """
     return Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "GenAILab" / "install-check"
 
 
 def default_command(out):
+    """설치 확인 작업을 실행할 명령을 만든다.
+
+    입력: out — 결과 폴더.
+    반환: list — 명령줄.
+    """
     return [sys.executable, "-X", "utf8", "-m", "genai_lab.install_check", "run", str(out)]
 
 
@@ -66,6 +76,11 @@ def summary_text(report):
 
 class InstallCheckWindow(QWidget):
     def __init__(self, *, command=default_command, out_root=None):
+        """'설치 확인' 창(시작·취소·결과 폴더 열기)을 만든다.
+
+        입력: command — 명령을 만드는 함수, out_root — 결과를 둘 폴더(없으면 기본 폴더).
+        반환: 없음.
+        """
         super().__init__()
         self.command, self.out_root = command, Path(out_root) if out_root else default_out_root()
         self.process, self.out, self.run_dir, self.run_id, self.cancelled = None, None, None, None, set()
@@ -99,14 +114,29 @@ class InstallCheckWindow(QWidget):
         self.refresh()
 
     def running(self):
+        """설치 확인이 돌고 있는지.
+
+        입력: 없음.
+        반환: bool.
+        """
         return self.process is not None
 
     def refresh(self):
+        """돌고 있는지에 따라 버튼들을 켜고 끈다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         self.start_button.setEnabled(not self.running())
         self.cancel_button.setEnabled(self.running())
         self.open_button.setEnabled(self.out is not None and self.out.is_dir())
 
     def start(self):
+        """설치 확인을 따로 도는 작업으로 시작한다. 결과 폴더 이름은 시작 시각이다.
+
+        입력: 없음.
+        반환: bool — 시작했으면 True, 이미 돌고 있으면 False.
+        """
         if self.running():
             return False
 
@@ -134,6 +164,11 @@ class InstallCheckWindow(QWidget):
         return True
 
     def on_output(self, process):
+        """작업이 내보낸 줄에서 실행 폴더("RUN_DIR "로 시작하는 줄)를 읽는다.
+
+        입력: process — 작업 프로세스.
+        반환: 없음.
+        """
         if not isValid(self.status):
             return
 
@@ -156,6 +191,11 @@ class InstallCheckWindow(QWidget):
             pass
 
     def cancel(self):
+        """돌고 있는 설치 확인을 끝낸다. Windows에서는 생성 작업 프로세스까지 함께 끝낸다.
+
+        입력: 없음.
+        반환: bool — 끝냈으면 True, 돌고 있지 않았으면 False.
+        """
         if not self.running():
             return False
 
@@ -171,6 +211,11 @@ class InstallCheckWindow(QWidget):
         return True
 
     def on_finished(self, run_id, exit_code):
+        """설치 확인이 끝났을 때 보고 파일(report.json)을 읽어 결과를 화면에 보인다.
+
+        입력: run_id — 실행 번호, exit_code — 종료 코드.
+        반환: 없음. 이전 실행의 늦은 신호는 무시한다.
+        """
         if run_id != self.run_id or not isValid(self.status):
             return
 
@@ -189,10 +234,20 @@ class InstallCheckWindow(QWidget):
         self.refresh()
 
     def open_folder(self):
+        """결과 폴더를 탐색기로 연다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.out is not None and self.out.is_dir():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.out)))
 
     def closeEvent(self, event):            # noqa: N802 — 창을 닫으면 돌던 확인도 끝낸다
+        """창을 닫을 때 돌던 설치 확인도 끝낸다.
+
+        입력: event — Qt 닫기 이벤트.
+        반환: 없음.
+        """
         self.cancel()
         if self.process is not None:
             self.process.waitForFinished(5000)

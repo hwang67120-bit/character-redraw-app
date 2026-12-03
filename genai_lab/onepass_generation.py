@@ -42,6 +42,11 @@ class OnePassInputs:
     diagnostic_ip_override: bool = False
 
     def __post_init__(self):
+        """만들어질 때 입력 조합(자세 방식·제어 그림·얼굴 참조·사용자 선택)이 서로 맞는지 확인한다.
+
+        입력: 없음.
+        반환: 없음. 맞지 않으면 ValueError.
+        """
         if type(self.ip_early) not in (int, float) or self.ip_early not in (0.0, 0.5):
             raise ValueError("초기 IP scale은 정면 0.0 또는 비정면 0.5여야 합니다.")
         if type(self.diagnostic_ip_override) is not bool:
@@ -105,6 +110,11 @@ class OnePassRequest:
     settings: OnePassGenerationSettings = field(default_factory=OnePassGenerationSettings)
 
     def __post_init__(self):
+        """만들어질 때 seed가 서로 다른 4개인지 확인한다.
+
+        입력: 없음.
+        반환: 없음. 아니면 ValueError.
+        """
         if len(self.seeds) != 4 or len(set(self.seeds)) != 4:
             raise ValueError("요청에는 서로 다른 seed 4개가 필요합니다.")
 
@@ -129,17 +139,32 @@ class OnePassBatch:
 
 
 def validate_seed(seed):
+    """seed 값이 쓸 수 있는 정수인지 확인한다.
+
+    입력: seed — 0 이상 2**63 미만의 정수여야 한다.
+    반환: 없음. 아니면 ValueError.
+    """
     if type(seed) is not int or not 0 <= seed < 2**63:
         raise ValueError("seed는 0 이상 2**63 미만 정수여야 합니다.")
 
 
 def write_record(path, record):
+    """기록을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸).
+
+    입력: path — 저장할 파일, record — 저장할 값.
+    반환: 없음.
+    """
     Path(path).write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
 
 def check_pipeline_support(pipeline_type):
+    """설치된 diffusers의 파이프라인이 필요한 인자를 모두 받는지 확인한다(모델을 올리기 전에).
+
+    입력: pipeline_type — 파이프라인 클래스.
+    반환: str — 쓸 수 있는 걸음 콜백 방식의 이름. 필요한 인자가 없으면 OnePassGenerationError.
+    """
     parameters = inspect.signature(pipeline_type.__call__).parameters
     required = {
         "ip_adapter_image", "adapter_conditioning_factor",
@@ -183,6 +208,11 @@ def validate_local_models(settings):
 
 
 def validate_prompt(prompt):
+    """문장을 나눈 조각 계획이 두 텍스트 인코더에 맞는지 확인한다.
+
+    입력: prompt — 인코더별 긍정·부정 조각 계획.
+    반환: 없음. 인코더가 둘이 아니거나 조각 수가 다르거나 조각이 토큰 77개가 아니면 ValueError.
+    """
     if len(prompt.encoders) != 2:
         raise ValueError("텍스트 인코더 두 개의 청크 계획이 필요합니다.")
 
@@ -272,7 +302,17 @@ def encode_prompt_plan(prompt, encoders, device, dtype):
 
 
 def step_end_callback(settings, cancelled):
+    """생성 걸음마다 부를 콜백을 만든다.
+
+    입력: settings — 생성 설정(ip_start·ip_scale), cancelled — 취소 여부를 알려 주는 함수.
+    반환: 함수 — 취소됐으면 멈추고, 정해진 걸음에서 참조 그림의 세기를 바꾼다.
+    """
     def callback(pipeline, index, _timestep, callback_kwargs):
+        """한 걸음이 끝날 때 취소를 확인하고, 정해진 걸음이면 참조 그림의 세기를 바꾼다.
+
+        입력: pipeline — 파이프라인, index — 걸음 번호, _timestep — 쓰지 않음, callback_kwargs — 콜백 값.
+        반환: callback_kwargs 그대로. 취소됐으면 OnePassCancelled.
+        """
         if cancelled():
             raise OnePassCancelled("사용자가 생성을 취소했습니다.")
         if index == settings.ip_start - 1:
@@ -291,6 +331,11 @@ def pipeline_callback_kwargs(pipeline, settings, cancelled, callback_mode):
 
     if callback_mode == "legacy_callback":
         def legacy_callback(step_idx, timestep, _latents):
+            """옛 방식 콜백을 새 방식 콜백으로 이어 준다.
+
+            입력: step_idx — 걸음 번호, timestep — 시간 값, _latents — 쓰지 않음.
+            반환: 없음.
+            """
             callback(pipeline, step_idx, timestep, {})
 
         return {"callback": legacy_callback, "callback_steps": 1}
@@ -302,10 +347,20 @@ class UNetObservation:
     """순전파 뒤 읽기 전용 훅이다. 잔차를 주입하거나 scheduler.step을 감싸지 않는다."""
 
     def __init__(self, cancelled=lambda: False):
+        """UNet이 불릴 때마다 조건이 어떻게 들어갔는지 적어 두는 관찰기를 만든다.
+
+        입력: cancelled — 취소 여부를 알려 주는 함수.
+        반환: 없음.
+        """
         self.calls = []
         self.cancelled = cancelled
 
     def __call__(self, module, args, kwargs, _output):
+        """UNet이 한 번 불릴 때 참조 그림의 세기와 자세 조건이 들어갔는지를 기록한다(순전파 훅).
+
+        입력: module — UNet, args·kwargs — 불릴 때의 값, _output — 쓰지 않음.
+        반환: 없음. 취소됐으면 OnePassCancelled.
+        """
         if self.cancelled():
             raise OnePassCancelled("사용자가 생성을 취소했습니다.")
 
@@ -325,6 +380,11 @@ class UNetObservation:
 
 
 def schedule_errors(calls, settings, ip_early, pose_mode="with_pose"):
+    """기록된 UNet 호출들이 계획한 일정(걸음 수·참조 세기·자세 조건 적용 구간)과 같은지 대조한다.
+
+    입력: calls — UNetObservation이 모은 기록, settings — 생성 설정, ip_early — 초반 참조 세기, pose_mode — 자세 방식.
+    반환: list — 어긋난 점을 적은 글들. 비어 있으면 일정대로 돈 것.
+    """
     errors = []
     if len(calls) != settings.steps:
         errors.append(f"UNet 호출 수 {len(calls)} != {settings.steps}")
@@ -346,6 +406,11 @@ class DiffusersOnePassBackend:
     """요청마다 파이프라인 하나를 관리하고 지원되는 단계 종료 콜백을 고른다."""
 
     def __init__(self, settings):
+        """지역 모델 파일을 확인하고 SDXL 생성 파이프라인을 GPU에 올린다.
+
+        입력: settings — 생성 설정.
+        반환: 없음. CUDA 장치가 없으면 OnePassGenerationError.
+        """
         validate_local_models(settings)
         from diffusers import StableDiffusionXLAdapterPipeline
 
@@ -394,6 +459,11 @@ class DiffusersOnePassBackend:
             raise
 
     def generate(self, inputs, images, seed, observation, cancelled):
+        """그림 한 장을 생성한다.
+
+        입력: inputs — 생성 입력, images — 조건 그림들, seed — 씨앗, observation — UNet 관찰기, cancelled — 취소 여부를 알려 주는 함수.
+        반환: (그림, 측정값 dict) — 그림 한 장과 걸린 시간·메모리 등.
+        """
         settings, torch, pipe = self.settings, self.torch, self.pipe
 
         # 이미지마다 새 스케줄러와 시작 강도를 사용한다. 어댑터도 매 호출 새로 실행한다.
@@ -433,6 +503,11 @@ class DiffusersOnePassBackend:
             handle.remove()
 
     def close(self):
+        """파이프라인을 내리고 GPU 메모리를 비운다.
+
+        입력: 없음.
+        반환: 없음. 정리에 실패한 것이 있으면 GenerationCleanupError.
+        """
         pipe, self.pipe = getattr(self, "pipe", None), None
         errors = release_pipeline(pipe) if pipe is not None else []
         del pipe  # 바인딩된 훅 함수도 release_pipeline 반환 시 해제된다.

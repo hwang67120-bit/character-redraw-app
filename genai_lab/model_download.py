@@ -16,6 +16,11 @@ CHUNK = 1024 * 1024
 
 
 def target_path(home, relative):
+    """목록의 상대 경로를 모델 폴더 안의 실제 경로로 바꾼다.
+
+    입력: home — 모델 폴더(Path), relative — 목록에 적힌 상대 경로.
+    반환: Path. 폴더 밖으로 나가는 경로면 DownloadError.
+    """
     path = home.joinpath(*safe_relative(relative).parts)
     if not path.resolve().is_relative_to(home.resolve()):
         raise DownloadError("설치 폴더 밖으로 연결되는 경로입니다: " + relative)
@@ -24,6 +29,11 @@ def target_path(home, relative):
 
 
 def matches(path, row):
+    """파일이 목록의 크기·SHA와 같은지 본다.
+
+    입력: path — 파일(Path), row — 목록의 한 줄(size, sha256).
+    반환: bool.
+    """
     if not path.is_file() or path.stat().st_size != row["size"]:
         return False
 
@@ -102,6 +112,11 @@ def exclusive_download(home):
 
 class SecureRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """다른 주소로 넘겨질 때 HTTPS이고 주소에 계정 정보가 없는 경우만 따라간다.
+
+        입력: urllib이 넘기는 값들(newurl — 넘겨질 주소).
+        반환: 새 요청. 안전하지 않으면 DownloadError.
+        """
         # 저장소의 서명된 CDN 주소는 query가 필요하지만 HTTPS/자격 정보 제한은 유지한다.
         from urllib.parse import urlsplit
         parts = urlsplit(newurl)
@@ -112,6 +127,11 @@ class SecureRedirect(HTTPRedirectHandler):
 
 
 def open_public(url, offset):
+    """공개 다운로드 주소를 연다(로그인 정보 없이).
+
+    입력: url — 고정 HTTPS 주소, offset — 이어받기를 시작할 바이트 위치(0이면 처음부터).
+    반환: 응답 객체.
+    """
     https_url(url)
     headers = {"Accept-Encoding": "identity", "User-Agent": "GenAILab-model-setup/1"}
     if offset:
@@ -240,6 +260,11 @@ def install_files(home, rows, *, progress=lambda message: None, opener=open_publ
 
 
 def main(argv=None):
+    """따로 실행되는 모델 받기 작업의 시작점. 모델을 받고 검사한 결과를 파일에 쓴다.
+
+    입력: argv — [모델 폴더, 결과 파일, 실행 번호](없으면 sys.argv).
+    반환: int — 0. 성공·실패는 결과 파일의 ok로 구분한다.
+    """
     from genai_lab import model_setup
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 3:
