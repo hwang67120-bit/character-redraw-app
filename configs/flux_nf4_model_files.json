@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27",
+  "license": "Apache-2.0",
+  "format": "bitsandbytes_4bit_nf4_double_quant_bfloat16",
+  "quantized": [
+    "transformer",
+    "text_encoder"
+  ],
+  "note": "FLUX.2-klein-4B를 미리 4비트(NF4, 이중 양자화, bfloat16 계산)로 줄여 저장한 본체. scripts/flux_prequantize.py convert로 만든 2026-11-11 저장본의 크기와 SHA-256. 같은 seed에서 원본 방식과 픽셀까지 같은 그림임을 확인한 저장본이다(outputs/style-training-prep-20261025/flux-prequantize-check-20261111). 표시 파일 prequantized.json은 목록에 넣지 않는다.",
+  "libraries": {
+    "torch": "2.9.1+cu128",
+    "diffusers": "0.38.0",
+    "transformers": "4.57.6",
+    "bitsandbytes": "0.50.2"
+  },
+  "total_bytes": 4836663688,
+  "files": {
+    "LICENSE.md": {
+      "size": 9584,
+      "sha256": "ca02bc51900ab07789d1b70283329e7137f5af98f5161c23a1c81fc38a4af1fe"
+    },
+    "model_index.json": {
+      "size": 446,
+      "sha256": "51a76cb1cf3ed37423a1128c79c22faee8e6fbe7f5aaeb737f0a258930dbaac0"
+    },
+    "scheduler/scheduler_config.json": {
+      "size": 486,
+      "sha256": "067afb012cef64553a763447d1efd93daeffcc0123ca7e25b09f8de20b90762e"
+    },
+    "text_encoder/config.json": {
+      "size": 2100,
+      "sha256": "f8e1f5f2e792eb446b5a9dfde6477ff6bd6c0283f42d523532c844762991d2af"
+    },
+    "text_encoder/generation_config.json": {
+      "size": 227,
+      "sha256": "757981fe8a3022277be120d547c94a073701f55d94e96e921a06ae8363686951"
+    },
+    "text_encoder/model.safetensors": {
+      "size": 2653133895,
+      "sha256": "337ad85d5cd1bc4632699087b86c1d92b037490f1d518271e2f1a7ff2788dc58"
+    },
+    "tokenizer/added_tokens.json": {
+      "size": 707,
+      "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+    },
+    "tokenizer/chat_template.jinja": {
+      "size": 4168,
+      "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    },
+    "tokenizer/merges.txt": {
+      "size": 1671853,
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    "tokenizer/special_tokens_map.json": {
+      "size": 613,
+      "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+    },
+    "tokenizer/tokenizer.json": {
+      "size": 11422654,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "tokenizer/tokenizer_config.json": {
+      "size": 5404,
+      "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+    },
+    "tokenizer/vocab.json": {
+      "size": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "transformer/config.json": {
+      "size": 1081,
+      "sha256": "de383eea9ff8666cc401dc7439d86f5b6f83086cc738ac07427941dbd095890f"
+    },
+    "transformer/diffusion_pytorch_model.safetensors": {
+      "size": 1999511938,
+      "sha256": "0b2e737ea980e8b64c4ef6e663dab889b0b660035b08fbc33b1ab695ef6c0272"
+    },
+    "vae/config.json": {
+      "size": 821,
+      "sha256": "0d6dfb69ae95a5e2ac9836284bbb63d8b38ce67b25ba2dff380752b2a10ab948"
+    },
+    "vae/diffusion_pytorch_model.safetensors": {
+      "size": 168120878,
+      "sha256": "ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04"
+    }
+  },
+  "style_lora": {
+    "name": "gnlbq4 style LoRA S65 +1000 (D-250)",
+    "file": "pytorch_lora_weights.safetensors",
+    "size": 66866416,
+    "sha256": "bc2d6036c2b93645826139268b2fcec714eb66f57d9714a18bcacc680ddce4c6",
+    "weight": 1.0,
+    "note": "FLUX.2-klein-base-4B(Apache-2.0)에서 500단계 학습본(2403f169)으로 시작해 1000단계 이어 학습, 사용자가 고른 Qwen-Image-2512(Apache-2.0) 윤곽선 없는 그림 23장(S64 2판)"
+  }
+}

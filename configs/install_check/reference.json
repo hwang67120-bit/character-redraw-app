@@ -1,0 +1,28 @@
+{
+ "kind": "install_check_reference",
+ "recorded": "2026-12-03T17:58:52",
+ "system": {
+  "python": "3.10.6",
+  "windows": "Windows-10-10.0.26300-SP0",
+  "gpu": "NVIDIA GeForce RTX 4060, 610.88, 8188 MiB"
+ },
+ "case_sha256": "bbb492a60015b9b767582b843394b769a6f05fc7619340a57e1411b56f5351d1",
+ "candidates": {
+  "42": {
+   "final_sha256": "e3e5a5be5ef98510d673c0f06e9a7f8e004fa9cbb26037a06a1ef034d18f61c4",
+   "raw_sha256": "38ecf74c18dfdcce6d3c803d1180d0f870a9d8c6aa39edd442e47134aa0edbca",
+   "thumb": "ref-seed42.png"
+  },
+  "43": {
+   "final_sha256": "2ad81d58edda9edace5a3637522d36a1013b1baf25501ecd10dc29917f8aaf6b",
+   "raw_sha256": "eb8bff4398d3f2906fd58a97214f6074594daaa5348130e4d2ea067ba643374f",
+   "thumb": "ref-seed43.png"
+  },
+  "44": {
+   "final_sha256": "c39162c3e574f14881ce29259372710719b1825b11987f6d5c4001f5e837e6c7",
+   "raw_sha256": "9a0a8f8fed0de02c5ef9e3dc47e35bc9080e26553e82bfdc65efe461f2948bb8",
+   "thumb": "ref-seed44.png"
+  }
+ },
+ "peak_reserved_gib": 6.01
+}

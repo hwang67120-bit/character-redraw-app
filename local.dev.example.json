@@ -1,0 +1,4 @@
+{
+ "genai_cache": "X:/your-cache-folder",
+ "proportion_sketch_root": "X:/your-cache-folder/models/t2i-adapter-sketch-sdxl-1.0"
+}

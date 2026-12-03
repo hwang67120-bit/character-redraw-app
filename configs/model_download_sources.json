@@ -1,0 +1,2895 @@
+{
+  "schema": 2,
+  "policy_status": "user_published_20261113",
+  "publisher": {
+    "provider": "huggingface",
+    "repo_id": "mahwa1/genai-lab-models",
+    "revision": "002a6770dc8e6cb2fb6023c95375680fc641106f"
+  },
+  "url_templates": {
+    "huggingface": "https://huggingface.co/{repo_id}/resolve/{revision}/{path}",
+    "github": "https://raw.githubusercontent.com/{repo_id}/{revision}/{path}"
+  },
+  "origins": {
+    "wd_tagger": {
+      "provider": "huggingface",
+      "repo_id": "SmilingWolf/wd-vit-tagger-v3",
+      "revision": "7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f",
+      "files": {
+        "hf/models--SmilingWolf--wd-vit-tagger-v3/refs/main": {
+          "remote_path": "refs/main",
+          "verified": true,
+          "evidence": "generated_revision_match"
+        },
+        "hf/models--SmilingWolf--wd-vit-tagger-v3/snapshots/7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f/model.onnx": {
+          "remote_path": "model.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        },
+        "hf/models--SmilingWolf--wd-vit-tagger-v3/snapshots/7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f/selected_tags.csv": {
+          "remote_path": "selected_tags.csv",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        }
+      }
+    },
+    "anime_seg": {
+      "provider": "huggingface",
+      "repo_id": "skytnt/anime-seg",
+      "revision": "493cb60893f47441b26ec4fb9a306bce9e342982",
+      "files": {
+        "hf/models--skytnt--anime-seg/refs/main": {
+          "remote_path": "refs/main",
+          "verified": true,
+          "evidence": "generated_revision_match"
+        },
+        "hf/models--skytnt--anime-seg/snapshots/493cb60893f47441b26ec4fb9a306bce9e342982/isnetis.onnx": {
+          "remote_path": "isnetis.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        }
+      }
+    },
+    "dwpose": {
+      "provider": "huggingface",
+      "repo_id": "yzd-v/DWPose",
+      "revision": "1a7144101628d69ee7a3768d1ee3a094070dc388",
+      "files": {
+        "dwpose/checkpoints/dw-ll_ucoco_384.onnx": {
+          "remote_path": "dw-ll_ucoco_384.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        },
+        "dwpose/checkpoints/yolox_l.onnx": {
+          "remote_path": "yolox_l.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        }
+      }
+    },
+    "head_detection": {
+      "provider": "huggingface",
+      "repo_id": "deepghs/anime_head_detection",
+      "revision": "06604feee81983792a57c21081e539c0ae229833",
+      "files": {
+        "head-detection/hub/models--deepghs--anime_head_detection/refs/main": {
+          "remote_path": "refs/main",
+          "verified": true,
+          "evidence": "generated_revision_match"
+        },
+        "head-detection/hub/models--deepghs--anime_head_detection/snapshots/06604feee81983792a57c21081e539c0ae229833/head_detect_v2.0_s/model.onnx": {
+          "remote_path": "head_detect_v2.0_s/model.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        },
+        "head-detection/hub/models--deepghs--anime_head_detection/snapshots/06604feee81983792a57c21081e539c0ae229833/head_detect_v2.0_s/model_type.json": {
+          "remote_path": "head_detect_v2.0_s/model_type.json",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "head-detection/hub/models--deepghs--anime_head_detection/snapshots/06604feee81983792a57c21081e539c0ae229833/head_detect_v2.0_s/threshold.json": {
+          "remote_path": "head_detect_v2.0_s/threshold.json",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        }
+      }
+    },
+    "hand_detection": {
+      "provider": "huggingface",
+      "repo_id": "deepghs/anime_hand_detection",
+      "revision": "dba2c5bec15fcee9ac4909b244a84e8783cf46a2",
+      "files": {
+        "head-detection/hub/models--deepghs--anime_hand_detection/refs/main": {
+          "remote_path": "refs/main",
+          "verified": true,
+          "evidence": "generated_revision_match"
+        },
+        "head-detection/hub/models--deepghs--anime_hand_detection/snapshots/dba2c5bec15fcee9ac4909b244a84e8783cf46a2/hand_detect_v1.0_s/model.onnx": {
+          "remote_path": "hand_detect_v1.0_s/model.onnx",
+          "verified": true,
+          "evidence": "sha256_match"
+        }
+      }
+    },
+    "head_segmentation": {
+      "provider": "huggingface",
+      "repo_id": "24yearsold/l2d_sam_iter2",
+      "revision": "0b0608310fb7a89e32ecd7397147a249540cf1e7",
+      "files": {
+        "hf/models--24yearsold--l2d_sam_iter2/snapshots/0b0608310fb7a89e32ecd7397147a249540cf1e7/checkpoint-18000.pt": {
+          "remote_path": "checkpoint-18000.pt",
+          "verified": true,
+          "evidence": "sha256_match"
+        }
+      }
+    },
+    "see_through_code": {
+      "provider": "github",
+      "repo_id": "shitagaki-lab/see-through",
+      "revision": "df019de5129d6c4b406587a14c3501669441a783",
+      "files": {
+        "tools/see-through/.gitignore": {
+          "remote_path": ".gitignore",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1284,
+            "sha256": "73cbcd3eaf9c77b04eff12d3f6e1425d270217813096105f78e9497c36946858"
+          }
+        },
+        "tools/see-through/annotators/__init__.py": {
+          "remote_path": "annotators/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 81,
+            "sha256": "bfb87466d2a5bea4364b03babd6bb43ef8ac152c79c246f30f7bfb47ef171439"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/__init__.py": {
+          "remote_path": "annotators/anime_face_detector/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2163,
+            "sha256": "fec7fa443b15bc0186930ebe66712a8f749ea0d39bbeb2b029a0175fcbf19236"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/configs/mmdet/faster-rcnn.py": {
+          "remote_path": "annotators/anime_face_detector/configs/mmdet/faster-rcnn.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3338,
+            "sha256": "a18f0e2ac6ec30f9fe4aa42892d0b2ef60b2bfe97206cea338e72d1a7743c77c"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/configs/mmdet/yolov3.py": {
+          "remote_path": "annotators/anime_face_detector/configs/mmdet/yolov3.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2335,
+            "sha256": "cf02bb311129d1291b34b297c371e0d88295e85919625900ea97a1cde6700bdc"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/configs/mmpose/hrnetv2.py": {
+          "remote_path": "annotators/anime_face_detector/configs/mmpose/hrnetv2.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10391,
+            "sha256": "58c60226e6d5e5edac889f51da1e042fa2d3c5a0f1af469adf5229dbc8b9c2c6"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/detector.py": {
+          "remote_path": "annotators/anime_face_detector/detector.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5973,
+            "sha256": "e813e0a3011775cbfa0a4e13750d785a818443fdc8b519a7df40fd86e40a12b6"
+          }
+        },
+        "tools/see-through/annotators/anime_face_detector/README.md": {
+          "remote_path": "annotators/anime_face_detector/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 551,
+            "sha256": "f23e4c9e6b455425cf5b621cb5de540d213526e866997ac3ac841743b4dcbb6e"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/__init__.py": {
+          "remote_path": "annotators/animeinsseg/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/annotators/animeinsseg/animeseg_refine_model/__init__.py": {
+          "remote_path": "annotators/animeinsseg/animeseg_refine_model/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2308,
+            "sha256": "898d0b6543d7717a28e9e961f8ba8daac28c2d5cc205b2e03017b8426ac9a5f5"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/animeseg_refine_model/isnet.py": {
+          "remote_path": "annotators/animeinsseg/animeseg_refine_model/isnet.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 19658,
+            "sha256": "cb172dfd9eab792f7f8d722625c41599c7905ea613f89efa5899ebdeb78b4986"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/dataset.py": {
+          "remote_path": "annotators/animeinsseg/dataset.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/annotators/animeinsseg/instance_segmentation.py": {
+          "remote_path": "annotators/animeinsseg/instance_segmentation.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 27899,
+            "sha256": "ddf1324f780413707856e8b240188c374598d687759bfe7560169be530f57d5b"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/instances.py": {
+          "remote_path": "annotators/animeinsseg/instances.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10110,
+            "sha256": "4f17bd63938fa2d93cfdded9a93df59f680579d7b7b8c325450210c58074fd32"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/mmdet3.yml": {
+          "remote_path": "annotators/animeinsseg/mmdet3.yml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3626,
+            "sha256": "09580b90cc630e2b03ddc3466818ab2bb67a3d95ce2afadc627a642ccfb64987"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/README.md": {
+          "remote_path": "annotators/animeinsseg/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 712,
+            "sha256": "319be819ba7be06463a911cae678187b6b2f5b295e2c3c9f06879be4e2c7acea"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/rtmdet_inshead_custom.py": {
+          "remote_path": "annotators/animeinsseg/rtmdet_inshead_custom.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 14801,
+            "sha256": "68f795b3a2960caf9c1f37ef82036b94f43d4f64c84c9656b3468388fe759ee8"
+          }
+        },
+        "tools/see-through/annotators/animeinsseg/skytnt_segmentation.py": {
+          "remote_path": "annotators/animeinsseg/skytnt_segmentation.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1202,
+            "sha256": "3cfa4ab4c3c35ee8476cf49ee4da171610257d5a81ffbd27f9a7c59246838536"
+          }
+        },
+        "tools/see-through/annotators/bizarre_tagger/__init__.py": {
+          "remote_path": "annotators/bizarre_tagger/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8335,
+            "sha256": "db15c11d63eadfcab62a0e67d4e4c8b3a19224b9eaf9f182046d22c37820244d"
+          }
+        },
+        "tools/see-through/annotators/bizarre_tagger/bg_segmenter.py": {
+          "remote_path": "annotators/bizarre_tagger/bg_segmenter.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1870,
+            "sha256": "f75a010151147ceaea2dac64efd62247c3e4149b5b189b00078d3faa37ccc93d"
+          }
+        },
+        "tools/see-through/annotators/bizarre_tagger/pos_estimator.py": {
+          "remote_path": "annotators/bizarre_tagger/pos_estimator.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 15270,
+            "sha256": "f149463c981a92009694b1fc8b6daa26fab88a296687c20fc845e989352c0310"
+          }
+        },
+        "tools/see-through/annotators/bizarre_tagger/README.md": {
+          "remote_path": "annotators/bizarre_tagger/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 318,
+            "sha256": "967ac7ef9fa7934c96a4795bb8c56c353c0f169ea2a72a6e4fa013e5232b7717"
+          }
+        },
+        "tools/see-through/annotators/bizarre_tagger/tagger.py": {
+          "remote_path": "annotators/bizarre_tagger/tagger.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1247,
+            "sha256": "ca42ab28a2b50d5b6c6f62093e76851b30bfbd4964ad66a7b89141c707ba159f"
+          }
+        },
+        "tools/see-through/annotators/gradcam.py": {
+          "remote_path": "annotators/gradcam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4973,
+            "sha256": "eef72ade7ca7fa99f60ae33ba7e3301a35b7a1c81307ac1bb74ebe4c51778546"
+          }
+        },
+        "tools/see-through/annotators/lama_inpainter/__init__.py": {
+          "remote_path": "annotators/lama_inpainter/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 20185,
+            "sha256": "9755b3da506269eb235d142a0b5d39799d5889d86f3afd4e1f861dd7cf5f92d5"
+          }
+        },
+        "tools/see-through/annotators/lama_inpainter/ffc.py": {
+          "remote_path": "annotators/lama_inpainter/ffc.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12747,
+            "sha256": "6ef44fc4c237c764adef1fc77eb185e2a19178bb65002492d50f690903d69e7a"
+          }
+        },
+        "tools/see-through/annotators/lama_inpainter/README.md": {
+          "remote_path": "annotators/lama_inpainter/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 221,
+            "sha256": "c24b4cb124fdd26331de81e35a09384c8937d70a58850216c090c45e9bb3638b"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/__init__.py": {
+          "remote_path": "annotators/lang_sam/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4455,
+            "sha256": "866f2c5fada67b16e16ea38ed178221146cdaa2f2893ee32a934d9489037224f"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/models/__init__.py": {
+          "remote_path": "annotators/lang_sam/models/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/annotators/lang_sam/models/gdino.py": {
+          "remote_path": "annotators/lang_sam/models/gdino.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2468,
+            "sha256": "ca5bf50f35d27fd01aac0b6d49f260c1266d11ca92f234cf8afb07425dbf93db"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/models/sam.py": {
+          "remote_path": "annotators/lang_sam/models/sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5359,
+            "sha256": "1e693e5ba104eb7f01cf8586e088f278fb22f0a4c4a0378a6876954033b01724"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/models/utils.py": {
+          "remote_path": "annotators/lang_sam/models/utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 600,
+            "sha256": "639337d0b37287486e0683f6416d053ac81d39b514d5dd259b5df5e23a8f1f81"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/README.md": {
+          "remote_path": "annotators/lang_sam/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 306,
+            "sha256": "2484a2711c8ddfc08691d63180d151ee364f15711bcc8681e1900f9f9793fa03"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/requirements.txt": {
+          "remote_path": "annotators/lang_sam/requirements.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 138,
+            "sha256": "716c9f3990b6c1ab7f8f85a7d50c62b495081dff4feb06bc8012bd263d34ac6f"
+          }
+        },
+        "tools/see-through/annotators/lang_sam/utils.py": {
+          "remote_path": "annotators/lang_sam/utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2115,
+            "sha256": "dc27022caa37c928a5a1b8ff0f9abac6104c9067a90f561189afe31c5ce23feb"
+          }
+        },
+        "tools/see-through/annotators/pyproject.toml": {
+          "remote_path": "annotators/pyproject.toml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1827,
+            "sha256": "72a4d376f9efe570ba68bb13e3334982b0a675ee36fb4141fdb94f2b10a0313f"
+          }
+        },
+        "tools/see-through/annotators/README.md": {
+          "remote_path": "annotators/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1936,
+            "sha256": "b42414a9ec283fda6886ca01dc8c7f9dbbe0fdbf3a7412fefa08803d0f4cb054"
+          }
+        },
+        "tools/see-through/annotators/wdv3_tagger.py": {
+          "remote_path": "annotators/wdv3_tagger.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5123,
+            "sha256": "28269bbb5314c16b1d755a48b3467876ca89ef4a2dfc79df721c250a82ca4e8b"
+          }
+        },
+        "tools/see-through/common/assets/arial.ttf": {
+          "remote_path": "common/assets/arial.ttf",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/bodytags_v3.json": {
+          "remote_path": "common/assets/bodytags_v3.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 54786,
+            "sha256": "658497bfb179d8a9a8ae586720044ac7afd9dfb584904bb29a01381b59e3cca0"
+          }
+        },
+        "tools/see-through/common/assets/icons/add.svg": {
+          "remote_path": "common/assets/icons/add.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 203,
+            "sha256": "22c3073702d9c7625d1af5913b211fff9e3d2c3fbc05dba3b69c376a963f9986"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-down.svg": {
+          "remote_path": "common/assets/icons/arrow-down.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 336,
+            "sha256": "4523da0c33d6b014f08af2242e225a297619a3e81850b0b1bdb7190120ab8cec"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-left.svg": {
+          "remote_path": "common/assets/icons/arrow-left.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 315,
+            "sha256": "215142e438979fa7b64acc37d06d88cbe0ac6b309b3866b087b6b17f71d9b4de"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-right.svg": {
+          "remote_path": "common/assets/icons/arrow-right.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 320,
+            "sha256": "94695566b7f43f00f960122e437c47cebece06d04a5edd9f60c75316cd1605b5"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-small-down.svg": {
+          "remote_path": "common/assets/icons/arrow-small-down.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 247,
+            "sha256": "3389e093da2a6fe487becf874a6477a0f8c948a317dd3409d28dea8cef6f1cdd"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-small-left.svg": {
+          "remote_path": "common/assets/icons/arrow-small-left.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 263,
+            "sha256": "4d11bf5b7d2e95855694de95d2c43d993a162d1cd1ca01c70d8cc105692d9813"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-small-right.svg": {
+          "remote_path": "common/assets/icons/arrow-small-right.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 268,
+            "sha256": "969a19c1f2d2d783a56d7d9e64afe21771984bf74e6af57d19a828a29d4df994"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-small-up.svg": {
+          "remote_path": "common/assets/icons/arrow-small-up.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 301,
+            "sha256": "d21b5eb7c920339ca14b71dda934aeebb2d27d1fcd542468aefbee4d9cd98f1b"
+          }
+        },
+        "tools/see-through/common/assets/icons/arrow-up.svg": {
+          "remote_path": "common/assets/icons/arrow-up.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 303,
+            "sha256": "369adcd54021d0c7936a2e1d94e94a004616f2dd8d01cceb935aebffd97f8027"
+          }
+        },
+        "tools/see-through/common/assets/icons/bottombar_ocr.svg": {
+          "remote_path": "common/assets/icons/bottombar_ocr.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_ocr_activate.svg": {
+          "remote_path": "common/assets/icons/bottombar_ocr_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_paintmode.svg": {
+          "remote_path": "common/assets/icons/bottombar_paintmode.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_paintmode_activate.svg": {
+          "remote_path": "common/assets/icons/bottombar_paintmode_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_textedit.svg": {
+          "remote_path": "common/assets/icons/bottombar_textedit.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_textedit_activate.svg": {
+          "remote_path": "common/assets/icons/bottombar_textedit_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_translate.svg": {
+          "remote_path": "common/assets/icons/bottombar_translate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/bottombar_translate_activate.svg": {
+          "remote_path": "common/assets/icons/bottombar_translate_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/case-sensitive.svg": {
+          "remote_path": "common/assets/icons/case-sensitive.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2001,
+            "sha256": "6397b3f139d18f686ceb69c01798167b73d219b8755b64ce54106bfaa08e454d"
+          }
+        },
+        "tools/see-through/common/assets/icons/case-sensitive_activated.svg": {
+          "remote_path": "common/assets/icons/case-sensitive_activated.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2001,
+            "sha256": "c378228bdf1a9dedb1657fc356fc756b6ec1d047396cbcd8d1552f801dce4f03"
+          }
+        },
+        "tools/see-through/common/assets/icons/chevron-down.svg": {
+          "remote_path": "common/assets/icons/chevron-down.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 288,
+            "sha256": "ac5081d744218b77a521ac9f7bd92699ab6fa8b2b580bad3996e248669d2d5eb"
+          }
+        },
+        "tools/see-through/common/assets/icons/chevron-right.svg": {
+          "remote_path": "common/assets/icons/chevron-right.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 287,
+            "sha256": "8282827dc868f19cda91e7310032b25444a458ad422822cd994365c58492dc07"
+          }
+        },
+        "tools/see-through/common/assets/icons/chevron-up.svg": {
+          "remote_path": "common/assets/icons/chevron-up.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 299,
+            "sha256": "9023845a2ffe9e43617a0c03499f0db0be40675b9b1055869f23567b276e0411"
+          }
+        },
+        "tools/see-through/common/assets/icons/chrome-close.svg": {
+          "remote_path": "common/assets/icons/chrome-close.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 378,
+            "sha256": "1a0d04b0bc2d36a619a4bbd121b1e264cef2412238efd1a3d0a2f2129fd3f211"
+          }
+        },
+        "tools/see-through/common/assets/icons/combobox_arrow.svg": {
+          "remote_path": "common/assets/icons/combobox_arrow.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/cursor_rotate_0.png": {
+          "remote_path": "common/assets/icons/cursor_rotate_0.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/cursor_rotate_1.png": {
+          "remote_path": "common/assets/icons/cursor_rotate_1.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/cursor_rotate_2.png": {
+          "remote_path": "common/assets/icons/cursor_rotate_2.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/cursor_rotate_3.png": {
+          "remote_path": "common/assets/icons/cursor_rotate_3.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_hand.svg": {
+          "remote_path": "common/assets/icons/drawingtools_hand.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_hand_activate.svg": {
+          "remote_path": "common/assets/icons/drawingtools_hand_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_inpaint.svg": {
+          "remote_path": "common/assets/icons/drawingtools_inpaint.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_inpaint_activate.svg": {
+          "remote_path": "common/assets/icons/drawingtools_inpaint_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_pen.svg": {
+          "remote_path": "common/assets/icons/drawingtools_pen.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/drawingtools_pen_activate.svg": {
+          "remote_path": "common/assets/icons/drawingtools_pen_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignc.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignc.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignc_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignc_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignl.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignl.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignl_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignl_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignr.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignr.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_alignr_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_alignr_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_bold.svg": {
+          "remote_path": "common/assets/icons/fontfmt_bold.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_bold_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_bold_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_italic.svg": {
+          "remote_path": "common/assets/icons/fontfmt_italic.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_italic_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_italic_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_letterspacing.svg": {
+          "remote_path": "common/assets/icons/fontfmt_letterspacing.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_linespacing.svg": {
+          "remote_path": "common/assets/icons/fontfmt_linespacing.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_underline.svg": {
+          "remote_path": "common/assets/icons/fontfmt_underline.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_underline_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_underline_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_vertical.svg": {
+          "remote_path": "common/assets/icons/fontfmt_vertical.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/fontfmt_vertical_activate.svg": {
+          "remote_path": "common/assets/icons/fontfmt_vertical_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/icon-design-35.svg": {
+          "remote_path": "common/assets/icons/icon-design-35.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1244,
+            "sha256": "03f766f9267b0bdc2d2d68b5846c87cb0c23c2a6216d362d6835ab7374b9f94c"
+          }
+        },
+        "tools/see-through/common/assets/icons/icon.icns": {
+          "remote_path": "common/assets/icons/icon.icns",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/incre_down.svg": {
+          "remote_path": "common/assets/icons/incre_down.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/incre_up.svg": {
+          "remote_path": "common/assets/icons/incre_up.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/leftbar_config.svg": {
+          "remote_path": "common/assets/icons/leftbar_config.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/leftbar_config_activate.svg": {
+          "remote_path": "common/assets/icons/leftbar_config_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/leftbar_imgtrans.svg": {
+          "remote_path": "common/assets/icons/leftbar_imgtrans.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/leftbar_imgtrans_activate.svg": {
+          "remote_path": "common/assets/icons/leftbar_imgtrans_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/openbtn.svg": {
+          "remote_path": "common/assets/icons/openbtn.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/openbtn_activate.svg": {
+          "remote_path": "common/assets/icons/openbtn_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/recttool.svg": {
+          "remote_path": "common/assets/icons/recttool.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/recttool_activate.svg": {
+          "remote_path": "common/assets/icons/recttool_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/regex.svg": {
+          "remote_path": "common/assets/icons/regex.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/regex_activate.svg": {
+          "remote_path": "common/assets/icons/regex_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/replace-all.svg": {
+          "remote_path": "common/assets/icons/replace-all.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3564,
+            "sha256": "9b3860c94531cd0d76e1596280498e6747eeac4753eb7bb99cac67714e41fcaf"
+          }
+        },
+        "tools/see-through/common/assets/icons/replace.svg": {
+          "remote_path": "common/assets/icons/replace.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2057,
+            "sha256": "115d718f13c7aeebc51bda09208420d543365e52712c0bbd7535b6d42f3f7ad3"
+          }
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor0.png": {
+          "remote_path": "common/assets/icons/rotate_cursor0.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor1.png": {
+          "remote_path": "common/assets/icons/rotate_cursor1.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor2.png": {
+          "remote_path": "common/assets/icons/rotate_cursor2.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor3.png": {
+          "remote_path": "common/assets/icons/rotate_cursor3.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor4.png": {
+          "remote_path": "common/assets/icons/rotate_cursor4.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor5.png": {
+          "remote_path": "common/assets/icons/rotate_cursor5.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor6.png": {
+          "remote_path": "common/assets/icons/rotate_cursor6.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/rotate_cursor7.png": {
+          "remote_path": "common/assets/icons/rotate_cursor7.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/run-start.svg": {
+          "remote_path": "common/assets/icons/run-start.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 222,
+            "sha256": "0543f8f1f952604e0200f3f84716ef127b118940a50eae99affa26cd002ef9ec"
+          }
+        },
+        "tools/see-through/common/assets/icons/run-stop.svg": {
+          "remote_path": "common/assets/icons/run-stop.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 205,
+            "sha256": "5370abeceb7ebdd6fd86468e65e2edbd1abc8c85bcaa821261f34ac05052656a"
+          }
+        },
+        "tools/see-through/common/assets/icons/saladict.png": {
+          "remote_path": "common/assets/icons/saladict.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/save_activate.svg": {
+          "remote_path": "common/assets/icons/save_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/search-stop.svg": {
+          "remote_path": "common/assets/icons/search-stop.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1970,
+            "sha256": "54d5b6cab633533746352c8a15d246bcdab4039b4edd7f5d5724337bb1868e8e"
+          }
+        },
+        "tools/see-through/common/assets/icons/search.svg": {
+          "remote_path": "common/assets/icons/search.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1251,
+            "sha256": "5756355f6c7129628fed314b3275b7757d8e5461381f76fe9024283ff131003c"
+          }
+        },
+        "tools/see-through/common/assets/icons/search_activate.svg": {
+          "remote_path": "common/assets/icons/search_activate.svg",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1251,
+            "sha256": "8154611fcc00c8b262ee1f40b2095a355eeee43b43dcd8d8ecc994932074caba"
+          }
+        },
+        "tools/see-through/common/assets/icons/showpagelist.svg": {
+          "remote_path": "common/assets/icons/showpagelist.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/showpagelist_activate.svg": {
+          "remote_path": "common/assets/icons/showpagelist_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/text_rotate_up.svg": {
+          "remote_path": "common/assets/icons/text_rotate_up.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/text_rotate_vertical.svg": {
+          "remote_path": "common/assets/icons/text_rotate_vertical.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/titlebar_close.svg": {
+          "remote_path": "common/assets/icons/titlebar_close.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/titlebar_close_activate.svg": {
+          "remote_path": "common/assets/icons/titlebar_close_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/titlebar_max.svg": {
+          "remote_path": "common/assets/icons/titlebar_max.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/titlebar_min.svg": {
+          "remote_path": "common/assets/icons/titlebar_min.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/titlebar_windowmode.svg": {
+          "remote_path": "common/assets/icons/titlebar_windowmode.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/whole-word.svg": {
+          "remote_path": "common/assets/icons/whole-word.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/icons/whole-word_activate.svg": {
+          "remote_path": "common/assets/icons/whole-word_activate.svg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/layerdiff3d.json": {
+          "remote_path": "common/assets/layerdiff3d.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1787,
+            "sha256": "1733968bd614d75c37d197b45d795cfed34ad4be2c69c1d2f2613aaed66fc7f6"
+          }
+        },
+        "tools/see-through/common/assets/marigold.json": {
+          "remote_path": "common/assets/marigold.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1812,
+            "sha256": "1144f85dc0c76c20c4dfc0d03a5034a957cfcfe8c892804e69dc20220ab468db"
+          }
+        },
+        "tools/see-through/common/assets/marigold3d.json": {
+          "remote_path": "common/assets/marigold3d.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1834,
+            "sha256": "88febae23b4baafb6caca481636ab4be728aa7dc1d4adacca43fc071405e976d"
+          }
+        },
+        "tools/see-through/common/assets/representative.jpg": {
+          "remote_path": "common/assets/representative.jpg",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/tagcluster_bodypart_v2.json": {
+          "remote_path": "common/assets/tagcluster_bodypart_v2.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 60022,
+            "sha256": "09dbe39c29477524b0cb15ed6b20cc0bbe5e0060d34e5a1dff5eb987e30587f3"
+          }
+        },
+        "tools/see-through/common/assets/test_image.png": {
+          "remote_path": "common/assets/test_image.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/test_image1.png": {
+          "remote_path": "common/assets/test_image1.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/test_image2.png": {
+          "remote_path": "common/assets/test_image2.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/test_image3.png": {
+          "remote_path": "common/assets/test_image3.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/assets/test_image4.png": {
+          "remote_path": "common/assets/test_image4.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/live2d/__init__.py": {
+          "remote_path": "common/live2d/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/live2d/scrap_model.py": {
+          "remote_path": "common/live2d/scrap_model.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 51508,
+            "sha256": "62a1a27759368de4e9fba58bebc4eb028066e9697ef0870da77904ab3b506f71"
+          }
+        },
+        "tools/see-through/common/live2d/visualize.py": {
+          "remote_path": "common/live2d/visualize.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 145,
+            "sha256": "702014eef2ad0ef63a0ecf1583325e8c90ad4d0d62d687275b5d5d4a1cf473c8"
+          }
+        },
+        "tools/see-through/common/modules/__init__.py": {
+          "remote_path": "common/modules/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/modules/depth_anything_v2/adapter.py": {
+          "remote_path": "common/modules/depth_anything_v2/adapter.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 19766,
+            "sha256": "743a4ab2bc991060b662e123dbc2b40c29e66d26e38302c9b075ed8aab6fffe8"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 15180,
+            "sha256": "b9a5bd9fe84427db6b7d6d72fe1d033feb648943b1247545aa73d96680fa0d9e"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/__init__.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 382,
+            "sha256": "e3c28c7b775165b6844000eb69f44d104d6c3803ac7da5d59f6ac3ecfb46d9d8"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/attention.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/attention.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2343,
+            "sha256": "0d2410ce8b8b4499a6b0cdab939ae2bceab8971efd8660d999b0f3088f28cbf7"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/block.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/block.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 9332,
+            "sha256": "093266ea08084c7cce7b8ddd779ecfaaa13055735faa8a7d68b5924f385b395b"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/drop_path.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/drop_path.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1160,
+            "sha256": "949100aac4d9c19c9d65319dbd362886c5d46a72d7586ba4fd500e9f1d51570c"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/layer_scale.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/layer_scale.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 823,
+            "sha256": "356817b5d1390737128cbcc03a5333fd3060b73beae478772282ccb851d0ef85"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/mlp.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/mlp.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1272,
+            "sha256": "c18c5b3f021408597a473bb710070ec3fb3b39f5a2e42e88ae83ced425a608b5"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/patch_embed.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/patch_embed.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2832,
+            "sha256": "b3f82e19926c9cfb63f10136aca5e8a723bde1ad62dae1d04f90d405f9439baf"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dinov2_layers/swiglu_ffn.py": {
+          "remote_path": "common/modules/depth_anything_v2/dinov2_layers/swiglu_ffn.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1859,
+            "sha256": "df81d9901240214edc1831ce1b77558dcd6227b29a2f000fc5f546df55d2d09a"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/dpt.py": {
+          "remote_path": "common/modules/depth_anything_v2/dpt.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 7718,
+            "sha256": "7bad42c7241f9e210b1ffb98de9c2f358cb67198e69dcdaf6fb368cf822b7856"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/util/blocks.py": {
+          "remote_path": "common/modules/depth_anything_v2/util/blocks.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3987,
+            "sha256": "351aa24b8af4bef923ebe3bed5e5e8503b08e39bf06ee045d6444a485a2036a8"
+          }
+        },
+        "tools/see-through/common/modules/depth_anything_v2/util/transform.py": {
+          "remote_path": "common/modules/depth_anything_v2/util/transform.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 6075,
+            "sha256": "a97df1dbb687457a40c387fdc3482edee7ddc5c142c7d2735ca6235a8ae2885f"
+          }
+        },
+        "tools/see-through/common/modules/extend_sam.py": {
+          "remote_path": "common/modules/extend_sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 9336,
+            "sha256": "5bac16ef1de63be27e187cc679bb653d53bf7cc94d3555c33ab7dcccbc5034ae"
+          }
+        },
+        "tools/see-through/common/modules/layerdiffuse/__init__.py": {
+          "remote_path": "common/modules/layerdiffuse/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/modules/layerdiffuse/diffusers_kdiffusion_sdxl.py": {
+          "remote_path": "common/modules/layerdiffuse/diffusers_kdiffusion_sdxl.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 23267,
+            "sha256": "16d39952a973f13df0d0f31bcc2d63415eda652b6569bc914e715ae44990297d"
+          }
+        },
+        "tools/see-through/common/modules/layerdiffuse/layerdiff3d.py": {
+          "remote_path": "common/modules/layerdiffuse/layerdiff3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 88978,
+            "sha256": "dc7ccfc535c339e440bd2d1f992b9120649756c5302d5d5697c9d2beb29e12d8"
+          }
+        },
+        "tools/see-through/common/modules/layerdiffuse/transformer3d.py": {
+          "remote_path": "common/modules/layerdiffuse/transformer3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 22534,
+            "sha256": "1bd6ce8b0372ff331a2c6e8274dc2c2a19565eaa07b5988648c50a8f6c2be6a8"
+          }
+        },
+        "tools/see-through/common/modules/layerdiffuse/utils.py": {
+          "remote_path": "common/modules/layerdiffuse/utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 7426,
+            "sha256": "27fd17060ead78b7b110bbdfdae689b6955f4a6736f21b2736881725a67162bb"
+          }
+        },
+        "tools/see-through/common/modules/layerdiffuse/vae.py": {
+          "remote_path": "common/modules/layerdiffuse/vae.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 13302,
+            "sha256": "337475e9576de8e1eeeae8efb64dc35c6987259708142091d0c346fa58d7355f"
+          }
+        },
+        "tools/see-through/common/modules/marigold/__init__.py": {
+          "remote_path": "common/modules/marigold/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1816,
+            "sha256": "ccdb699afb9b2d9fa9ebd810d14c7679d0b59428e92e4810f1de6a172cae8c30"
+          }
+        },
+        "tools/see-through/common/modules/marigold/marigold_depth_pipeline.py": {
+          "remote_path": "common/modules/marigold/marigold_depth_pipeline.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 26619,
+            "sha256": "f8e7378ea5b1b27e9a704dee7965e7b5fef6b5b9720ff1afba76c4bb86a94840"
+          }
+        },
+        "tools/see-through/common/modules/marigold/multi_res_noise.py": {
+          "remote_path": "common/modules/marigold/multi_res_noise.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4080,
+            "sha256": "92942c3f3001616ac84149efd0501ce72ca0863051e8427a4d6ce2abdc84bfe2"
+          }
+        },
+        "tools/see-through/common/modules/marigold/util/alignment.py": {
+          "remote_path": "common/modules/marigold/util/alignment.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5567,
+            "sha256": "917a76f3e34dc1e741d93ddf7e487511a2d51a22c0a4e5caf59c7033c3c82af3"
+          }
+        },
+        "tools/see-through/common/modules/marigold/util/batchsize.py": {
+          "remote_path": "common/modules/marigold/util/batchsize.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3874,
+            "sha256": "e2e5d27da9bb3db2d77e9137eb1e1aae91b1f1988d6d5378a4aa46d40099992d"
+          }
+        },
+        "tools/see-through/common/modules/marigold/util/ensemble.py": {
+          "remote_path": "common/modules/marigold/util/ensemble.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 11506,
+            "sha256": "095fb29e2cc46027f2a2292a6a05ea5c17b010c095c77593a6aa0096d27458d6"
+          }
+        },
+        "tools/see-through/common/modules/marigold/util/image_util.py": {
+          "remote_path": "common/modules/marigold/util/image_util.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5111,
+            "sha256": "4c64fcfcc3206d9375ab62cb4cb8837117a6c40653544b5e0d525f5437426dcb"
+          }
+        },
+        "tools/see-through/common/modules/marigold/util/loss.py": {
+          "remote_path": "common/modules/marigold/util/loss.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5480,
+            "sha256": "73e6f17e9fd96ea8fec82efcd086c55309b2616d5a35efb8b9a9d1f681a888ab"
+          }
+        },
+        "tools/see-through/common/modules/sam/.gitignore": {
+          "remote_path": "common/modules/sam/.gitignore",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/common/modules/sam/__init__.py": {
+          "remote_path": "common/modules/sam/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 435,
+            "sha256": "53d00f308faf726191cc219ac7b1fb992d95c8230e639275185b91fb02456078"
+          }
+        },
+        "tools/see-through/common/modules/sam/automatic_mask_generator.py": {
+          "remote_path": "common/modules/sam/automatic_mask_generator.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 15148,
+            "sha256": "71c698d2b6cbf5a62eafa5f12106fdf3bff676102adf1aed2287df3b3990b4e0"
+          }
+        },
+        "tools/see-through/common/modules/sam/build_sam.py": {
+          "remote_path": "common/modules/sam/build_sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5909,
+            "sha256": "eaa09b751a061a69421207580b3ca29131a02480808707d0267aefa67151548e"
+          }
+        },
+        "tools/see-through/common/modules/sam/builder.py": {
+          "remote_path": "common/modules/sam/builder.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1949,
+            "sha256": "efb3352ef60c248a73d54457a568413e66aa972fdb87351476b412a91c1fbbc9"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/__init__.py": {
+          "remote_path": "common/modules/sam/modeling/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 385,
+            "sha256": "47f6363b86c0bfaa7a6abf723975136d17fae4a5f002d2814a5cce8834d18980"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/common.py": {
+          "remote_path": "common/modules/sam/modeling/common.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1479,
+            "sha256": "59a53bfa5d0a4d446df7f2bb57d2e95808b130601592b934600fb663d256ce17"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/image_encoder.py": {
+          "remote_path": "common/modules/sam/modeling/image_encoder.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 17134,
+            "sha256": "963c667ff8c1dfb85a768c548e5540033dfb51836cb571279a7d5edcc93d8b52"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/mask_decoder.py": {
+          "remote_path": "common/modules/sam/modeling/mask_decoder.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10379,
+            "sha256": "7448a5168b93f274ef42d9b8d0c7791a8d705a670c3fe32d54f92b02ce92df6f"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/prompt_encoder.py": {
+          "remote_path": "common/modules/sam/modeling/prompt_encoder.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8649,
+            "sha256": "16dc685fc87f26372918b0cc0ed800b93a78c649864bfc3e8d3887d147863884"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/sam.py": {
+          "remote_path": "common/modules/sam/modeling/sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 7516,
+            "sha256": "b7c18c9d932ece40d76bfdff21ec9cebc23dcdbaa3fe7c3b0664ba1a1a837feb"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/tiny_vit_sam.py": {
+          "remote_path": "common/modules/sam/modeling/tiny_vit_sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 25089,
+            "sha256": "126d80dee27d273ae1b326bcc22f4fb1dd5f3bc62437ba84e059d8d933f17b40"
+          }
+        },
+        "tools/see-through/common/modules/sam/modeling/transformer.py": {
+          "remote_path": "common/modules/sam/modeling/transformer.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10797,
+            "sha256": "996d0a0d27342ac6b84deec34a6dedb38d2ca414879eaab10fdf080aaaf1d91a"
+          }
+        },
+        "tools/see-through/common/modules/sam/predictor.py": {
+          "remote_path": "common/modules/sam/predictor.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12105,
+            "sha256": "419db087e2d8cf17baabb7f03927214a269b41575e0a05ed975bbbeeb0c56acc"
+          }
+        },
+        "tools/see-through/common/modules/sam/utils/__init__.py": {
+          "remote_path": "common/modules/sam/utils/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 197,
+            "sha256": "34bd8069c54764e7b8d73a78905dbe6467140a2f73170875128f6ca4d8cdd0aa"
+          }
+        },
+        "tools/see-through/common/modules/sam/utils/amg.py": {
+          "remote_path": "common/modules/sam/utils/amg.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12712,
+            "sha256": "5c10f8dd63facb642ff090f61426b35b3c6c3a07e72839595cb04d74828b1d39"
+          }
+        },
+        "tools/see-through/common/modules/sam/utils/transforms.py": {
+          "remote_path": "common/modules/sam/utils/transforms.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4361,
+            "sha256": "72eaf29da093e839d233c121c7af05edd62e4bac236af011a1e78b35c009b6ea"
+          }
+        },
+        "tools/see-through/common/modules/sam/visualize.py": {
+          "remote_path": "common/modules/sam/visualize.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2064,
+            "sha256": "ca24c6873fe682fc528d1937722743c431ae040c8ef1380af16af217f9baea05"
+          }
+        },
+        "tools/see-through/common/modules/semanticsam.py": {
+          "remote_path": "common/modules/semanticsam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 13770,
+            "sha256": "c8e37fa78fbd51680e8074ceb3f10bdbd623b68bb3ea1659ebe290f9bce6eb31"
+          }
+        },
+        "tools/see-through/common/pyproject.toml": {
+          "remote_path": "common/pyproject.toml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 481,
+            "sha256": "6e8eedb7df09d40f3a522d21c39acb136db2803e20966304912238fa5c132ce1"
+          }
+        },
+        "tools/see-through/common/utils/cv.py": {
+          "remote_path": "common/utils/cv.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 23589,
+            "sha256": "78f11869f42d4cbd37d2c8344b4b6e0b0ea884dd6a9172abf0c20edef7e4db58"
+          }
+        },
+        "tools/see-through/common/utils/inference_utils.py": {
+          "remote_path": "common/utils/inference_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 26064,
+            "sha256": "35ecd38fe2b519206e78cd19aee8fe57066c3d0366196a1ec085058c6fd78055"
+          }
+        },
+        "tools/see-through/common/utils/io_utils.py": {
+          "remote_path": "common/utils/io_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 23268,
+            "sha256": "0965fd47b98cdb48622a87dfa82d0d5adafaa77db6da4debc602870471f5ef15"
+          }
+        },
+        "tools/see-through/common/utils/package.py": {
+          "remote_path": "common/utils/package.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10386,
+            "sha256": "3d82b9e7554d2f966bf3c2fe610b42203267f891aba68777e557327d96fb6d06"
+          }
+        },
+        "tools/see-through/common/utils/sampler.py": {
+          "remote_path": "common/utils/sampler.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 788,
+            "sha256": "86a0caac303f1fb3a417d0e37000b08486daa5ae58b9e22d9c1890649c9cf12a"
+          }
+        },
+        "tools/see-through/common/utils/ssim_torch.py": {
+          "remote_path": "common/utils/ssim_torch.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8191,
+            "sha256": "acccdc25d5ed3b7cc8ac66523440a5afdb379d6aa24d1dcf9e50b5f8ad6f8a05"
+          }
+        },
+        "tools/see-through/common/utils/torch_utils.py": {
+          "remote_path": "common/utils/torch_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 24465,
+            "sha256": "78fe332931747442c21422e44edaacced4b10a4235b4ae9b4d8d882425482f9d"
+          }
+        },
+        "tools/see-through/common/utils/torchcv.py": {
+          "remote_path": "common/utils/torchcv.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5522,
+            "sha256": "58087ef4e0ae6053b252923f7126a5ceb31adbbda8ec032bd3968c8ad1b6980d"
+          }
+        },
+        "tools/see-through/common/utils/visualize.py": {
+          "remote_path": "common/utils/visualize.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 35899,
+            "sha256": "095e27129902f059c424f396b3759d25a67e4d1dcb0cdc3572876231ae49b281"
+          }
+        },
+        "tools/see-through/inference/demo/bodypartseg_sam.ipynb": {
+          "remote_path": "inference/demo/bodypartseg_sam.ipynb",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1449941,
+            "sha256": "87f38a3fa01b97dd8f280aaf78fbfa61e5f5e229cf8e7e4c3fab13b18db947c0"
+          }
+        },
+        "tools/see-through/inference/scripts/heuristic_partseg.py": {
+          "remote_path": "inference/scripts/heuristic_partseg.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 857,
+            "sha256": "27b27f200412d4c9c5f92d801715ba0f5a8337516eb2ccb12f7812924322c29f"
+          }
+        },
+        "tools/see-through/inference/scripts/infer_lama.py": {
+          "remote_path": "inference/scripts/infer_lama.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1550,
+            "sha256": "762aa8b64db57e763b4d9277e31d46569096705b3ad8c243b8257a59509bd0f3"
+          }
+        },
+        "tools/see-through/inference/scripts/infer_sam.py": {
+          "remote_path": "inference/scripts/infer_sam.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3096,
+            "sha256": "e3090011eae05de4140f73ead2387fe865a60fce8d57bd67c1f49e8087b62516"
+          }
+        },
+        "tools/see-through/inference/scripts/inference_psd.py": {
+          "remote_path": "inference/scripts/inference_psd.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3079,
+            "sha256": "a7fdfb44b89e98d0618e5b4e87925dfe7bb536e90cd64aba0398e206507739dc"
+          }
+        },
+        "tools/see-through/inference/scripts/inference_psd_blockswap.py": {
+          "remote_path": "inference/scripts/inference_psd_blockswap.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 18954,
+            "sha256": "d3002072539dd7a4193d2ba714661c9fbf3e9842231385df3a70e78ae8afe084"
+          }
+        },
+        "tools/see-through/inference/scripts/inference_psd_quantized.py": {
+          "remote_path": "inference/scripts/inference_psd_quantized.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 19308,
+            "sha256": "b9f26d237816a8ff64d0ce7bc3e6a8b9898f0be37bf719e4c01b618b7d2e94e4"
+          }
+        },
+        "tools/see-through/inference/scripts/parse_live2d.py": {
+          "remote_path": "inference/scripts/parse_live2d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 67258,
+            "sha256": "226df0ad03028779fe717a9129bea40ed960748658b8abcf51c25653c1a97654"
+          }
+        },
+        "tools/see-through/inference/scripts/syn_data.py": {
+          "remote_path": "inference/scripts/syn_data.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 26745,
+            "sha256": "d9f22dcb639ff3eb8f8c42814d39592c3cdab57d0cd37189ad2bf2f9f6a74480"
+          }
+        },
+        "tools/see-through/LICENSE": {
+          "remote_path": "LICENSE",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 11357,
+            "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+          }
+        },
+        "tools/see-through/README.md": {
+          "remote_path": "README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 16495,
+            "sha256": "6b9f5e6e65db5c9c56dd4a0463a42f3ecee9e3d88f42da101b475013e0950bec"
+          }
+        },
+        "tools/see-through/README_datapipeline.md": {
+          "remote_path": "README_datapipeline.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1348,
+            "sha256": "60b67475897d40cd24ce721060d9f8a4d89eac32f674300adc457ec1a7b6f9c2"
+          }
+        },
+        "tools/see-through/requirements-inference-annotators.txt": {
+          "remote_path": "requirements-inference-annotators.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 688,
+            "sha256": "e2277800b6b983c49666cbee7e95215eafd41c5270aa8ccf38a0bca688735017"
+          }
+        },
+        "tools/see-through/requirements-inference-bnb.txt": {
+          "remote_path": "requirements-inference-bnb.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 21,
+            "sha256": "ce8735f1b23b20c342ea758b69fc0df3bf0ada0f9e6071ea890300c083c9098a"
+          }
+        },
+        "tools/see-through/requirements-inference-mmdet.txt": {
+          "remote_path": "requirements-inference-mmdet.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 183,
+            "sha256": "38f6bfbecd443bba04da166fff4d8af45e80bf293178d16e1923b23f3a2ef216"
+          }
+        },
+        "tools/see-through/requirements-inference-sam2.txt": {
+          "remote_path": "requirements-inference-sam2.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 468,
+            "sha256": "a9d6ad88cdf5399c49c3d40102d6c59ecfa22d55c00ea581f26ba298e64dd8ab"
+          }
+        },
+        "tools/see-through/requirements-training-deepspeed.txt": {
+          "remote_path": "requirements-training-deepspeed.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 384,
+            "sha256": "9f653a53cd335906045b1700056d9d1c235fd297c01585dfa1357935465c9b11"
+          }
+        },
+        "tools/see-through/requirements.txt": {
+          "remote_path": "requirements.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1781,
+            "sha256": "587cccf76bea860cbfd843d2256c3f16298b482267a59bd5f95f8001c3fec915"
+          }
+        },
+        "tools/see-through/training/configs/ddp_bf16.json": {
+          "remote_path": "training/configs/ddp_bf16.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 611,
+            "sha256": "41394296cd096e7cb9d65858a58d0f3627631b3ea5c43a93522d15a55c240556"
+          }
+        },
+        "tools/see-through/training/configs/finetune_layerdiff_iter2.yaml": {
+          "remote_path": "training/configs/finetune_layerdiff_iter2.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3229,
+            "sha256": "b060fa9fba56e00720de16aee19ad3f51be20d69058651c396007afb1fbb74d4"
+          }
+        },
+        "tools/see-through/training/configs/test_ddp_4gpu.json": {
+          "remote_path": "training/configs/test_ddp_4gpu.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 611,
+            "sha256": "d6544bde2e83bdea78eb6070f55d9e14246bc1de10ad58ba81762538dce74e80"
+          }
+        },
+        "tools/see-through/training/configs/test_depth.yaml": {
+          "remote_path": "training/configs/test_depth.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 520,
+            "sha256": "11d1254463148a8a537335d68bba59e0f1d3afef32264a3675f8e2b66e2d557a"
+          }
+        },
+        "tools/see-through/training/configs/test_layerdiff.yaml": {
+          "remote_path": "training/configs/test_layerdiff.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2086,
+            "sha256": "c9d8c0b5ac8769a14ba56a741a68dd3910c0b8676672655c7663442d2928f05e"
+          }
+        },
+        "tools/see-through/training/configs/test_layerdiff3d.yaml": {
+          "remote_path": "training/configs/test_layerdiff3d.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1776,
+            "sha256": "85477dd40f3f98817b9dd4f77b2f14c42608067d7486c4f0365d36866dc30ab7"
+          }
+        },
+        "tools/see-through/training/configs/test_marigold3d.yaml": {
+          "remote_path": "training/configs/test_marigold3d.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4116,
+            "sha256": "c4809cb078a509add7df530f3bc3e46eb776631f35dc7c8b65fa4d62dd95b22e"
+          }
+        },
+        "tools/see-through/training/configs/test_marigold_depth.yaml": {
+          "remote_path": "training/configs/test_marigold_depth.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2629,
+            "sha256": "2a31cce21136a4267cf37340692ce4e87e03736cda99e70e84d7ecf0f0dae1a7"
+          }
+        },
+        "tools/see-through/training/configs/test_partseg.yaml": {
+          "remote_path": "training/configs/test_partseg.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2156,
+            "sha256": "9dbb5319734d8eaa7650ffd8f63bce118d47e759b8cee3103c303617bde68d0c"
+          }
+        },
+        "tools/see-through/training/configs/test_vae.yaml": {
+          "remote_path": "training/configs/test_vae.yaml",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 683,
+            "sha256": "5865ba855e1b3e38b275b78f0be5b61155f79fc56fc8fbf5932bf1f0436dd161"
+          }
+        },
+        "tools/see-through/training/metrics/binary_dice_loss.py": {
+          "remote_path": "training/metrics/binary_dice_loss.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1557,
+            "sha256": "bd2a15b54ca4ce075ff561a61bf4b30b0b0cfb81b421e5c5e7172a36df0f6099"
+          }
+        },
+        "tools/see-through/training/metrics/clip_score.py": {
+          "remote_path": "training/metrics/clip_score.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3553,
+            "sha256": "67ecef5ade379fd1a1fd041d01fcdd13d4fdefec458eaa68b3465d16727c7d65"
+          }
+        },
+        "tools/see-through/training/README.md": {
+          "remote_path": "training/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5545,
+            "sha256": "4ff70c359bb9ad4c5cac09bca641e3ac105448a2ac8e5ec37be6656d4c4e589b"
+          }
+        },
+        "tools/see-through/training/scripts/benchmark.py": {
+          "remote_path": "training/scripts/benchmark.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10733,
+            "sha256": "444a6cca9c69f96cddab7e25bf133c40bf9a46fa42282345d4c5b9a0ff2745ce"
+          }
+        },
+        "tools/see-through/training/scripts/ckpt.py": {
+          "remote_path": "training/scripts/ckpt.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/training/scripts/cvt_layerdiff2d_to_3d.py": {
+          "remote_path": "training/scripts/cvt_layerdiff2d_to_3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2435,
+            "sha256": "fd9dd33fcdd3c925dcaf5f65bcc1b5e9eaea311c0950ae8a5fc9cf1f472145de"
+          }
+        },
+        "tools/see-through/training/scripts/cvt_marigold2d_to_3d.py": {
+          "remote_path": "training/scripts/cvt_marigold2d_to_3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2930,
+            "sha256": "327f8314579dc19326710d29ee153b705e4b3018b6cd0ca88804f909d1972ff9"
+          }
+        },
+        "tools/see-through/training/scripts/data_pipeline.py": {
+          "remote_path": "training/scripts/data_pipeline.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 81837,
+            "sha256": "b95158d276d7c48136825b0650c5c81097f52d87ec16b139325c649130a7283b"
+          }
+        },
+        "tools/see-through/training/scripts/hf.py": {
+          "remote_path": "training/scripts/hf.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2759,
+            "sha256": "4f187ea580f704013a1499a837d24dc29b5d826a2ce86c159da0fce8e9aa8497"
+          }
+        },
+        "tools/see-through/training/scripts/save_ckpt.py": {
+          "remote_path": "training/scripts/save_ckpt.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1910,
+            "sha256": "43f2628a9cfc77f410439532d7ccb5b68f0c9d82f642467407a2761f70b4699e"
+          }
+        },
+        "tools/see-through/training/tests/test_dataset.py": {
+          "remote_path": "training/tests/test_dataset.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 13625,
+            "sha256": "df1776709eb2f49e3839c7cefecf1e03e7b43056e16b4925c8f9cff214e6f84d"
+          }
+        },
+        "tools/see-through/training/tests/test_layerdiff.py": {
+          "remote_path": "training/tests/test_layerdiff.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 20485,
+            "sha256": "5a659684e7216482747b781b26068cb2d2bce3d30d3b9673133f50190f0a769a"
+          }
+        },
+        "tools/see-through/training/train/__init__.py": {
+          "remote_path": "training/train/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/training/train/benchmark.py": {
+          "remote_path": "training/train/benchmark.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12784,
+            "sha256": "0b5237999c7c56595c294534f85977b1d1c41e2fb06912d0f73ea8201d64302e"
+          }
+        },
+        "tools/see-through/training/train/dataset_depth.py": {
+          "remote_path": "training/train/dataset_depth.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 18942,
+            "sha256": "72b7bc039d468bfbc2a0a5fc21d400cb7d09fe6df55ae866303ebbf0aa640be6"
+          }
+        },
+        "tools/see-through/training/train/dataset_layerdiff.py": {
+          "remote_path": "training/train/dataset_layerdiff.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 25759,
+            "sha256": "3eb9ef19abb26f8a3df6cd4e23ea98806adcd70e81994624d08d69ba4d050cc2"
+          }
+        },
+        "tools/see-through/training/train/dataset_seg.py": {
+          "remote_path": "training/train/dataset_seg.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 9587,
+            "sha256": "78123fdb7b6dd972641cef8a9bbfe81fb7784e25d3bef11faf6f88e3d327ac83"
+          }
+        },
+        "tools/see-through/training/train/eval_utils.py": {
+          "remote_path": "training/train/eval_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1364,
+            "sha256": "a65e8d407b806ee4bfc90a7a28cc27a413f8bdf650d3bd5fa00561b45a7cb69b"
+          }
+        },
+        "tools/see-through/training/train/kepler.py": {
+          "remote_path": "training/train/kepler.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8956,
+            "sha256": "8b3e19cd4ba13de129f52d9792893f065534f25886a7f4247aa924efa843171b"
+          }
+        },
+        "tools/see-through/training/train/loss_depth.py": {
+          "remote_path": "training/train/loss_depth.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12606,
+            "sha256": "5fa6c70a6642f2cddc7618e0d5c28e2fd6be6798fc0b2b3079d4c651ccf88fe8"
+          }
+        },
+        "tools/see-through/training/train/loss_mask_samhq.py": {
+          "remote_path": "training/train/loss_mask_samhq.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8316,
+            "sha256": "9e0ab2f800305009548df5a9c28cd197f1b4373442c421c4e3870fef07c47214"
+          }
+        },
+        "tools/see-through/training/train/loss_vae.py": {
+          "remote_path": "training/train/loss_vae.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 29722,
+            "sha256": "b6173fa072ff9430cd44e1683ea1fa824517ee2b668abd494f6fa9ec29c3fc73"
+          }
+        },
+        "tools/see-through/training/train/train_depth.py": {
+          "remote_path": "training/train/train_depth.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 27692,
+            "sha256": "9cee24ccbe29cd7b29b0ad0e6da05beb0b5d6fc158b5d0df796a5fd31115d38f"
+          }
+        },
+        "tools/see-through/training/train/train_layerdiff.py": {
+          "remote_path": "training/train/train_layerdiff.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 48423,
+            "sha256": "59c39fd6a720d8b9cd7dfaafbfeb3cdbdb766754db4f097279393fa53bca39ef"
+          }
+        },
+        "tools/see-through/training/train/train_layerdiff3d.py": {
+          "remote_path": "training/train/train_layerdiff3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 51519,
+            "sha256": "f316a401b7704eeb0fc01f74fbd571efc5012b6b57d0b58f33f622ce90073379"
+          }
+        },
+        "tools/see-through/training/train/train_marigold3d.py": {
+          "remote_path": "training/train/train_marigold3d.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 37152,
+            "sha256": "031d4b950f2ef9caaa893a9cbb8a7ea0982326840ae8cdaf8eb13e727adb16fc"
+          }
+        },
+        "tools/see-through/training/train/train_marigold_depth.py": {
+          "remote_path": "training/train/train_marigold_depth.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 38773,
+            "sha256": "3614ef45b1de7d2942059103a1e3a9db7d2b1fa60656a37a89e20aac1f7456eb"
+          }
+        },
+        "tools/see-through/training/train/train_partseg.py": {
+          "remote_path": "training/train/train_partseg.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 25850,
+            "sha256": "aafa46ac8045814acfb6a4e985710497e7f6f65dea569e6930f2a89d436d615f"
+          }
+        },
+        "tools/see-through/training/train/train_vae.py": {
+          "remote_path": "training/train/train_vae.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 37468,
+            "sha256": "9072c3ebcb059fdd2100c7b17931c2d681f5db30e79db809573ebbb01086aa91"
+          }
+        },
+        "tools/see-through/ui/install_system_deps.sh": {
+          "remote_path": "ui/install_system_deps.sh",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 749,
+            "sha256": "d9c63fb8f54c8d25b2fc4da48fe165d769fd26539e06a6faef35ef015f29a7b2"
+          }
+        },
+        "tools/see-through/ui/launch_ui_win.bat": {
+          "remote_path": "ui/launch_ui_win.bat",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1216,
+            "sha256": "d1deab4d3a3e4b063cc87afecf55dee9267ed112cbda3f4c889f610527e19ce9"
+          }
+        },
+        "tools/see-through/ui/README.md": {
+          "remote_path": "ui/README.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1698,
+            "sha256": "d5b3c7696ffe5cdd4ea2b727158b0a6d2c5183e054b1f8d1eaa5e14f928fe5f2"
+          }
+        },
+        "tools/see-through/ui/requirements-legacy-3.10.txt": {
+          "remote_path": "ui/requirements-legacy-3.10.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1863,
+            "sha256": "8187199584f4f810322952af0ffc99c085263a05e6c58218ede459709665e12e"
+          }
+        },
+        "tools/see-through/ui/test_screenshots/launch_test.png": {
+          "remote_path": "ui/test_screenshots/launch_test.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/screenshot_01_empty.png": {
+          "remote_path": "ui/test_screenshots/screenshot_01_empty.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/screenshot_02_project.png": {
+          "remote_path": "ui/test_screenshots/screenshot_02_project.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/screenshot_03_page_nav.png": {
+          "remote_path": "ui/test_screenshots/screenshot_03_page_nav.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_no_mmdet.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_no_mmdet.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_page_d.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_page_d.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_page_multi.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_page_multi.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_page_next.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_page_next.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_view_menu.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_view_menu.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_screenshots/unified_env_ui_test_v2_with_mmdet.png": {
+          "remote_path": "ui/test_screenshots/unified_env_ui_test_v2_with_mmdet.png",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/test_tier_a_imports.py": {
+          "remote_path": "ui/test_tier_a_imports.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4094,
+            "sha256": "f9fb7accf73d4c84fd0ac786a09eef32499601ae5596a78ddc196a096eb9d59e"
+          }
+        },
+        "tools/see-through/ui/test_tier_b_widgets.py": {
+          "remote_path": "ui/test_tier_b_widgets.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4839,
+            "sha256": "1c0f0b9ab4fa62d0ecb4c4e48a20c1d246cc7dbd1cc5ca13a2b01e3af7415981"
+          }
+        },
+        "tools/see-through/ui/test_tier_c_visual.py": {
+          "remote_path": "ui/test_tier_c_visual.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 6045,
+            "sha256": "158245f9817c66389efb30fee6035fffc91f73c4155d875bf2da3dcd5dc9d02f"
+          }
+        },
+        "tools/see-through/ui/ui/.gitignore": {
+          "remote_path": "ui/ui/.gitignore",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3477,
+            "sha256": "41ca7dd59260084bdaedb3610585b43c738c7874e79c0a04127e09d12e779a02"
+          }
+        },
+        "tools/see-through/ui/ui/__init__.py": {
+          "remote_path": "ui/ui/__init__.py",
+          "verified": true,
+          "evidence": "git_blob_match_sha256_not_provided"
+        },
+        "tools/see-through/ui/ui/canvas.py": {
+          "remote_path": "ui/ui/canvas.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 24350,
+            "sha256": "892ff61ac63793dc42cb31002e863fc76b0445bfdedc1fa44c87c1ae69f56595"
+          }
+        },
+        "tools/see-through/ui/ui/checkbox.py": {
+          "remote_path": "ui/ui/checkbox.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 385,
+            "sha256": "c8cca6d7dea863adfdba9a601cacda6db20ee449ef85295a34aa6e57941d5cdc"
+          }
+        },
+        "tools/see-through/ui/ui/combobox.py": {
+          "remote_path": "ui/ui/combobox.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3143,
+            "sha256": "a5917c274c6201edf5150b1e4cbc76757a8d8e83a5b539b35714052265898bb3"
+          }
+        },
+        "tools/see-through/ui/ui/commands.py": {
+          "remote_path": "ui/ui/commands.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1000,
+            "sha256": "64786f85f5a80907ddbe2794fd211bab45aa0551d5e2ca66e8335bcca4ddcec7"
+          }
+        },
+        "tools/see-through/ui/ui/config/stylesheet.css": {
+          "remote_path": "ui/ui/config/stylesheet.css",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 19956,
+            "sha256": "bf18328d6aab5a493ddd7f200ebc57891a22b2e02bf801d13c65f792033a7de6"
+          }
+        },
+        "tools/see-through/ui/ui/config/themes.json": {
+          "remote_path": "ui/ui/config/themes.json",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1264,
+            "sha256": "d1c2f768ff5bf1acfab3e8f6878b0326031e4e03a231a08715d3669de5914eb4"
+          }
+        },
+        "tools/see-through/ui/ui/cursor.py": {
+          "remote_path": "ui/ui/cursor.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1367,
+            "sha256": "c502967f14352350234c0d7ac4ec4f679aeb9cae4d9e962db04cb6688668b8d8"
+          }
+        },
+        "tools/see-through/ui/ui/drawable_item.py": {
+          "remote_path": "ui/ui/drawable_item.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 24231,
+            "sha256": "27b207b3b03d9a6fc88430bba4d0ca1c20d8ec16152e08acd8a5ff1eed6af1d6"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/__init__.py": {
+          "remote_path": "ui/ui/framelesswindow/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 288,
+            "sha256": "026e9980e37b207f6d0a21726d18f5d2df7582ba310efd1475a4bc76c8f38a9d"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/__init__.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 833,
+            "sha256": "1a89e5b31185993426c1899011a28157a02b82de56acb3989fc23e47eae98512"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/linux/__init__.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/linux/__init__.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3038,
+            "sha256": "1d003702e6ff8baa59987bb980daba42596c1bf2bf3f9467629bcc85aff9bc0c"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/linux/window_effect.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/linux/window_effect.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2793,
+            "sha256": "1c1a1d54574bb00fc70f76d88785d0246e98326e7e209dc31e3cc1c0ea467988"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/mac_frameless_window.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/mac_frameless_window.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 6744,
+            "sha256": "4eaabde4fb2958b4e81114a1034c8b6b6fb6fb95330654cbd4e96eb997c4038c"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/utils/linux_utils.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/utils/linux_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 857,
+            "sha256": "8fbcc8038fadab663a38361069fca3b826a716e2ca9bbb17d525561ffac58ae6"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/fw_qt6/win_frameless_window.py": {
+          "remote_path": "ui/ui/framelesswindow/fw_qt6/win_frameless_window.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8655,
+            "sha256": "5275cf63e71f285d90731fb1ccfc9a6bbf4fa9af214e5def390293f39f612b1b"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/mac_utils.py": {
+          "remote_path": "ui/ui/framelesswindow/mac_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 3320,
+            "sha256": "2659ba7c2163e19a68a3bb95f6a77424f87c2450f82231e71f4619a448a5199c"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/mac_window_effect.py": {
+          "remote_path": "ui/ui/framelesswindow/mac_window_effect.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5076,
+            "sha256": "1f236170477e484d5fc9e7205943c88ce54b4ee11c5873be8b39c1043cc400cc"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/win32_utils.py": {
+          "remote_path": "ui/ui/framelesswindow/win32_utils.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 12245,
+            "sha256": "d78019b2b12130629c1a1a77720eb3e67969740fa2031216d1fcd250690fb952"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/win_c_structures.py": {
+          "remote_path": "ui/ui/framelesswindow/win_c_structures.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4144,
+            "sha256": "efec5a07ed1d489e06c72449cbc952c179077078c0277161e7c26a05d086904a"
+          }
+        },
+        "tools/see-through/ui/ui/framelesswindow/win_window_effect.py": {
+          "remote_path": "ui/ui/framelesswindow/win_window_effect.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10594,
+            "sha256": "205fdb6e88a6a4cac8da1661ecc069716e72421aac1261dc48446b730bb7980a"
+          }
+        },
+        "tools/see-through/ui/ui/instance_preview.py": {
+          "remote_path": "ui/ui/instance_preview.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 9815,
+            "sha256": "ed93e6f1a1f6a5ae0378be6171f7efeebf375f1faf058f6ccf5f146d475ee6ea"
+          }
+        },
+        "tools/see-through/ui/ui/io_thread.py": {
+          "remote_path": "ui/ui/io_thread.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5749,
+            "sha256": "eb7e360abf3d0a47d8d5747ba3bf2d76d2861310993c37021f39d974042ab9cb"
+          }
+        },
+        "tools/see-through/ui/ui/label.py": {
+          "remote_path": "ui/ui/label.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4244,
+            "sha256": "61b7fc45d3394b1e2679641d80772d6191e205f94298c62ded745f7a33c0efb4"
+          }
+        },
+        "tools/see-through/ui/ui/launch.py": {
+          "remote_path": "ui/ui/launch.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1543,
+            "sha256": "6a05bc6803b682279b55fb26af9393dfdad40da4ae2f6b8e53c9139e75b343eb"
+          }
+        },
+        "tools/see-through/ui/ui/lineedit.py": {
+          "remote_path": "ui/ui/lineedit.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2551,
+            "sha256": "1b5a3a9f8c25a0d5c54ebfb5ae67c6f7fb6ef8722b94e64173406c1b6799a417"
+          }
+        },
+        "tools/see-through/ui/ui/logger.py": {
+          "remote_path": "ui/ui/logger.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4304,
+            "sha256": "9a9f816f6d7fa46f801cc53867004aadcf86a52cbbb3c41f8d190e83722d8211"
+          }
+        },
+        "tools/see-through/ui/ui/mainwindow.py": {
+          "remote_path": "ui/ui/mainwindow.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 33121,
+            "sha256": "91d3b496fc847ebec74fbff22e5f61d98b1f678a74dfe0a19a728be9f16ad77e"
+          }
+        },
+        "tools/see-through/ui/ui/mainwindowbars.py": {
+          "remote_path": "ui/ui/mainwindowbars.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 20683,
+            "sha256": "44e6dcccab0016472026bc776c2dcb9fa31e92e334c368f3ab6e5975745f2df8"
+          }
+        },
+        "tools/see-through/ui/ui/message.py": {
+          "remote_path": "ui/ui/message.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 7699,
+            "sha256": "7bdb15ec4858be4dcfd8c1b279a2e0190d3618d8d960f6bca2ae31f7c4ef641c"
+          }
+        },
+        "tools/see-through/ui/ui/misc.py": {
+          "remote_path": "ui/ui/misc.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8345,
+            "sha256": "23e343b864236687374b7627fdbb1c6ee53908a28f1aaaed32fc3197c3ccc7a9"
+          }
+        },
+        "tools/see-through/ui/ui/proj.py": {
+          "remote_path": "ui/ui/proj.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 9517,
+            "sha256": "b45e00e77380b23fb1d985a585c5b81cdc2ca882bbc0046d3e1d45bbeaa02ceb"
+          }
+        },
+        "tools/see-through/ui/ui/readme.md": {
+          "remote_path": "ui/ui/readme.md",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 1532,
+            "sha256": "2d795494b0142081c77846568cb9703d15af461840cd85a04796928a9c466a7e"
+          }
+        },
+        "tools/see-through/ui/ui/requirements_inner_legacy.txt": {
+          "remote_path": "ui/ui/requirements_inner_legacy.txt",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 142,
+            "sha256": "139ed5a8f11c951440fe4513837ea5498a4ec52323c1a4769b25feca7317df84"
+          }
+        },
+        "tools/see-through/ui/ui/run_thread.py": {
+          "remote_path": "ui/ui/run_thread.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4952,
+            "sha256": "3251b69bfa632672dcd20cf8e9c221d105bc787aef35b3e4ad9663dcb6e71b06"
+          }
+        },
+        "tools/see-through/ui/ui/scrollbar.py": {
+          "remote_path": "ui/ui/scrollbar.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 13265,
+            "sha256": "250f3a2f975b360a3a77fda9f2452a85cb99517aeaf1ff001e33d3fdc6b8d679"
+          }
+        },
+        "tools/see-through/ui/ui/search_widget.py": {
+          "remote_path": "ui/ui/search_widget.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 10805,
+            "sha256": "8169cf04c393f8d88f3cefe6d90bcbd735f3e4a58bf5f3ea5a9737d7bbb968b9"
+          }
+        },
+        "tools/see-through/ui/ui/shared.py": {
+          "remote_path": "ui/ui/shared.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 4007,
+            "sha256": "ab1ccf9d2bd252b8b91e735491fc64d2b0014499bd659f97504492bfe4cbbee4"
+          }
+        },
+        "tools/see-through/ui/ui/shared_widget.py": {
+          "remote_path": "ui/ui/shared_widget.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 49,
+            "sha256": "e52cb145247bfec46894f97ab18d49d9dd46e851673c2b764530ea7352b3e9ff"
+          }
+        },
+        "tools/see-through/ui/ui/slider.py": {
+          "remote_path": "ui/ui/slider.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8124,
+            "sha256": "386b353325adad2364453b8d6493cc6735575708614e72dcc44d0034fe11199a"
+          }
+        },
+        "tools/see-through/ui/ui/structures.py": {
+          "remote_path": "ui/ui/structures.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 5863,
+            "sha256": "bdb5458e4c0c0dea93a14e7a3fb9751bca8d102863d7c06637e238ffdc084456"
+          }
+        },
+        "tools/see-through/ui/ui/tag_tree.py": {
+          "remote_path": "ui/ui/tag_tree.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 21172,
+            "sha256": "01f7daaa8fcb3f9e14e0f2206f745f6c659b3e66ed475979586df6eb3193e1bf"
+          }
+        },
+        "tools/see-through/ui/ui/top_area.py": {
+          "remote_path": "ui/ui/top_area.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 8687,
+            "sha256": "d4560cec56583684600b44a3ebede5b873766f227edeb444c175b0723c2c7282"
+          }
+        },
+        "tools/see-through/ui/ui/ui_config.py": {
+          "remote_path": "ui/ui/ui_config.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 2545,
+            "sha256": "12e145e74dc6e76ebeb3853578f23a8c39ee6bf16cee6785eee85c790a3f6cae"
+          }
+        },
+        "tools/see-through/ui/ui/widget.py": {
+          "remote_path": "ui/ui/widget.py",
+          "verified": true,
+          "evidence": "upstream_sha256_and_installed_crlf_match",
+          "transform": "lf_to_crlf",
+          "download": {
+            "size": 901,
+            "sha256": "4b47bcc3a292e10c1068208aca8fb83516c0657dfdf99b959232d0e4e183408d"
+          }
+        }
+      }
+    }
+  },
+  "base_model": {
+    "repo_id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294"
+  },
+  "notice": "사용자 저장소 mahwa1/genai-lab-models(고정 커밋 002a6770…)에는 FLUX NF4 저장본과 그림체 LoRA만 게시한다. 원본 모델은 각 원본 저장소의 고정 리비전에서 받으며, 원본과 다른 파일은 차단한다(줄바꿈만 다른 see-through 227개는 명시한 변환 계약으로만 허용).",
+  "license_notice": "각 원본 모델의 이용 조건을 확인한 뒤 다운로드합니다. 저장소·리비전은 이 설정 파일에서 관리합니다. 실행 환경은 build_runtime.py의 공식 색인·고정 확인값 방식으로 준비하며 모델 저장소에 올리지 않습니다."
+}

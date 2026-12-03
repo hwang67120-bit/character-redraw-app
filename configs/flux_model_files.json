@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27",
+  "license": "Apache-2.0",
+  "note": "D-222 FLUX 한 경로 필수 파일(경로·크기). SHA는 설치 단계에서 더한다.",
+  "files": {
+    "LICENSE.md": 9584,
+    "model_index.json": 446,
+    "scheduler/scheduler_config.json": 486,
+    "text_encoder/config.json": 1536,
+    "text_encoder/generation_config.json": 214,
+    "text_encoder/model-00001-of-00002.safetensors": 4967215360,
+    "text_encoder/model-00002-of-00002.safetensors": 3077766632,
+    "text_encoder/model.safetensors.index.json": 32855,
+    "tokenizer/added_tokens.json": 707,
+    "tokenizer/chat_template.jinja": 4168,
+    "tokenizer/merges.txt": 1671853,
+    "tokenizer/special_tokens_map.json": 613,
+    "tokenizer/tokenizer.json": 11422654,
+    "tokenizer/tokenizer_config.json": 5404,
+    "tokenizer/vocab.json": 2776833,
+    "transformer/config.json": 541,
+    "transformer/diffusion_pytorch_model.safetensors": 7751109744,
+    "vae/config.json": 821,
+    "vae/diffusion_pytorch_model.safetensors": 168120878
+  },
+  "style_lora": {
+    "name": "gnlbq4 style LoRA S65 +1000 (D-250)",
+    "file": "pytorch_lora_weights.safetensors",
+    "size": 66866416,
+    "sha256": "bc2d6036c2b93645826139268b2fcec714eb66f57d9714a18bcacc680ddce4c6",
+    "weight": 1.0,
+    "note": "FLUX.2-klein-base-4B(Apache-2.0)에서 500단계 학습본(2403f169)으로 시작해 1000단계 이어 학습, 사용자가 고른 Qwen-Image-2512(Apache-2.0) 윤곽선 없는 그림 23장(S64 2판)"
+  }
+}

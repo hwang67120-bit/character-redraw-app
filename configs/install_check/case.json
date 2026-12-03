@@ -1,0 +1,9 @@
+{
+ "note": "설치 확인(docs/INSTALLER_DESIGN.md 6절)의 고정 사례. 바꾸면 reference.json을 다시 기록해야 한다.",
+ "character": "character.png",
+ "character_sha256": "b4e81f683b1067fb606c909d5f3864c378baf5d88e9cd567ba834ac2297aac06",
+ "character_source": "M007 — 그림체 LoRA 학습 자료(Qwen-Image-2512 25468b98, Apache-2.0로 직접 그린 오리지널 성인 캐릭터, 사용자 선택 2026-11-24)",
+ "scene": "The character is leaning against a wall with one foot crossed over the other and the arms loosely folded in front, with a cheerful open-mouthed smile, in a bamboo forest on an overcast day, with a gentle breeze moving the scene. Lighting: hard direct light with crisp cast shadows. Color design: muted, desaturated colours with a few small vivid accents in the background and lighting only. Slightly low camera angle, natural body proportions. Full-body shot: the whole character is visible from head to feet. The background is a richly detailed place with clear depth: a foreground, a middle ground and a distant background, natural perspective, every surface sharp and crisp with no blur or haze, painted with the same polish as the character.",
+ "scene_source": "scene_composer.compose_scene(11) 문장을 글자 그대로 고정(회귀 검사 K1과 같은 장면)",
+ "garment": null
+}

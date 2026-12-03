@@ -1,0 +1,15 @@
+GenAI Lab model preparation notice
+
+FLUX.2-klein-4B and FLUX.2-klein-base-4B: Black Forest Labs.
+The upstream Apache License 2.0 text is preserved in LICENSE and in the FLUX folder's LICENSE.md.
+This package contains a modified NF4 quantized version of FLUX.2-klein-4B, not an unmodified upstream checkpoint.
+Transformer and text encoder weights were quantized using bitsandbytes NF4 with double quantization and bfloat16 computation.
+The public prequantized.json was rewritten to omit local conversion paths while retaining the application's file validation contract.
+
+The style LoRA is a separately trained adaptation. Its recorded continuation training used 23 selected synthetic original-character images from Qwen/Qwen-Image-2512 (Qwen, Alibaba; Apache-2.0 model), starting from an existing step-500 adapter. See README.md for exact revisions and the provenance limitation.
+No upstream source models for tagging, segmentation, pose, or head/hand detection, and no Python runtime, are included in this upload folder.
+No endorsement by the upstream authors is implied.
+
+Style LoRA S65 +1000: Copyright (c) 2026 hwang67120-bit.
+Licensed under the Apache License, Version 2.0; see LICENSE.
+Distribution terms confirmed on 2026-11-13. These terms cover only rights the distributor can license; third-party rights in training data or outputs are not granted by this notice.

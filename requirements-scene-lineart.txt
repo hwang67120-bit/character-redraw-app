@@ -1,0 +1,4 @@
+# 선택 사항: 실험용 장면 파이프라인 (Python 3.10).
+# 이 프로젝트의 CUDA PyTorch를 먼저 설치한다. CPU용 휠로 바꾸지 않는다.
+scipy==1.15.3
+controlnet-aux>=0.0.9,<0.1
