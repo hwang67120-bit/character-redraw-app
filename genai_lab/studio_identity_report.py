@@ -12,6 +12,11 @@ from genai_lab.proportion_inputs import sha
 
 class MeasurementTask(QThread):
     def __init__(self, original, result, directory, runtime, parent):
+        """원본과 결과 한 쌍의 동일성 측정을 뒤에서 돌릴 작업을 만든다.
+
+        입력: original — 원본 그림, result — 결과 그림, directory — 측정 기록을 둘 폴더, runtime — 실행 설정, parent — 부모 객체.
+        반환: 없음. 끝난 뒤 result(측정 결과)나 error(오류 글)를 읽는다.
+        """
         super().__init__(parent)
         self.args = (original, result, directory, runtime)
         self.stop = threading.Event()
@@ -19,6 +24,11 @@ class MeasurementTask(QThread):
         self.error = None
 
     def run(self):
+        """스레드 본체: 측정(measure_pair)을 돌려 결과나 오류 글을 간직한다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         try:
             self.result = measure_pair(*self.args, cancelled=self.stop.is_set)
         except Exception as error:
@@ -27,6 +37,11 @@ class MeasurementTask(QThread):
 
 class IdentityReportController(QObject):
     def __init__(self, owner):
+        """동일성 보고 칸을 맡는 제어기를 만든다. 보고 버튼과 창 닫힘 이벤트를 연결한다.
+
+        입력: owner — 작업 제어기(window와 results를 읽는다).
+        반환: 없음.
+        """
         super().__init__(owner.window)
         self.owner = owner
         self.task = None
@@ -37,6 +52,11 @@ class IdentityReportController(QObject):
         owner.window.identity_report_button.clicked.connect(self.details)
 
     def refresh(self):
+        """지금 결과에 맞춰 보고 칸을 보이거나 숨기고, 아직 측정하지 않은 결과면 측정을 예약한다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         owner = self.owner
         w = owner.window
         results = owner.results
@@ -75,6 +95,11 @@ class IdentityReportController(QObject):
             self.start_pending()
 
     def start_pending(self):
+        """예약된 측정을 뒤에서 시작한다.
+
+        입력: 없음.
+        반환: 없음. 예약된 것이 없으면 아무것도 하지 않는다.
+        """
         if self.pending is None:
             return
 
@@ -88,6 +113,11 @@ class IdentityReportController(QObject):
         task.start()
 
     def finished(self):
+        """측정이 끝났을 때 결과(또는 오류)를 간직하고 화면을 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         task = self.task
         key, original, result, results, runtime = self.active
         if task.error:
@@ -112,6 +142,11 @@ class IdentityReportController(QObject):
         self.refresh()
 
     def details(self):
+        """지금 결과의 동일성 보고 내용을 창으로 보여 준다.
+
+        입력: 없음.
+        반환: 없음. 결과나 보고가 없으면 아무것도 하지 않는다.
+        """
         results = self.owner.results
         if results is None:
             return
@@ -119,8 +154,9 @@ class IdentityReportController(QObject):
         current = sha(results.current_path)
         info = next(
             (
-                v for k,
-                v in self.reports.items() if k[0] == str(results.batch.directory) and k[2] == current and 'report' in v
+                v
+                for k, v in self.reports.items()
+                if k[0] == str(results.batch.directory) and k[2] == current and 'report' in v
             ),
             None
         )
@@ -159,6 +195,11 @@ class IdentityReportController(QObject):
         dialog.exec()
 
     def eventFilter(self, obj, event):
+        """창이 닫힐 때 돌고 있는 측정을 멈춘다. 2.5초 안에 멈추지 않으면 닫기를 막는다.
+
+        입력: obj — 이벤트를 받은 객체, event — Qt 이벤트.
+        반환: bool — 닫기를 막았으면 True, 아니면 부모의 처리 결과.
+        """
         if event.type() == QEvent.Type.Close and self.task is not None:
             self.task.stop.set()
             if not self.task.wait(2500):

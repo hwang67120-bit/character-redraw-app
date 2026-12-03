@@ -31,6 +31,11 @@ def assess_tip_surface_evidence(rgb, observation, masks, provenance):
 
 
 def _validate_evidence(observation, masks, provenance, digest, shape):
+    """경계 후보와 손 마스크가 같은 그림·같은 좌표의 것이고 형식이 맞는지 확인한다.
+
+    입력: observation — 경계 후보 관찰값, masks — 손 id별 마스크 예측 묶음, provenance — 마스크 출처 기록, digest — 그림의 SHA-256, shape — (높이, 너비).
+    반환: 없음. 어긋나면 ValueError.
+    """
     if not isinstance(observation, dict) or observation.get("source") != "pixel_boundary_candidates":
         raise ValueError("원본 경계 후보가 필요합니다")
     if observation.get("schema_version") != 1 or observation.get("image_sha256") != digest:
@@ -67,6 +72,11 @@ def _validate_evidence(observation, masks, provenance, digest, shape):
 
 
 def _candidate_geometry(candidate, shape):
+    """후보의 끝점과 두 경계 경로에서 손가락이 뻗은 방향과 굵기를 구한다.
+
+    입력: candidate — 경계 후보, shape — (높이, 너비).
+    반환: (끝점, 방향 단위 벡터, 반지름). 방향을 구할 수 없으면 (끝점, None, None). 형식이 잘못됐으면 ValueError.
+    """
     tip = np.asarray(candidate.get("tip_xy"), dtype=float)
     paths = candidate.get("boundary_paths")
     if tip.shape != (2,) or not np.isfinite(tip).all() or not isinstance(paths, list) or len(paths) != 2:
@@ -111,6 +121,11 @@ def _disk_pixels(center, radius, shape):
 
 
 def _profile_class(behind, ahead):
+    """끝점 앞뒤에서 손 마스크가 덮인 비율로 그 자리의 모양을 이름 붙인다.
+
+    입력: behind — 끝점 뒤쪽이 덮인 비율, ahead — 앞쪽이 덮인 비율(0~1).
+    반환: str — convex_boundary(볼록한 끝), concave_boundary(오목한 틈), inside_surface(손 안), outside_mask(손 밖), mixed_surface(섞임).
+    """
     if behind >= .8 and ahead <= .2:
         return "convex_boundary"
     if behind <= .2 and ahead >= .8:
@@ -124,6 +139,11 @@ def _profile_class(behind, ahead):
 
 
 def _observe_hand_profile(stack, tip, direction, radius):
+    """한 손의 마스크 예측들에서, 크기를 바꿔 가며 끝점 앞뒤 모양을 본다.
+
+    입력: stack — 그 손의 마스크 예측 묶음, tip — 끝점, direction — 방향 단위 벡터, radius — 반지름.
+    반환: dict — state(모든 예측·크기가 같은 모양이면 그 모양, 아니면 "unassessed"), reason, samples.
+    """
     observations = []
     for factor in (1., 1.6):
         distance = radius * factor * 1.5
@@ -145,6 +165,11 @@ def _observe_hand_profile(stack, tip, direction, radius):
 
 
 def _assess_candidate(candidate, masks, shape):
+    """후보 하나가 손들의 마스크에 비춰 어떤 자리인지(끝·틈·손 밖·여러 손이 겹침) 판정한다.
+
+    입력: candidate — 경계 후보, masks — 손 id별 마스크 예측 묶음, shape — (높이, 너비).
+    반환: dict — id, tip_xy, state, reason, hand_profiles. 자리의 모양만 말하고 어느 손가락인지는 확정하지 않는다.
+    """
     if not isinstance(candidate.get("id"), str) or not candidate["id"]:
         raise ValueError("후보 id가 필요합니다")
 

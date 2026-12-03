@@ -12,6 +12,11 @@ MIN_BOUNDARY_SUPPORT = .6
 
 
 def image_digest(rgb):
+    """그림 배열의 모양·자료형·픽셀로 SHA-256을 만든다.
+
+    입력: rgb — RGB uint8 배열(또는 그렇게 바꿀 수 있는 값).
+    반환: str — 16진수 64자. 형식이 다르면 ValueError.
+    """
     image = np.asarray(rgb)
     if image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
         raise ValueError("RGB uint8이 필요합니다")
@@ -50,6 +55,11 @@ def bind_palm_anchors(hands, pose_hands):
 
 
 def _inside_box(point, box):
+    """점이 상자 안에 있는지 본다(오른쪽·아래 끝은 포함하지 않음).
+
+    입력: point — (x, y), box — (x0, y0, x1, y1).
+    반환: bool.
+    """
     return box[0] <= point[0] < box[2] and box[1] <= point[1] < box[3]
 
 
@@ -93,6 +103,11 @@ def assess_candidate_ownership(rgb, observation, hands, mask_stacks, provenance)
 
 
 def _validate_inputs(observation, hands, masks, provenance, digest, shape):
+    """경계 후보·손 목록·손 마스크가 같은 그림의 것이고 형식이 맞는지 확인한다.
+
+    입력: observation — 경계 후보 관찰값, hands — 손 목록(id가 있다), masks — 손 id별 마스크 묶음, provenance — 마스크 출처 기록, digest — 그림의 SHA-256, shape — (높이, 너비).
+    반환: 없음. 어긋나면 ValueError.
+    """
     if observation.get("source") != "pixel_boundary_candidates" or observation.get("schema_version") != 1:
         raise ValueError("원본 가변 경계 후보가 필요합니다")
     if observation.get("image_sha256") != digest or provenance.get("image_sha256") != digest:
@@ -116,6 +131,11 @@ def _validate_inputs(observation, hands, masks, provenance, digest, shape):
 
 
 def _point(point, shape):
+    """좌표를 그림 안의 정수 픽셀로 바꾼다.
+
+    입력: point — (x, y), shape — (높이, 너비).
+    반환: (x, y) 정수. 숫자가 아니거나 그림 밖이면 ValueError.
+    """
     p = np.asarray(point, dtype=float)
     if p.shape != (2,) or not np.isfinite(p).all() or min(p) < 0 or p[0] > shape[1] - 1 or p[1] > shape[0] - 1:
         raise ValueError("화면 안의 유한한 xy가 필요합니다")
@@ -124,12 +144,22 @@ def _point(point, shape):
 
 
 def _mask_iou(stack):
+    """여러 번 예측한 마스크가 서로 얼마나 같은지 잰다.
+
+    입력: stack — 같은 손의 마스크 예측 묶음(회차 x 높이 x 너비).
+    반환: float — 모두 겹친 넓이 ÷ 하나라도 덮은 넓이(0~1). 비어 있으면 0.
+    """
     inter = np.all(stack, axis=0).sum()
     union = np.any(stack, axis=0).sum()
     return float(inter / union) if union else 0.
 
 
 def _prepare_connections(hands, stacks, cores, conflict):
+    """손마다 마스크가 안정적인지, 손목에서 손바닥까지 이어지는지 살펴 상태를 정한다.
+
+    입력: hands — 손 목록, stacks — 손 id별 마스크 예측 묶음, cores — 손 id별 안정된 마스크, conflict — 여러 손이 함께 덮은 자리.
+    반환: (states, connections) — 손별 상태 기록 목록과, 손 id별 연결 정보(dict).
+    """
     states = []
     connections = {}
     for hand in hands:
@@ -196,6 +226,11 @@ def _connected_path(mask, start, goal):
 
 
 def _assess_candidate(candidate, core, possible, conflict, connections):
+    """후보 하나가 어느 손에 속한 보이는 손가락인지 가정을 세운다.
+
+    입력: candidate — 경계 후보, core — 손 id별 안정된 마스크, possible — 손 id별 가능한 마스크, conflict — 여러 손이 함께 덮은 자리, connections — _prepare_connections의 연결 정보.
+    반환: dict — state(unassessed·hand_region_only·visible_finger_hypothesis 등), reason, owner_hand_hypothesis, connection_path_pixels. 손가락이라고 확정하지는 않는다(confirmed_finger는 항상 False).
+    """
     shape = conflict.shape
     tip = _point(candidate["tip_xy"], shape)
     x, y = tip

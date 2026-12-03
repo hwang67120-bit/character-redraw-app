@@ -34,6 +34,11 @@ def annotate_candidate_context(rgb, observation, masks, provenance):
 
 
 def _pixel_digest(image):
+    """그림 배열의 모양·자료형·픽셀로 SHA-256을 만든다.
+
+    입력: image — RGB uint8 배열.
+    반환: str — 16진수 64자. 형식이 다르면 ValueError.
+    """
     if image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
         raise ValueError("RGB uint8 이미지가 필요합니다")
 
@@ -43,6 +48,11 @@ def _pixel_digest(image):
 
 
 def _validate_evidence(observation, masks, provenance, digest, shape):
+    """경계 후보 관찰값과 의미 마스크가 같은 그림·같은 좌표의 것이고 출처 기록이 갖춰졌는지 확인한다.
+
+    입력: observation — 경계 후보 관찰값, masks — 문맥 마스크들(dict), provenance — 마스크 출처 기록, digest — 그림의 SHA-256, shape — (높이, 너비).
+    반환: 없음. 하나라도 어긋나면 ValueError.
+    """
     if observation.get("source") != "pixel_boundary_candidates" or observation.get("schema_version") != 1:
         raise ValueError("원본 픽셀 경계 관찰값이 필요합니다")
     if observation.get("image_sha256") != digest or provenance.get("image_sha256") != digest:
@@ -62,6 +72,11 @@ def _validate_evidence(observation, masks, provenance, digest, shape):
 
 
 def _pixel_points(points, shape):
+    """좌표들을 픽셀 번호로 바꾼다(반올림만 하고 점 사이를 잇지 않는다).
+
+    입력: points — (x, y) 목록, shape — (높이, 너비).
+    반환: (x 번호 배열, y 번호 배열). 비었거나 숫자가 아니거나 그림 밖이면 ValueError.
+    """
     coords = np.asarray(points, dtype=float)
     height, width = shape
     if coords.ndim != 2 or coords.shape[1] != 2 or not len(coords) or not np.isfinite(coords).all():
@@ -75,6 +90,11 @@ def _pixel_points(points, shape):
 
 
 def _candidate_overlap(candidate, masks, shape):
+    """후보 하나의 끝점과 경계 경로가 옷·물건 같은 문맥 마스크와 겹치는지 잰다.
+
+    입력: candidate — 경계 후보("tip_xy"와 "boundary_paths" 두 개), masks — 문맥 마스크들(dict), shape — (높이, 너비).
+    반환: dict — tip_labels(끝점이 닿은 마스크 이름), boundary_path_overlap_fractions(경로별 겹친 비율), state(겹침 관찰 여부) 등. 겹쳐도 후보를 자동으로 빼지 않는다.
+    """
     tip_x, tip_y = _pixel_points([candidate["tip_xy"]], shape)
     paths = candidate.get("boundary_paths")
     if not isinstance(paths, list) or len(paths) != 2:
@@ -94,6 +114,11 @@ def _candidate_overlap(candidate, masks, shape):
 
 
 def _summarize_context(regions):
+    """모든 영역의 후보 수와 문맥 겹침 수를 센다.
+
+    입력: regions — 문맥 정보가 붙은 영역들.
+    반환: dict — candidate_count, retained_count, overlap_candidate_count 등(손 소유·손가락 수는 확정하지 않음).
+    """
     candidates = [c for r in regions for c in r["candidates"]]
     return dict(candidate_count=len(candidates), retained_count=len(candidates),
                 overlap_candidate_count=sum(c["semantic_context"]["state"] == "context_overlap_observed"

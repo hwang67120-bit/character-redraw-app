@@ -4,6 +4,11 @@ import re
 
 
 def _result(state, reasons=(), hands=()):
+    """손가락 구조 판정 결과의 기본 틀을 만든다.
+
+    입력: state — 판정 상태, reasons — 이유들, hands — 손별 기록.
+    반환: dict — 자동 보정을 부르지 않고(automatic_repair_trigger False) 품질 승인도 아닌 관찰 기록.
+    """
     return dict(schema_version=1, state=state, reasons=list(reasons), hands=list(hands),
                 finger_shape="unassessed", hidden_fingers="unassessed",
                 automatic_repair_trigger=False, user_quality_approved=False,

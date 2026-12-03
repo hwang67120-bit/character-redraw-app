@@ -5,6 +5,11 @@ from PIL import Image
 
 
 def _mask_pixels(image, size):
+    """마스크 그림이 맞는 크기·형식인지 확인하고 배열로 준다.
+
+    입력: image — L 모드 PIL 그림, size — (너비, 높이).
+    반환: numpy 배열. 크기나 모드가 다르면 ValueError.
+    """
     if not isinstance(image, Image.Image) or image.mode != "L" or image.size != size:
         raise ValueError("마스크 크기·모드가 후보와 다릅니다.")
 
@@ -12,6 +17,11 @@ def _mask_pixels(image, size):
 
 
 def _hand_rectangle(target, size):
+    """손 상자와 여유를 확인해 정수 상자 두 개를 만든다.
+
+    입력: target — {"box": 보이는 손 전체 상자, "margin_pixels": 여유}, size — (너비, 높이).
+    반환: (core, padded) — 손 상자와 여유를 더한 상자. 캔버스 밖이면 ValueError(자동으로 잘라 맞추지 않는다).
+    """
     box = target.get("box")
     margin = target.get("margin_pixels")
     if not isinstance(box, (list, tuple)) or len(box) != 4:
@@ -34,6 +44,11 @@ def _hand_rectangle(target, size):
 
 
 def _slice(box):
+    """상자를 배열 자르기용 값으로 바꾼다.
+
+    입력: box — (x0, y0, x1, y1).
+    반환: (행 slice, 열 slice).
+    """
     return (slice(box[1], box[3]), slice(box[0], box[2]))
 
 

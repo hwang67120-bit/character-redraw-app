@@ -19,6 +19,11 @@ CONTRACT = {"scale": 1.5, "strength": .35, "steps": 28, "cfg": 5.5, "face_size":
 
 
 def face_region(heads, size):
+    """머리 검출 결과에서 얼굴 보정에 쓸 네모 영역을 정한다.
+
+    입력: heads — 머리 검출 목록(항목마다 (상자, 이름, 점수)), size — 그림 크기 (가로, 세로).
+    반환: dict — head_box(검출 상자), head_score(점수), face_box(보정 영역). 점수 0.5 이상인 머리가 없으면 None.
+    """
     candidates = [h for h in heads if len(h) == 3 and math.isfinite(h[2]) and h[2] >= .5]
     if not candidates:
         return None
@@ -39,6 +44,11 @@ def face_region(heads, size):
 
 
 def blend_face(image, crop_box, fixed):
+    """보정한 얼굴 조각을 원래 그림의 같은 자리에 가장자리를 흐리게 해서 붙인다.
+
+    입력: image — 원래 그림, crop_box — 붙일 자리 (x0, y0, x1, y1), fixed — 보정한 얼굴 그림.
+    반환: PIL 그림 — 붙인 결과(원래 그림은 그대로 둔다).
+    """
     x0, y0, x1, y1 = crop_box
     size = (x1 - x0, y1 - y0)
     margin = max(2, min(size) // 8)
@@ -53,6 +63,11 @@ def blend_face(image, crop_box, fixed):
 
 
 def detect_head_file(path, runtime, directory, cancelled):
+    """그림 파일에서 머리 위치를 찾는다(GPU 없이 따로 실행).
+
+    입력: path — 그림 경로, runtime — 실행 설정, directory — 결과·기록을 둘 폴더, cancelled — 취소 여부를 알려 주는 함수.
+    반환: list — 머리 검출 목록.
+    """
     from genai_lab.studio_generation import cpu_process
     output = directory / "heads.json"
     worker = Path(__file__).with_name("finishing_head_worker.py")
@@ -62,11 +77,21 @@ def detect_head_file(path, runtime, directory, cancelled):
 
 
 def check_cancel(cancelled):
+    """취소가 요청됐으면 멈춘다.
+
+    입력: cancelled — 취소 여부를 알려 주는 함수.
+    반환: 없음. 취소됐으면 OnePassCancelled.
+    """
     if cancelled():
         raise OnePassCancelled("마무리를 취소했습니다. 완료된 파일은 보관됩니다.")
 
 
 def validate_candidate(candidate, prompt):
+    """마무리할 후보가 생성 때 그대로인지 확인한다.
+
+    입력: candidate — 후보(path·record_path가 있다), prompt — 마무리에 쓸 문장(positive·negative).
+    반환: 없음. 그림이 바뀌었거나, 문장이 생성 때와 다르거나, 736×1232 RGB가 아니면 오류.
+    """
     record = json.loads(candidate.record_path.read_text(encoding="utf-8"))
     require(record.get("valid") and record.get("completed") and sha(candidate.path) == record["raw_sha256"],
             "마무리 전 생성 원본이 변경됐습니다.")
@@ -77,6 +102,11 @@ def validate_candidate(candidate, prompt):
 
 
 def finish_candidate(candidate, prompt, backend, detect, cancelled, *, reference=None):
+    """후보 한 장을 고화질로 마무리한다(크게 다시 그리기 → 얼굴 보정). 단계마다 finishing.json에 기록한다.
+
+    입력: candidate — 후보, prompt — 생성에 쓴 문장, backend — 마무리 모델 실행기, detect — 머리 검출 함수, cancelled — 취소 여부를 알려 주는 함수, reference — 얼굴 참조(없으면 쓰지 않음).
+    반환: dict — 마무리 기록. 이미 마무리 결과가 있으면 덮어쓰지 않고 오류.
+    """
     directory = candidate.path.parent
     record_path = directory / "finishing.json"
     require(not record_path.exists() and not (directory / "finished_hires.png").exists()
@@ -156,6 +186,11 @@ def finish_candidate(candidate, prompt, backend, detect, cancelled, *, reference
 
 def finish_batch(batch, prompt, runtime, *, cancelled=lambda:False, progress=lambda _:None,
                  backend_factory=FinishingBackend, detector=None, face_file=None):
+    """생성 묶음의 후보를 차례로 마무리한다. 진행 상태는 finishing-status.json에 남긴다.
+
+    입력: batch — 생성 묶음, prompt — 생성에 쓴 문장, runtime — 실행 설정, cancelled — 취소 여부를 알려 주는 함수, progress — 상태 글을 받는 함수, backend_factory·detector·face_file — 시험에서 바꿔 끼우는 자리.
+    반환: batch 그대로. 생성 설정이 마무리 시험과 다르거나 이미 마무리 기록이 있으면 오류.
+    """
     require(isinstance(batch, OnePassBatch), "마무리는 1회 생성 경로에서만 사용합니다.")
     validate_prompt(prompt)
     require((runtime.generation.width, runtime.generation.height, runtime.generation.steps,
@@ -214,11 +249,21 @@ def finish_batch(batch, prompt, runtime, *, cancelled=lambda:False, progress=lam
 
 
 def read_finishing(candidate):
+    """후보 폴더의 마무리 기록(finishing.json)을 읽는다.
+
+    입력: candidate — 후보.
+    반환: dict. 기록이 없으면 None.
+    """
     path = candidate.path.parent / "finishing.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def finishing_source(candidate):
+    """마무리가 정상 완료됐고 그 그림들이 기록과 같은지 확인한 뒤 마무리 그림을 준다.
+
+    입력: candidate — 후보.
+    반환: (Path, dict) — finished.png 경로와 마무리 기록. 완료되지 않았거나 그림이 바뀌었으면 오류.
+    """
     record = read_finishing(candidate)
     require(record is not None and record["status"] == "completed", "마무리가 정상 완료되지 않았습니다.")
     require(sha(candidate.path) == record["raw_sha256"], "마무리 기준 원본이 변경됐습니다.")

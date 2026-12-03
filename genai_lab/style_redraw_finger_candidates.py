@@ -56,6 +56,11 @@ def _validate_regions(regions, shape):
 
 
 def _observe_region(image, region):
+    """손 영역 하나에서 손가락 끝일 수 있는 경계 후보를 찾는다. 경계 검출 설정을 바꿔 여러 번 보고, 여러 번 모두 나온 것만 남긴다.
+
+    입력: image — RGB 배열, region — 영역("box"가 있다).
+    반환: dict — 영역 정보에 candidates(안정된 후보들), candidate_count, passes(검출 회차별 기록)를 더한 것. 손가락 수나 어느 손 것인지는 판단하지 않는다.
+    """
     x0, y0, x1, y1 = region["box"]
     crop = image[y0:y1, x0:x1]
     scale = min(1., 512. / max(crop.shape[:2]))

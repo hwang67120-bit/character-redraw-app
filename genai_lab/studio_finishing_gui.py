@@ -8,6 +8,11 @@ NOTICE = "약 1분 이상 걸립니다 · 얼굴 참조로 캐릭터 세부를 �
 
 class FinishingComparisonDialog(QDialog):
     def __init__(self, before, info, parent=None):
+        """고화질 마무리 전·후를 나란히 보여 주고 어느 쪽을 쓸지 고르게 하는 창을 만든다(기본 선택은 원본).
+
+        입력: before — 마무리 전 그림 경로, info — 마무리 결과 기록, parent — 부모 창.
+        반환: 없음.
+        """
         super().__init__(parent)
         self.setWindowTitle("고화질 마무리 전·후 비교")
         self.resize(790, 760)
@@ -46,6 +51,11 @@ class FinishingComparisonDialog(QDialog):
 
     @staticmethod
     def image_label(pixmap, width, height):
+        """그림을 주어진 크기에 맞춰 줄인 그림 칸을 만든다.
+
+        입력: pixmap — 그림(QPixmap), width·height — 맞출 크기.
+        반환: QLabel.
+        """
         label = QLabel()
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setPixmap(pixmap.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatio,
@@ -54,5 +64,10 @@ class FinishingComparisonDialog(QDialog):
 
 
 def choose_finished(parent, before, info):
+    """마무리 전·후 비교 창을 띄운다.
+
+    입력: parent — 부모 창, before — 마무리 전 그림 경로, info — 마무리 결과 기록.
+    반환: bool — 사용자가 '마무리 후 사용'을 고르고 확인하면 True.
+    """
     dialog = FinishingComparisonDialog(before, info, parent)
     return dialog.exec() == QDialog.DialogCode.Accepted and dialog.finished.isChecked()

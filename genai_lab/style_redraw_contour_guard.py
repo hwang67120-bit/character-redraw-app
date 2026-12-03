@@ -6,6 +6,11 @@ from PIL import Image
 
 
 def source_pixel_sha256(image):
+    """그림의 크기와 픽셀로 SHA-256을 만든다(파일 형식과 무관하게 같은 그림이면 같은 값).
+
+    입력: image — PIL 그림.
+    반환: str — 16진수 64자.
+    """
     return hashlib.sha256(struct.pack(">II", *image.size) + image.tobytes()).hexdigest()
 
 

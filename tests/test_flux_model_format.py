@@ -23,8 +23,8 @@ def make_folder(root, quantized=(False, False), marker=False, payload=b"weights"
 
     if marker:
         files = {
-            name: dict(size=size, sha256=hashlib.sha256((root / name).read_bytes()).hexdigest()) for name,
-            size in fmt.file_sizes(root).items()
+            name: dict(size=size, sha256=hashlib.sha256((root / name).read_bytes()).hexdigest())
+            for name, size in fmt.file_sizes(root).items()
         }
         (root / fmt.MARKER).write_text(json.dumps(dict(files=files)), encoding="utf-8")
 

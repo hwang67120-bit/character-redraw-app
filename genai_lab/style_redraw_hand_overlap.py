@@ -4,6 +4,11 @@ from PIL import Image, ImageDraw
 
 
 def _point(joint, size):
+    """관절 기록에서 좌표를 꺼낸다.
+
+    입력: joint — 관절 기록, size — (너비, 높이).
+    반환: [x, y]. 믿을 수 없거나 화면 밖이면 ValueError(보이지 않는 팔을 추정하지 않는다).
+    """
     if not joint.get("reliable") or not joint.get("in_frame"):
         raise ValueError("손목/팔꿈치 위치 미확인: 보이지 않는 팔을 추정하지 않습니다.")
 
@@ -17,6 +22,11 @@ def _point(joint, size):
 
 
 def _bounds(points, margin, size):
+    """점들을 감싸는 상자에 여유를 더한다.
+
+    입력: points — (x, y) 목록, margin — 여유(픽셀), size — (너비, 높이).
+    반환: [x0, y0, x1, y1]. 여유가 화면 밖으로 나가면 ValueError(자동으로 넓히지 않는다).
+    """
     box = [math.floor(min(p[0] for p in points)) - margin, math.floor(min(p[1] for p in points)) - margin,
            math.ceil(max(p[0] for p in points)) + margin, math.ceil(max(p[1] for p in points)) + margin]
     if box[0] < 0 or box[1] < 0 or box[2] > size[0] or box[3] > size[1]:

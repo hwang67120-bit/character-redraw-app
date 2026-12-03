@@ -83,8 +83,8 @@ def summarize_inner(stage, data):
                 if k in data}
 
     cases = {
-        name: ((row or {}).get("flow") or {}).get("state") or (row or {}).get("state") for name,
-        row in (data.get("cases") or {}).items()
+        name: ((row or {}).get("flow") or {}).get("state") or (row or {}).get("state")
+        for name, row in (data.get("cases") or {}).items()
     }
     return dict(cases=cases, **({"error": data["error"]} if data.get("error") else {}))
 

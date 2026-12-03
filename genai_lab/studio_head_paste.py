@@ -17,15 +17,30 @@ from genai_lab.onepass_generation_settings import OnePassGenerationSettings
 
 
 def read(path):
+    """JSON 파일을 읽는다.
+
+    입력: path — 파일 경로.
+    반환: JSON 내용(dict 등).
+    """
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def check_cancel(cancelled):
+    """취소가 요청됐으면 멈춘다.
+
+    입력: cancelled — 취소 여부를 알려 주는 함수.
+    반환: 없음. 취소됐으면 OnePassCancelled.
+    """
     if cancelled():
         raise OnePassCancelled("머리 붙이기를 취소했습니다. 원래 후보를 유지합니다.")
 
 
 def verify_manifest(manifest):
+    """입력 파일들이 기록된 때와 같은지 확인한다.
+
+    입력: manifest — dict {파일 경로: SHA-256}.
+    반환: 없음. 하나라도 바뀌었으면 오류.
+    """
     for path, digest in manifest.items():
         require(sha(path) == digest, "머리 붙이기 입력이 변경됐습니다: " + str(path))
 
@@ -197,12 +212,22 @@ def run_worker(mode, request, directory, runtime, cancelled, progress):
 
 
 def verify_preview(info, identity):
+    """머리 영역 준비 결과가 같은 원본의 것이고 파일이 그대로인지 확인한다.
+
+    입력: info — 머리 영역 준비 결과, identity — 원본을 가리키는 식별값.
+    반환: info 그대로. 다른 원본의 것이거나 파일이 바뀌었으면 오류.
+    """
     require(info["identity"] == identity, "다른 원본의 머리 영역입니다.")
     verify_manifest(info["manifest"])
     return info
 
 
 def prepare_hair(request, cache, runtime, *, cancelled=lambda: False, progress=lambda _: None):
+    """원본의 머리 영역을 준비한다. 같은 원본을 전에 확인한 기록이 있으면 그것을 다시 쓴다.
+
+    입력: request — 준비 요청(cache_key·identity가 있다), cache — 보관 폴더, runtime — 실행 설정, cancelled — 취소 여부를 알려 주는 함수, progress — 상태 글을 받는 함수.
+    반환: dict — 머리 영역 준비 결과. 전에 확인한 것을 다시 쓰면 "remembered": True가 더해진다.
+    """
     cache = Path(cache) / request["cache_key"]
     for path in sorted(cache.glob("*/confirmation.json")):
         choice = read(path)
@@ -228,6 +253,11 @@ def confirm_hair(info, accepted):
 
 
 def apply_head(request, preview, directory, runtime, *, cancelled=lambda: False, progress=lambda _: None):
+    """확인받은 머리 영역을 결과 그림에 붙인다(따로 실행).
+
+    입력: request — 붙이기 요청, preview — 확인받은 머리 영역 준비 결과, directory — 결과 폴더, runtime — 실행 설정, cancelled — 취소 여부를 알려 주는 함수, progress — 상태 글을 받는 함수.
+    반환: 붙이기 결과 기록. 머리 영역을 확인하지 않았거나 확인 뒤 파일이 바뀌었으면 오류.
+    """
     verify_preview(preview, request["identity"])
     confirmed = read(Path(preview["directory"]) / "confirmation.json")
     require(confirmed["confirmed"] and confirmed["identity"] == request["identity"]

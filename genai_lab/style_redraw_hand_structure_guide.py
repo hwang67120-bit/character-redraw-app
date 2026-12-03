@@ -8,10 +8,20 @@ from genai_lab.style_redraw_structure_reference import validate_structure_refere
 
 
 def pixel_sha(image):
+    """그림의 픽셀로 SHA-256을 만든다.
+
+    입력: image — PIL 그림.
+    반환: str — 16진수 64자.
+    """
     return hashlib.sha256(np.asarray(image).tobytes()).hexdigest()
 
 
 def _point(value, size, allowed):
+    """안내 기준점이 유효하고 승인된 영역 안에 있는지 확인한다.
+
+    입력: value — (x, y), size — (너비, 높이), allowed — 승인된 영역(bool 배열).
+    반환: (x, y) 반올림한 정수. 어긋나면 ValueError.
+    """
     if (not isinstance(value, (list, tuple)) or len(value) != 2
             or any(type(v) not in (int, float) or not math.isfinite(v) for v in value)):
         raise ValueError("안내 좌표가 유효하지 않습니다.")
@@ -114,6 +124,11 @@ def bind_hand_structure_guide(draw, packet):
         raise ValueError("안내 묶음이 변경됐습니다.")
 
     def draw_with_guide(**kwargs):
+        """고정해 둔 묶음과 같은 호출일 때만 구조 안내를 붙여 그리고, 안내가 실제로 전달됐는지 확인한다.
+
+        입력: kwargs — 그리기 함수에 넘길 값(prompt·image·mask_image·image_reference 등).
+        반환: 그려진 그림. 대상·마스크·문장·참조 수가 다르거나 전달 증거가 맞지 않으면 ValueError.
+        """
         if (kwargs.get("prompt") != frozen["prompt"]
                 or len(kwargs.get("image_reference", [])) != frozen["reference_count"]
                 or pixel_sha(kwargs["image"]) != frozen["candidate_pixel_sha256"]

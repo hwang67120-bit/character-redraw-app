@@ -32,6 +32,11 @@ def observe_visible_connections(rgb, observation):
 
 
 def _observe_region(image, region):
+    """손 영역 하나에서 후보마다 경계선을 양쪽으로 따라가 본다(경계 검출 설정별로 따로).
+
+    입력: image — RGB 배열, region — 영역("box"와 "candidates"가 있다).
+    반환: dict — id, box, candidates(후보별 추적 요약), candidate_count, working_size. 후보 id가 겹치면 ValueError.
+    """
     x0, y0, x1, y1 = region["box"]
     gray = cv2.cvtColor(image[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY)
     scale = min(1., 512. / max(gray.shape))
@@ -82,6 +87,11 @@ def _observe_region(image, region):
 
 
 def _validate_seed_paths(candidate, box):
+    """후보의 시작 경로 두 개가 끝점에서 출발해 이어져 있고 검토 영역 안에 있는지 확인한다.
+
+    입력: candidate — 경계 후보, box — 검토 영역 (x0, y0, x1, y1).
+    반환: list — 확인된 경로 두 개. 어긋나면 ValueError.
+    """
     tip = np.asarray(candidate.get("tip_xy"), dtype=float)
     paths = candidate.get("boundary_paths")
     if tip.shape != (2,) or not np.isfinite(tip).all() or not isinstance(paths, list) or len(paths) != 2:
@@ -213,10 +223,20 @@ def trace_visible_edge(edge, start, direction, max_steps=1024):
 
 
 def _on_border(point, shape):
+    """점이 그림 가장자리에 있는지 본다.
+
+    입력: point — (x, y), shape — (높이, 너비).
+    반환: bool.
+    """
     return point[0] in (0, shape[1] - 1) or point[1] in (0, shape[0] - 1)
 
 
 def _stop(edge, path, reason):
+    """경계선 따라가기가 멈춘 지점의 기록을 만든다.
+
+    입력: edge — 경계 그림, path — 지나온 점들, reason — 멈춘 까닭.
+    반환: dict — path, stop_reason, junction(갈림길에서 멈췄을 때만 그 모양).
+    """
     junction = _junction_geometry(edge, path[-1]) if reason == "junction" else None
     return dict(path=[list(p) for p in path], stop_reason=reason, junction=junction)
 
@@ -252,6 +272,11 @@ def _junction_geometry(edge, point):
 
 
 def _summarize_candidate(candidate, passes, tolerance):
+    """후보 하나의 회차별 추적 결과를 모아 안정적인지 판단한다.
+
+    입력: candidate — 경계 후보, passes — 회차별 추적 기록, tolerance — 끝 위치가 같다고 볼 거리.
+    반환: dict — id, tip_xy, state, passes, branches_meet_again(두 가지가 다시 만남). 손가락 확정이나 뿌리 위치는 정하지 않는다.
+    """
     complete = all(len(b["path_xy"]) >= 4 for p in passes for b in p["branches"])
     stops = [tuple(b["stop_reason"] for b in p["branches"]) for p in passes]
     stable = complete and len(set(stops)) == 1

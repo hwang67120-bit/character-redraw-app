@@ -11,10 +11,20 @@ from PIL import Image
 
 
 def save(path, value):
+    """값을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸).
+
+    입력: path — 저장할 파일(Path), value — 저장할 값.
+    반환: 없음.
+    """
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def pose(directory, models):
+    """폴더의 캐릭터 그림에서 자세(골격)를 분석해 그 폴더에 기록한다(GPU 없이).
+
+    입력: directory — 분석 폴더, models — 자세 분석 모델 폴더.
+    반환: 없음. 모델 파일이 없으면 FileNotFoundError.
+    """
     from easy_dwpose.body_estimation import Wholebody
     from genai_lab.onepass_input_backends import DwPoseInputBackend
     for name in ("yolox_l.onnx", "dw-ll_ucoco_384.onnx"):
@@ -40,6 +50,11 @@ BODY = frozenset(("small_breasts", "medium_breasts", "large_breasts", "flat_ches
 
 
 def classify_character(tags):
+    """캐릭터 태그를 종류별로 나눈다.
+
+    입력: tags — (태그, 점수) 목록.
+    반환: dict — "appearance"(외형), "body"(몸), "fixed"(귀·꼬리처럼 고정된 부위)마다 태그 목록.
+    """
     groups = {"appearance": [], "body": [], "fixed": []}
     for tag, _score in tags:
         key = "body" if tag in BODY else ("fixed" if tag == "tail" or tag.endswith(("_ears", "_tail")) else "appearance")
@@ -49,6 +64,11 @@ def classify_character(tags):
 
 
 def features(directory, cache):
+    """폴더의 캐릭터·의상 그림에서 태그·머리 위치·전경 등 특징을 분석해 그 폴더에 기록한다.
+
+    입력: directory — 분석 폴더, cache — 모델 보관 폴더.
+    반환: 없음. 캐릭터가 한 명으로 보이지 않으면 ValueError.
+    """
     # onnxruntime을 먼저 가져와 imgutils가 선택적 자동 설치를 시도하지 않게 한다.
     import onnxruntime
     from imgutils.detect import detect_heads

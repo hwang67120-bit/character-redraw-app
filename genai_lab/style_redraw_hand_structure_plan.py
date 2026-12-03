@@ -6,6 +6,11 @@ from genai_lab.style_redraw_hand_overlap import plan_hand_overlap
 
 
 def _box(value, size):
+    """상자 값이 유효하고 캔버스 안에 있는지 확인한다.
+
+    입력: value — (x0, y0, x1, y1), size — (너비, 높이).
+    반환: list — 같은 상자. 어긋나면 ValueError.
+    """
     if not isinstance(value, (list, tuple)) or len(value) != 4:
         raise ValueError("가시 영역 상자가 필요합니다.")
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in value):

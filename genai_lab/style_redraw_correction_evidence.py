@@ -7,6 +7,11 @@ MAX_HAND_SHIFT = 0.04
 
 
 def _hand_centres(record):
+    """검출 기록에서 손 상자들의 중심을 구한다.
+
+    입력: record — 검출 기록("detections"와 "hands" 개수가 있다).
+    반환: list — (x, y) 중심들. 개수가 안 맞거나 상자가 잘못됐으면 ValueError.
+    """
     detections = record.get("detections")
     if not isinstance(detections, list) or len(detections) != record.get("hands"):
         raise ValueError("손 위치 근거가 검출 수와 일치하지 않습니다.")
@@ -23,6 +28,11 @@ def _hand_centres(record):
 
 
 def _joint_positions(record):
+    """팔 관절 근거에서 양팔의 어깨·팔꿈치·손목 좌표를 꺼낸다.
+
+    입력: record — 검출 기록("arm_evidence"가 있다).
+    반환: dict — 관절마다 (x, y). 가려졌거나 그림 밖이거나 신뢰도가 낮은 관절이 있으면 ValueError(보정 전후를 비교할 수 없으므로).
+    """
     arms = record.get("arm_evidence", {}).get("arms", [])
     if len(arms) != 2 or {a["side"] for a in arms} != {"left", "right"}:
         raise ValueError("팔 관절 근거가 없습니다.")

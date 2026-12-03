@@ -8,6 +8,11 @@ from pathlib import Path
 
 
 def observe(request):
+    """그림들에서 관절 위치를 잰다(CPU 전용, 모델을 내려받지 않는다).
+
+    입력: request — {"models": 관절 모델 폴더, "images": 그림 경로들}.
+    반환: dict — records(그림마다 state와 points·scores 또는 error), providers, models. 모델 파일이 없으면 FileNotFoundError.
+    """
     import numpy as np
     from PIL import Image
     import onnxruntime as ort
@@ -38,6 +43,11 @@ def observe(request):
 
 
 def main():
+    """따로 실행되는 작업의 시작점. 요청 파일을 읽어 관절을 재고 결과 파일을 쓴다.
+
+    입력: 없음(sys.argv에서 요청 파일과 결과 파일 경로를 읽는다).
+    반환: 없음. 재는 데 실패하면 그림마다 "unassessed" 기록을 쓴다.
+    """
     request_path, output_path = map(Path, sys.argv[1:3])
     request = json.loads(request_path.read_text(encoding="utf-8"))
     try:

@@ -9,6 +9,11 @@ from genai_lab.qwen_record_io import write_json
 
 
 def verify_pose(pose):
+    """원본 자세 정보의 파일들이 그대로이고 비율 생성에 쓸 수 있는 골격인지 확인한다.
+
+    입력: pose — 원본 자세 정보(dict).
+    반환: InputDecision — 골격 사용 판정. 파일이 바뀌었거나 골격을 쓸 수 없으면 오류.
+    """
     for field in ("source", "normalized", "control"):
         require(sha(pose[field + "_file"]) == pose[field + "_sha256"], "비율 입력이 변경됐습니다: " + field)
 
@@ -20,6 +25,11 @@ def verify_pose(pose):
 
 
 def run_cpu_preparation(mode, request, runtime, directory, *, cancelled):
+    """비율 준비의 한 단계를 GPU 없이 따로 실행한다.
+
+    입력: mode — "pose"(자세) 또는 "head"(머리 윤곽), request — 단계에 넘길 요청, runtime — 실행 설정, directory — 새로 만들 결과 폴더, cancelled — 취소 여부를 알려 주는 함수.
+    반환: dict — 그 단계의 result.json 내용.
+    """
     from genai_lab.studio_generation import cpu_process
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -33,6 +43,11 @@ def run_cpu_preparation(mode, request, runtime, directory, *, cancelled):
 
 
 def prepare_studio_pose(analysis, runtime, directory, *, cancelled=lambda: False):
+    """캐릭터 그림에서 원본 자세(골격)를 준비한다.
+
+    입력: analysis — 입력 분석 결과, runtime — 실행 설정, directory — 결과 폴더, cancelled — 취소 여부를 알려 주는 함수.
+    반환: dict — 원본 자세 정보(검증을 통과한 것).
+    """
     source = Path(analysis["directory"]) / "character.png"
     result = run_cpu_preparation("pose", {"source_file": source, "source_sha256": sha(source),
         "tag_scores": analysis["character_scores"], "pose_models": runtime.pose_models},
@@ -42,6 +57,11 @@ def prepare_studio_pose(analysis, runtime, directory, *, cancelled=lambda: False
 
 
 def prepare_studio_head(pose, selection, runtime, directory, *, cancelled=lambda: False):
+    """사용자가 정한 머리 범위로 머리 윤곽을 준비한다.
+
+    입력: pose — 원본 자세 정보, selection — {"box", "face_point"}, runtime — 실행 설정, directory — 결과 폴더, cancelled — 취소 여부를 알려 주는 함수.
+    반환: dict — 머리 윤곽 준비 결과.
+    """
     verify_pose(pose)
     return run_cpu_preparation("head", {"pose": pose, "box": selection["box"],
         "face_point": selection["face_point"], "model_cache": runtime.model_cache},
@@ -49,6 +69,11 @@ def prepare_studio_head(pose, selection, runtime, directory, *, cancelled=lambda
 
 
 def restore_head(record):
+    """기록(dict)에 저장된 머리 윤곽을 HeadOutline 객체로 되돌린다.
+
+    입력: record — 머리 윤곽 준비 결과("head" 항목이 있다).
+    반환: HeadOutline.
+    """
     fields = dict(record["head"])
     for key in ("normalized_file", "mask_file", "contour_file"):
         fields[key] = Path(fields[key])

@@ -14,10 +14,20 @@ from genai_lab.style_redraw_framing_review import recheck_framing_repair
 
 
 def file_sha(path):
+    """파일의 SHA-256을 구한다.
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 64자.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def read_json(path):
+    """JSON 파일을 읽는다(앞머리 표시가 있어도 읽는다).
+
+    입력: path — 파일 경로.
+    반환: JSON 내용.
+    """
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
@@ -110,6 +120,11 @@ def execute_reviewed_repair(manifest_path, output_directory, *, draw, inspect, s
     paths = bundle["paths"]
 
     def checked_draw(**kwargs):
+        """그리기 함수를 부른 뒤, 실패 영역 참조가 분리됐고 시작값 설정이 지켜졌다는 증거를 확인한다.
+
+        입력: kwargs — 그리기 함수에 넘길 값.
+        반환: 그려진 그림. 증거가 없으면 확인 안 된 그림을 따로 저장하고 ValueError.
+        """
         raw = draw(**kwargs)
         audit = raw.info.get("repair_reference_audit", {})
         if (

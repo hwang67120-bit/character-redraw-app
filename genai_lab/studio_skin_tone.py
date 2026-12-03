@@ -19,6 +19,11 @@ def skin_tone_field(layout, analysis, settings, preferences=None):
     add_skin_observation(layout, observation, trigger, saved)
 
     def read_selection():
+        """사용자가 고른 피부 톤과 측정 정보를 묶어 준다.
+
+        입력: 없음.
+        반환: SkinToneChoice.
+        """
         measurement = {**observation, "saved_choice": saved, "trigger": trigger}
         return SkinToneChoice(combo.currentData(), measurement)
 
@@ -42,6 +47,11 @@ def prepare_skin_field(analysis, settings):
 
 
 def add_skin_choices(layout, selected):
+    """피부 톤 고르기 칸을 배치에 넣는다.
+
+    입력: layout — 넣을 배치, selected — 처음 골라 둘 값.
+    반환: QComboBox.
+    """
     layout.addWidget(QLabel("피부 톤 확인"))
     combo = QComboBox()
     combo.setObjectName("skin_tone_choice")
@@ -54,6 +64,11 @@ def add_skin_choices(layout, selected):
 
 
 def add_skin_observation(layout, observation, trigger, saved):
+    """측정한 피부색 견본과 안내 글을 배치에 넣는다.
+
+    입력: layout — 넣을 배치, observation — 피부색 측정 결과(dict), trigger — 추천이 나온 까닭 이름, saved — 전에 저장한 선택.
+    반환: 없음.
+    """
     row = QHBoxLayout()
     if observation["status"] == "measured":
         row.addWidget(skin_swatch(observation["rgb"]))
@@ -66,6 +81,11 @@ def add_skin_observation(layout, observation, trigger, saved):
 
 
 def skin_swatch(rgb):
+    """피부색 견본 칸을 만든다.
+
+    입력: rgb — 색 (R, G, B).
+    반환: QLabel — 그 색으로 칠한 작은 칸.
+    """
     color = QLabel()
     color.setObjectName("skin_tone_swatch")
     color.setFixedSize(40, 25)
@@ -87,6 +107,11 @@ def skin_notice(observation, trigger, saved):
 
 
 def measured_skin_notice(observation, trigger):
+    """측정된 피부색에 대한 안내 글을 만든다.
+
+    입력: observation — 피부색 측정 결과(dict), trigger — 추천이 나온 까닭 이름.
+    반환: str.
+    """
     suffix = "추천은 임시 기준이며, 선택값은 자동으로 바뀌지 않습니다."
     if trigger == "measured_tan":
         return ("원본 피부가 황갈색으로 측정됐습니다. 피부 태그가 없어 밝게 그려질 수 있습니다. tan 추천 · "

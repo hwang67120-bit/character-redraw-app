@@ -53,6 +53,11 @@ class CharacterLinkRow:
     """확인 창에 붙는 연결 줄. on_identity(정체성 또는 None)는 연결 대상이 바뀔 때 불린다(None = 대상 없음 → 원래 미리 채움)."""
 
     def __init__(self, layout, info, memory, prefix, on_identity, on_change):
+        """확인 창 안에 '캐릭터 연결' 줄(고르기 칸·작은 그림·같은 캐릭터 확인 체크)을 만든다.
+
+        입력: layout — 줄을 넣을 배치, info — 연결 후보 정보, memory — 캐릭터 기억 저장소, prefix — 위젯 이름 앞머리, on_identity — 고른 캐릭터의 확정값을 받을 함수, on_change — 선택이 바뀔 때 부를 함수.
+        반환: 없음.
+        """
         self.info, self.memory, self.on_identity = info, memory, on_identity
         layout.addWidget(QLabel("캐릭터 연결(같은 캐릭터의 확정 특징을 다음에도 씁니다. 의상·요청은 저장하지 않습니다)"))
         row = QHBoxLayout()
@@ -80,10 +85,20 @@ class CharacterLinkRow:
         self.changed(apply=False)
 
     def target(self):
+        """지금 고른 연결 대상 캐릭터.
+
+        입력: 없음.
+        반환: 캐릭터 번호(character_id). 유지·연결을 고르지 않았으면 None.
+        """
         value = self.combo.currentData() or {}
         return value.get("character_id") if value.get("action") in ("keep", "link") else None
 
     def changed(self, *_, apply=True):
+        """고른 연결이 바뀌면 확인 체크 표시 여부와 작은 그림을 맞추고, 그 캐릭터의 확정값을 화면에 채운다.
+
+        입력: apply — False면 확정값 채우기를 하지 않는다(Qt 신호가 주는 값은 버린다).
+        반환: 없음.
+        """
         value = self.combo.currentData() or {}
         self.confirm.setVisible(value.get("action") == "link")
         target = self.target()
@@ -101,9 +116,19 @@ class CharacterLinkRow:
             self.on_identity(self.memory.identity(target) if target else None)
 
     def ready(self):
+        """진행해도 되는 상태인지.
+
+        입력: 없음.
+        반환: bool — 새로 연결을 골랐는데 '같은 캐릭터' 확인을 체크하지 않았으면 False.
+        """
         return (self.combo.currentData() or {}).get("action") != "link" or self.confirm.isChecked()
 
     def choice(self):
+        """사용자가 고른 연결 선택을 준다.
+
+        입력: 없음.
+        반환: dict — "action"(none·keep·link 등)과 대상. 연결이면 "confirmed"(확인 체크 여부)가 더해진다.
+        """
         value = dict(self.combo.currentData() or dict(action="none"))
         if value["action"] == "link":
             value["confirmed"] = self.confirm.isChecked()
@@ -115,6 +140,11 @@ class Prefill:
     """정체성 칸(성별 콤보·부위 체크·특징표 글 상자)에 코드가 값을 넣고, 사람이 고친 칸은 다시 덮어쓰지 않는다."""
 
     def __init__(self, gender, part_boxes, features, features_text, fallback):
+        """확인 창의 성별·몸 부위·특징 칸에 값을 미리 채우는 도우미를 만든다. 사용자가 직접 고친 칸은 기억해 둔다.
+
+        입력: gender — 성별 고르기 칸, part_boxes — 몸 부위 체크 칸들(dict), features — 특징 글 칸, features_text — 특징을 글로 바꾸는 함수, fallback — 확정값이 없을 때 쓸 값.
+        반환: 없음.
+        """
         self.gender, self.part_boxes, self.features, self.features_text, self.fallback = gender, part_boxes, features, features_text, fallback
         self.edited, self.setting = set(), False
         gender.currentIndexChanged.connect(lambda *_: self.mark("gender"))
@@ -124,6 +154,11 @@ class Prefill:
         features.textChanged.connect(lambda: self.mark("features"))
 
     def mark(self, key):
+        """사용자가 직접 고친 칸으로 표시한다(도우미가 값을 채우는 중이면 표시하지 않는다).
+
+        입력: key — 칸 이름("gender"·"body_parts"·"features").
+        반환: 없음.
+        """
         if not self.setting:
             self.edited.add(key)
 

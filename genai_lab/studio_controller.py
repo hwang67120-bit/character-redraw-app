@@ -43,6 +43,11 @@ class StudioController(QObject):
     """한 요청의 입력 확인부터 승인·저장까지 연결한다. 자동 승인은 하지 않는다."""
 
     def __init__(self, window):
+        """작업실의 작업 제어기를 만든다: 한 번에 하나의 뒤 작업만 돌리고, 결과를 화면에 넘기는 일을 맡는다.
+
+        입력: window — 주 창.
+        반환: 없음. 상태(task·results·runtime·run_directory 등)는 모두 비운 채 시작한다.
+        """
         super().__init__(window)
         self.window = window
         self.task = None
@@ -84,11 +89,20 @@ class StudioController(QObject):
 
     @property
     def occupied(self):
+        """지금 다른 일을 시작하면 안 되는 상태인지.
+
+        반환: bool — 작업 중, 확인 창이 열려 있음, 결과가 아직 처리되지 않음, GPU 정리 미완료 중 하나라도 해당하면 True.
+        """
         return self.task is not None or self.confirming or self.results is not None or self.cleanup_blocked
 
     # 1. 입력 준비: CPU 분석 완료 후 inputs_ready로 이어진다.
 
     def start(self):
+        """개발 화면의 '이미지 생성' 시작점. 실행 폴더와 실행 설정을 만들고 입력 분석을 시작한다.
+
+        입력: 없음(화면에서 고른 방식·선택 칸을 읽는다).
+        반환: 없음. 바쁘거나 입력이 준비되지 않았으면 시작하지 않는다. 준비에 실패하면 오류 안내로 넘긴다.
+        """
         w = self.window
         if self.occupied or not w.can_start_registered_generation():
             return
@@ -161,6 +175,11 @@ class StudioController(QObject):
         self.start_free_generation(source=base)
 
     def start_free_generation(self, source=None):
+        """자유 생성(자세·장면 새로 만들기)의 시작점. 기준 그림 분석을 뒤에서 시작한다.
+
+        입력: source — 기준 그림 경로. 없으면 화면에 등록된 캐릭터 그림을 쓴다.
+        반환: 없음. 분석이 끝나면 free_inputs_ready가 불린다.
+        """
         from genai_lab.studio_free_generation import analyze_base
         if self.occupied or not self.window.can_start_registered_generation(require_outfit=False):
             return
@@ -176,6 +195,11 @@ class StudioController(QObject):
             self.controls()
 
     def free_inputs_ready(self, analysis):
+        """기준 그림 분석이 끝나면 입력 확인 창을 띄우고, 확인되면 자유 생성을 뒤에서 시작한다.
+
+        입력: analysis — 기준 그림 분석 결과.
+        반환: 없음. 설정을 읽지 못하면 오류 안내로 넘기고, 확인을 취소하면 생성하지 않는다.
+        """
         from genai_lab.studio_free_generation import confirm_free_inputs
         from genai_lab.qwen_outfit_edit import load_qwen_settings
         self.analysis = analysis
@@ -208,6 +232,11 @@ class StudioController(QObject):
         )
 
         def operation(cancel, progress):
+            """뒤에서 도는 자유 생성 본체(run_free_generation 호출).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: run_free_generation의 결과.
+            """
             from genai_lab.free_generation_pipeline import run_free_generation
             return run_free_generation(source, settings=settings, runtime=self.runtime,
                                        directory=self.run_directory / "free-generation", cancelled=cancel,
@@ -216,6 +245,11 @@ class StudioController(QObject):
         self.launch(operation, self.free_generated)
 
     def free_generated(self, outcome):
+        """자유 생성이 끝났을 때 시도 목록과 미리보기를 채운다.
+
+        입력: outcome — 자유 생성 결과.
+        반환: 없음.
+        """
         from genai_lab.free_generation_results import FreeGenerationResults
         self.results = FreeGenerationResults(outcome)
         combo = self.window.studio_candidate_combo
@@ -235,6 +269,11 @@ class StudioController(QObject):
     # 2. 사용자 확인: 승인한 조건만 생성 요청으로 만들고, 완료 후 generated로 이어진다.
 
     def inputs_ready(self, analysis):
+        """입력 분석이 끝났을 때 다음 단계로 넘긴다: 옷 바꾸기면 begin_outfit_edit, 아니면 입력 확인 창을 띄운다.
+
+        입력: analysis — 입력 분석 결과.
+        반환: 없음. 확인을 취소하면 생성하지 않는다.
+        """
         self.analysis = analysis
         if self.outfit_edit_enabled:
             self.begin_outfit_edit(analysis)
@@ -263,6 +302,11 @@ class StudioController(QObject):
             self.begin_generation(decision)
 
     def proportion_pose_ready(self, pose):
+        """원본 비율 생성 준비 1단계: 사용자가 머리 영역을 고르게 한 뒤 머리 윤곽 준비를 뒤에서 시작한다.
+
+        입력: pose — 준비된 원본 자세 정보.
+        반환: 없음. 머리 영역 선택을 취소하면 비율 준비를 취소한다.
+        """
         self.prepared_proportion_pose = pose
         self.confirming = True
         self.controls()
@@ -282,6 +326,11 @@ class StudioController(QObject):
             directory, cancelled=cancel), self.proportion_head_ready)
 
     def proportion_head_ready(self, draft):
+        """원본 비율 생성 준비 2단계: 머리 윤곽을 사용자가 검토하게 하고, 결과에 따라 다시 고르거나 생성을 시작한다.
+
+        입력: draft — 머리 윤곽 준비 결과(dict). 어깨 보정을 켰으면 여기에 보정 정보를 더한다.
+        반환: 없음.
+        """
         pose = self.prepared_proportion_pose
         if self.shoulder_enabled:
             from genai_lab.shoulder_control import prepare_shoulder_control
@@ -313,6 +362,11 @@ class StudioController(QObject):
             self.cancel_proportion_setup()
 
     def cancel_proportion_setup(self):
+        """비율 준비를 취소한다. 취소 기록(gui-status.json)을 남기고 화면을 처음 상태로 돌린다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         self.proportion_pending = None
         self.prepared_proportion_pose = None
         record(self.run_directory / "gui-status.json", {"status": "cancelled", "stage": "proportion_confirmation"})
@@ -321,6 +375,11 @@ class StudioController(QObject):
         self.controls()
 
     def begin_generation(self, decision, *, pose=None, options=None):
+        """확인된 입력으로 그림 4장 생성을 뒤에서 시작한다.
+
+        입력: decision — 입력 확인 결과 (성별, 태그 묶음, 외형 문구), pose — 원본 자세 정보(비율 생성일 때만), options — 비율 생성 옵션(있으면 2단계 생성).
+        반환: 없음. 끝나면 generated가 불린다.
+        """
         gender, tags, appearance = decision
         kwargs = {"proportion_pose": pose} if pose is not None else {}
 
@@ -332,9 +391,19 @@ class StudioController(QObject):
         cancellation = CancelledGeneration(self.run_directory)
 
         def generate(cancel, progress):
+            """뒤에서 도는 생성 본체: 4장을 만들고 방식에 따라 머리 붙이기·마무리·배경 정리까지 한다.
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: 뒤처리까지 끝난 생성 묶음.
+            """
             count = [0]
 
             def on_image(candidate):
+                """그림이 한 장 만들어질 때마다 불린다. 의상 검토 기록을 저장하고 진행 수를 화면에 알린다.
+
+                입력: candidate — 방금 만들어진 후보.
+                반환: 없음.
+                """
                 record(candidate.path.parent / "garment-review.json",
                        garment_review(tags, request.inputs.prompt.negative, self.runtime.garment_warnings))
                 count[0] += 1
@@ -368,6 +437,11 @@ class StudioController(QObject):
     # 원본 편집형 의상 교체(D-094): 입력 확인 → Qwen 편집 → 머리·팔 검사 → 결과 1장 검토.
 
     def begin_outfit_edit(self, analysis):
+        """옷 바꾸기(원본 편집)의 시작점: 저장된 캐릭터 정보를 불러와 확인 창을 띄우고, 확인되면 편집을 뒤에서 시작한다.
+
+        입력: analysis — 입력 분석 결과.
+        반환: 없음. 설정을 읽지 못하면 오류 안내로 넘기고, 확인을 취소하면 시작하지 않는다.
+        """
         from genai_lab.qwen_outfit_edit import load_qwen_settings
         try:  # 실행 환경은 작업실 기본 설정(configs/qwen_edit_settings.json)이다. 사용자가 고르지 않는다(D-101).
             settings = load_qwen_settings(self.runtime.qwen_settings)
@@ -421,6 +495,11 @@ class StudioController(QObject):
         accessories, runtime = self.head_accessories, self.runtime
 
         def operation(cancel, progress):
+            """뒤에서 도는 옷 바꾸기 본체(run_outfit_pipeline 호출).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: run_outfit_pipeline의 결과.
+            """
             from genai_lab.outfit_edit_pipeline import run_outfit_pipeline
             return run_outfit_pipeline(inputs / "character.png", inputs / "garment.png", settings=settings,
                                        head_accessories=accessories, runtime=runtime, directory=directory,
@@ -431,6 +510,11 @@ class StudioController(QObject):
         self.launch(operation, self.outfit_edited)
 
     def memory(self):
+        """캐릭터 기억 저장소를 준다.
+
+        입력: 없음.
+        반환: CharacterMemory — 따로 지정된 저장소가 있으면 그것, 없으면 기본 저장소.
+        """
         from genai_lab.character_memory import CharacterMemory
         return self.character_memory if self.character_memory is not None else CharacterMemory()
 
@@ -448,6 +532,11 @@ class StudioController(QObject):
             QMessageBox.warning(self.window, "캐릭터 기억", "캐릭터 연결을 저장하지 못해 이번에는 연결 없이 진행합니다.\n" + str(error))
 
     def outfit_edited(self, outcome):
+        """옷 바꾸기가 끝났을 때 결과 1장을 화면에 올린다.
+
+        입력: outcome — 옷 바꾸기 결과.
+        반환: 없음.
+        """
         from genai_lab.outfit_edit_results import OutfitEditResults
         self.results = OutfitEditResults(outcome, appendage_review_required=bool(
             self.analysis and any(appendage_tags(self.analysis["groups"]["fixed"]).values())))
@@ -463,6 +552,11 @@ class StudioController(QObject):
     # 3. 생성 완료: 원시 결과를 검토 대기로 표시한다. 아직 승인·저장 상태가 아니다.
 
     def generated(self, batch):
+        """생성이 끝났을 때 결과 목록을 채우고 첫 결과를 보여 준다.
+
+        입력: batch — 생성 묶음.
+        반환: 없음.
+        """
         self.results = StudioResults(batch, appendage_review_required=bool(
             self.analysis and any(appendage_tags(self.analysis["groups"]["fixed"]).values())))
         combo = self.window.studio_candidate_combo
@@ -479,6 +573,11 @@ class StudioController(QObject):
     # 4. 결과 선택: 후보를 바꾸면 기존 승인은 해제된다.
 
     def select(self, index):
+        """결과를 바꿔 고르고 미리보기와 상태 글을 맞춘다.
+
+        입력: index — 결과 번호(0부터). 결과가 없거나 음수면 아무것도 하지 않는다.
+        반환: 없음.
+        """
         if self.results is None or index < 0:
             return
 
@@ -490,6 +589,11 @@ class StudioController(QObject):
     # 5. 사용자 승인: 캐릭터·의상·노출 확인을 저장한다.
 
     def approve(self):
+        """지금 결과에 대한 확인 창을 띄우고, 사용자가 확인 항목을 체크하면 승인한다.
+
+        입력: 없음.
+        반환: 없음. 취소하면 그대로 둔다.
+        """
         if self.results is None:
             return
 
@@ -513,6 +617,11 @@ class StudioController(QObject):
     # 6. 내보내기: 승인한 이미지와 동일한 파일만 지정 위치에 저장한다.
 
     def save(self):
+        """승인한 결과를 사용자가 고른 위치에 PNG로 저장한다.
+
+        입력: 없음(위치는 저장 창에서 고른다).
+        반환: 없음. 취소하면 그대로 둔다. 저장하면 결과 화면을 비운다. 옷 바꾸기 결과는 ② 자세·장면이 이어 쓸 수 있게 기억한다.
+        """
         if self.results is None:
             return
 
@@ -547,6 +656,11 @@ class StudioController(QObject):
     # 다른 선택: 재검토·폐기·취소·원본 보기는 자동 재생성을 요청하지 않는다.
 
     def reject(self):
+        """지금 결과를 승인하지 않고 다음 결과를 보여 준다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.results is not None:
             index = self.results.reject_and_next()
             combo = self.window.studio_candidate_combo
@@ -559,6 +673,11 @@ class StudioController(QObject):
         self.controls()
 
     def toggle_before_head(self):
+        """머리 붙이기 전·후 보기를 바꾼다.
+
+        입력: 없음.
+        반환: 없음. 결과가 없거나 작업 중이면 아무것도 하지 않는다.
+        """
         if self.results is None or self.task is not None or self.confirming:
             return
 
@@ -568,6 +687,11 @@ class StudioController(QObject):
         self.controls()
 
     def discard(self):
+        """결과를 저장하지 않고 버린다. '버림' 상태를 기록하고 화면을 비운다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.results is not None:
             self.results.status = "discarded"
             self.results.persist()
@@ -579,10 +703,20 @@ class StudioController(QObject):
         self.controls()
 
     def cancel(self):
+        """실행 중인 작업에 취소를 요청한다. 취소는 현재 단계가 안전하게 끝난 뒤 이뤄진다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         if self.task and self.task.request_cancel():
             self.window.status_label.setText("상태: 취소 중 · 현재 단계를 안전하게 마칠 때까지 기다려 주세요.")
 
     def original(self, *, raw=False):
+        """결과를 원본 크기로 보는 창을 띄운다.
+
+        입력: raw — True면 배경 정리 전의 처음 생성 그림, False면 지금 결과.
+        반환: 없음. 결과가 없으면 아무것도 하지 않는다.
+        """
         if self.results is None:
             return
 
@@ -598,6 +732,11 @@ class StudioController(QObject):
         dialog.exec()
 
     def finish_selected_image(self):
+        """지금 결과에 고화질 마무리를 뒤에서 시작한다.
+
+        입력: 없음.
+        반환: 없음. 결과가 없거나 작업 중이거나 마무리를 쓸 수 없는 상태면 시작하지 않는다.
+        """
         if self.results is None or self.task is not None or self.confirming:
             return
         if self.results.finishing_unavailable_reason:
@@ -627,6 +766,11 @@ class StudioController(QObject):
             self.finishing_failed(error, traceback.format_exc())
 
     def finishing_ready(self, info):
+        """마무리가 끝났을 때 결과를 검증하고, 사용자가 전후를 비교해 채택할지 고르게 한다.
+
+        입력: info — 마무리 결과 기록.
+        반환: 없음. 그사이 선택이나 기준 그림·기록이 바뀌었으면 ValueError.
+        """
         context = self.finishing_context
         if (not context or self.results is None or self.results.selected != context["selected"]
                 or self.results.verify_current() != context["before_sha256"]):
@@ -656,6 +800,11 @@ class StudioController(QObject):
             self.controls()
 
     def finishing_failed(self, error, details=""):
+        """마무리가 실패하거나 취소됐을 때 기록을 남기고 원래 결과를 그대로 보여 준다.
+
+        입력: error — 일어난 예외, details — 자세한 내용(글).
+        반환: 없음.
+        """
         cancelled = isinstance(error, OnePassCancelled)
         context, self.finishing_context = self.finishing_context, None
         if context:
@@ -677,6 +826,11 @@ class StudioController(QObject):
     # 선택적 꼬리 보정: 정상 완료 후보만 사용하며, 실패해도 후보 묶음을 버리지 않는다.
 
     def edit_tail(self):
+        """지금 결과의 꼬리 고치기 시작점: 입력 창을 띄우고 꼬리 인식을 뒤에서 시작한다.
+
+        입력: 없음.
+        반환: 없음. 결과가 없거나 작업 중이거나 캐릭터에 꼬리가 없으면 아무것도 하지 않는다.
+        """
         if (self.results is None or self.task is not None or self.confirming or not self.analysis
                 or not appendage_tags(self.analysis["groups"]["fixed"])["tail"]):
             return
@@ -718,6 +872,11 @@ class StudioController(QObject):
                 self.pending_tail_recognition = (spec, dialog.settings)
 
                 def analyze(cancel, progress):
+                    """뒤에서 도는 꼬리 인식 본체(recognize_tail 호출).
+
+                    입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+                    반환: recognize_tail의 결과(인식 보고서).
+                    """
                     return recognize_tail(spec, config, root / "recognition", cancelled=cancel, progress=progress)
 
                 self.launch(analyze, self.tail_recognized, on_error=self.tail_failed)
@@ -743,6 +902,11 @@ class StudioController(QObject):
         del pipeline
 
     def tail_recognized(self, report):
+        """꼬리 인식이 끝났을 때 사용자가 인식 결과를 검토하게 하고, 채택하면 편집을 시작한다.
+
+        입력: report — 꼬리 인식 보고서.
+        반환: 없음. 검토 결과는 recognition-review.json에 남긴다. 채택하지 않으면 편집하지 않는다.
+        """
         from genai_lab.qwen_tail_gui import review_tail_recognition
         from genai_lab.qwen_record_io import write_json
         spec, settings = self.pending_tail_recognition
@@ -767,6 +931,11 @@ class StudioController(QObject):
             self.controls()
 
     def launch_tail_edit(self, spec, settings):
+        """꼬리 편집을 뒤에서 시작한다.
+
+        입력: spec — 꼬리 편집 명세, settings — 편집 실행 설정.
+        반환: 없음.
+        """
         from genai_lab.qwen_tail_edit import make_tail_request, TailEditWorkflow, run_tail_edit
         request = make_tail_request(spec, settings=settings)
         flow = TailEditWorkflow(spec)
@@ -774,7 +943,17 @@ class StudioController(QObject):
         advisory = self.tail_context.get("tail_complexity")
 
         def operation(cancel, progress):
+            """뒤에서 도는 꼬리 편집 본체(run_tail_edit 호출). 끝나면 꼬리 분석 부가 기록을 덧붙인다(실패해도 편집 결과는 유지).
+
+            입력: cancel — 취소 여부를 알려 주는 함수, progress — 상태 글을 화면에 보내는 함수.
+            반환: run_tail_edit의 결과.
+            """
             def report(data):
+                """편집 진행 단계 수를 상태 글로 알린다.
+
+                입력: data — 진행 기록(dict, "steps" 목록).
+                반환: 없음.
+                """
                 progress(f"상태: 꼬리 고치는 중 · {len(data.get('steps', []))}/40 · 고치기 전 결과는 보관 중")
 
             try:
@@ -792,6 +971,11 @@ class StudioController(QObject):
         self.launch(operation, self.tail_edited, on_error=self.tail_failed)
 
     def tail_edited(self, product):
+        """꼬리 편집이 끝났을 때 결과를 검증하고, 사용자가 전후를 비교해 채택할지 고르게 한다.
+
+        입력: product — 편집된 그림 경로.
+        반환: 없음. 그사이 선택이 바뀌었거나 실행 기록과 다른 그림이면 ValueError.
+        """
         from genai_lab.qwen_tail_gui import review_tail_result
         from genai_lab.qwen_tail_edit import tail_product_info
         from genai_lab.qwen_record_io import write_json
@@ -823,6 +1007,11 @@ class StudioController(QObject):
             self.controls()
 
     def tail_failed(self, error, details=""):
+        """꼬리 편집이 실패했을 때 오류 기록을 남기고 이전 결과를 그대로 보여 준다(결과 묶음은 지우지 않는다).
+
+        입력: error — 일어난 예외, details — 자세한 내용(글).
+        반환: 없음.
+        """
         self.pending_tail_recognition = None
 
         # 선택적 편집 실패는 후보 묶음을 지우는 fail()로 전달하지 않는다.
@@ -916,6 +1105,11 @@ class StudioController(QObject):
         w.studio_finish_notice.setVisible(has_results and not edit_result)
 
     def launch(self, action, complete, *, on_error=None, on_cancel=None):
+        """작업 하나를 뒤 스레드에서 시작한다. 이 제어기의 모든 뒤 작업이 여기를 거친다.
+
+        입력: action — 뒤에서 돌릴 함수 action(cancel, progress), complete — 성공하면 결과를 받아 화면 스레드에서 불릴 함수, on_error — 실패하면 (error, details)로 불릴 함수(없으면 fail), on_cancel — 취소 요청 때 불릴 함수.
+        반환: 없음. 이미 작업 중이거나 GPU 정리를 마치지 못했으면 RuntimeError.
+        """
         if self.task is not None or self.cleanup_blocked:
             raise RuntimeError("실행 중이거나 GPU 정리를 마치지 못했습니다.")
 
@@ -934,6 +1128,11 @@ class StudioController(QObject):
     # 작업 스레드 종료 신호가 도착하면 GUI 스레드에서 다음 단계 함수를 호출한다.
 
     def finished(self):
+        """뒤 작업이 끝났을 때 화면 스레드에서 불린다. 메모리 기록을 남기고, 성공이면 complete, 실패면 오류 처리 함수를 부른다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         task = self.task
         complete = self.pending_action
         failed = self.pending_error or self.fail
@@ -1003,6 +1202,11 @@ class StudioTask(QThread):
     progress = Signal(str)
 
     def __init__(self, action, parent, *, on_cancel=None):
+        """뒤에서 함수 하나를 돌리는 작업 스레드를 만든다.
+
+        입력: action — 돌릴 함수 action(cancel, progress), parent — 부모 객체, on_cancel — 취소 요청 때 불릴 함수.
+        반환: 없음. 끝난 뒤 result(결과), error·detail(실패 내용), cleanup_report(GPU 정리 기록)를 읽을 수 있다.
+        """
         super().__init__(parent)
         self.action = action
         self.on_cancel = on_cancel
@@ -1016,6 +1220,11 @@ class StudioTask(QThread):
         self.detail = ""
 
     def run(self):
+        """스레드 본체: action을 돌려 결과나 오류를 간직하고, 끝난 뒤 GPU 정리를 한다.
+
+        입력: 없음.
+        반환: 없음. 취소 요청이 있었으면 결과를 취소(OnePassCancelled)로 처리한다.
+        """
         try:
             self.result = self.action(self.stop.is_set, self.progress.emit)
             if self.stop.is_set():
@@ -1077,6 +1286,11 @@ class StudioTask(QThread):
 # 확인창의 배치 세부사항: 주 흐름에서는 confirm_inputs / confirm_result만 읽으면 된다.
 
 def picture(path, label, width=200, height=220):
+    """이름표가 붙은 작은 그림 칸을 만든다.
+
+    입력: path — 그림 경로, label — 이름표 글, width·height — 그림을 맞춰 줄일 크기.
+    반환: QVBoxLayout — 이름표와 그림이 든 배치.
+    """
     box = QVBoxLayout()
     box.addWidget(QLabel(label))
     image = QLabel()
@@ -1117,6 +1331,11 @@ def appearance_field(layout, part, detected, enabled):
     layout.addWidget(hint)
 
     def changed():
+        """외형 문구가 바뀔 때마다 확인 체크를 풀고, 문구가 올바른지에 따라 체크 칸과 안내 글을 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         confirmed.setChecked(False)
         try:
             PartAppearance(text.text(), True)
@@ -1134,6 +1353,11 @@ def appearance_field(layout, part, detected, enabled):
 
 
 def confirm_inputs(window, analysis, enable_ear_override=False, runtime=None):
+    """생성 전에 성별·태그·외형 문구를 사용자가 확인·수정하는 창을 띄운다.
+
+    입력: window — 주 창, analysis — 입력 분석 결과, enable_ear_override — 귀 문구 수정 칸을 켤지, runtime — 실행 설정.
+    반환: 확인하면 (성별, 태그 묶음, 외형 문구), 취소하면 None.
+    """
     from genai_lab.onepass_garment_vocabulary import garment_nouns
     dialog = QDialog(window)
     dialog.setWindowTitle("만들 이미지 확인")
@@ -1186,6 +1410,11 @@ def confirm_inputs(window, analysis, enable_ear_override=False, runtime=None):
     layout.addWidget(warning_label)
 
     def show_warnings():
+        """지금 적힌 태그로 의상 주의 글을 다시 계산해 보여 준다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         current = tuple(t.strip() for t in tags.toPlainText().split(",") if t.strip())
         warnings = garment_warnings(current, runtime.prompt.negative_template, runtime.garment_warnings)
         warning_label.setText("\n".join(w["message"] + " (" + ", ".join(w["tags"]) + ")" for w in warnings))
@@ -1242,6 +1471,11 @@ def remembered_qwen_settings(store=None):
 
 
 def remember_qwen_settings(path, store=None):
+    """마지막으로 쓴 편집 설정 파일 경로를 기억해 둔다.
+
+    입력: path — 설정 파일 경로, store — 저장소(없으면 QSettings "GenAILab"/"QwenEdit").
+    반환: 없음.
+    """
     from PySide6.QtCore import QSettings
     store = store if store is not None else QSettings("GenAILab", "QwenEdit")
     store.setValue("settings_path", str(path))
@@ -1269,6 +1503,11 @@ def guessed_body_parts(analysis):
     not_animal = ("pointy_ears", "long_pointy_ears", "fake_animal_ears")   # 엘프 귀·가짜 귀는 동물 귀가 아니다(머리는 원본 픽셀로 붙는다)
 
     def hit(exact, suffix):
+        """태그 점수에서 해당 부위 태그가 0.5 이상으로 있는지 본다.
+
+        입력: exact — 정확히 일치할 태그 이름, suffix — 이 글자로 끝나는 태그도 인정.
+        반환: bool.
+        """
         return any(v >= 0.5 and (k == exact or k.endswith(suffix)) and k not in not_animal for k, v in scores.items())
 
     found = []
@@ -1354,6 +1593,11 @@ def confirm_outfit_edit(window, analysis, head_accessories, saved_gender=None, s
     layout.addLayout(parts_row)
 
     def refresh_support():  # D-113: 알려진 실패 유형의 특징이 보이면 시작 전에 알린다(조건은 바꾸지 않는다)
+        """고른 몸 부위로 지원 범위 주의 글을 다시 계산해 보여 준다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         chosen = tuple(v for v, b in part_boxes.items() if b.isChecked())
         text = support_summary(support_warnings(analysis.get("character_scores", {}), chosen))
         support.setText(text or "알려진 실패 유형의 특징은 보이지 않습니다.")
@@ -1404,6 +1648,11 @@ def confirm_outfit_edit(window, analysis, head_accessories, saved_gender=None, s
     parsed = {}
 
     def refresh():
+        """특징표 글과 확인 체크 상태를 보고 안내 글과 시작 버튼을 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         try:
             parsed["features"] = parse_features_text(features_edit.toPlainText())
             problem = ""
@@ -1442,6 +1691,11 @@ def confirm_outfit_edit(window, analysis, head_accessories, saved_gender=None, s
 
 
 def confirm_result(window, candidate, analysis):
+    """저장 전에 원래 캐릭터·선택한 옷·결과를 나란히 보여 주고 확인 항목을 체크받는 창을 띄운다.
+
+    입력: window — 주 창, candidate — 저장할 결과(path가 있다), analysis — 입력 분석 결과(directory에 character.png·garment.png가 있다).
+    반환: 확인하면 dict {항목 이름: 체크 여부}, 취소하면 None.
+    """
     dialog = QDialog(window)
     dialog.setWindowTitle("저장할 결과 확인")
     dialog.resize(800, 670)

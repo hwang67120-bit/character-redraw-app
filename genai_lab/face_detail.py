@@ -64,8 +64,9 @@ def face_points_box(record):
 
     points, scores = (record.get("points") or [[]])[0][FACE_POINTS], (record.get("scores") or [[]])[0][FACE_POINTS]
     good = [
-        point for point,
-        score in zip(points, scores) if score is not None and score >= FACE_POINT_SCORE and len(point) >= 2
+        point
+        for point, score in zip(points, scores)
+        if score is not None and score >= FACE_POINT_SCORE and len(point) >= 2
     ]
     if len(good) < FACE_POINT_COUNT:
         return None

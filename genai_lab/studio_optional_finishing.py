@@ -28,6 +28,11 @@ def restore_prompt(data):
 
 
 def copy_selected(candidate, destination, runtime):
+    """고른 후보를 마무리용 새 폴더로 복사한다. 생성 당시의 설정·모델이 지금과 같은지 먼저 확인한다.
+
+    입력: candidate — 고른 후보, destination — 새 폴더, runtime — 실행 설정.
+    반환: (OnePassBatch, 문장) — 복사한 후보 하나짜리 묶음과 생성 때 쓴 문장. 그림·설정·모델이 다르면 오류.
+    """
     data = json.loads(candidate.record_path.read_text(encoding="utf-8"))
     require(data.get("valid") and data.get("completed") and data.get("seed") == candidate.seed
             and sha(candidate.path) == data.get("raw_sha256"), "선택한 생성 원본이 변경됐습니다.")

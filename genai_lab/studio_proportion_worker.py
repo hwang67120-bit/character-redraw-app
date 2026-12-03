@@ -13,6 +13,11 @@ from genai_lab.qwen_record_io import write_json
 
 
 def save_pose(request, directory, estimate):
+    """원본 그림에서 자세를 준비해 결과 폴더에 저장한다(따로 실행되는 작업 쪽).
+
+    입력: request — 요청(source_file·source_sha256·tag_scores), directory — 결과 폴더, estimate — 골격 추정 함수.
+    반환: dict — 자세 준비 결과. 자세로 쓸 수 없는 그림이면 pose-rejected.json을 남긴다.
+    """
     from genai_lab.onepass_pose import prepare_onepass_pose, PoseInputError
     require(sha(request["source_file"]) == request["source_sha256"], "원본 사본이 변경됐습니다.")
     try:
@@ -54,6 +59,11 @@ def save_pose(request, directory, estimate):
 
 
 def point_mask(segmenter, image, point):
+    """점 하나를 찍어 그 점이 속한 영역의 마스크를 얻는다.
+
+    입력: segmenter — 분할 모델 묶음, image — 그림, point — 찍을 점 (x, y).
+    반환: numpy bool 배열(그림과 같은 크기).
+    """
     import torch
     with torch.inference_mode():
         inputs = segmenter.processor(images=image, input_points=[[[list(point)]]],
@@ -81,6 +91,11 @@ def merge_head_parts(hair, face, box):
 
 
 def save_head(request, directory, segmenter, point_segment=point_mask):
+    """정해진 머리 범위에서 머리 윤곽을 만들어 결과 폴더에 저장한다(따로 실행되는 작업 쪽).
+
+    입력: request — 요청(pose·box·face_point), directory — 결과 폴더, segmenter — 분할 모델 묶음, point_segment — 점으로 영역을 얻는 함수.
+    반환: 머리 윤곽 준비 결과(JSON으로 바꾼 값). 얼굴 중심점이 범위 밖이면 오류.
+    """
     from genai_lab.studio_proportion import verify_pose
     from genai_lab.qwen_tail_edit import validate_box
     pose = request["pose"]
@@ -117,6 +132,11 @@ def save_head(request, directory, segmenter, point_segment=point_mask):
 
 
 def main():
+    """작업 프로세스의 시작점. 명령줄의 단계 이름(pose·head)과 요청 파일을 받아 그 단계를 실행한다. GPU는 쓰지 않는다.
+
+    입력: 없음(sys.argv에서 단계 이름과 요청 파일 경로를 읽는다).
+    반환: 없음. 알 수 없는 단계면 ValueError.
+    """
     os.environ.update(CUDA_VISIBLE_DEVICES="", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", ONNX_MODE="cpu")
     mode, filename = sys.argv[1:]
     directory = Path(filename).parent

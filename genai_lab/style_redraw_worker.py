@@ -30,10 +30,20 @@ MULTI_VIEW_TAGS = ("multiple_views", "reference_sheet", "turnaround")
 
 
 def save(path, value):
+    """값을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸, JSON으로 못 바꾸는 값은 글로).
+
+    입력: path — 저장할 파일 경로, value — 저장할 값.
+    반환: 없음.
+    """
     Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
 
 
 def sha(path):
+    """파일 내용의 SHA-256 값을 구한다.
+
+    입력: path — 파일 경로.
+    반환: str — 16진수 글자 64자.
+    """
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
@@ -49,6 +59,11 @@ def support_warnings(scores, joints):
     scores = scores or {}
 
     def hit(*tags):
+        """주어진 태그 가운데 하나라도 기준 점수 이상인지 본다.
+
+        입력: tags — 태그 이름들.
+        반환: bool.
+        """
         return any(float(scores.get(t, 0.0)) >= TAG_THRESHOLD for t in tags)
 
     found = []
@@ -93,6 +108,11 @@ def prepare(directory):
     pose = json.loads((directory / "pose.json").read_text(encoding="utf-8"))
 
     def refuse(code, message, **extra):
+        """준비 단계를 거절로 끝내고 그 이유를 prepare.json에 남긴다.
+
+        입력: code — 거절 종류 이름, message — 사용자에게 보일 글, extra — 함께 남길 값(이름=값).
+        반환: 없음.
+        """
         save(directory / "prepare.json", dict(state="refused", code=code, message=message, **extra))
 
     if pose.get("person_count") != 1:
@@ -372,6 +392,11 @@ def tag_safety(image_path, req):
 
 
 def refuse_prepare(directory, code, message, safety):
+    """준비 단계를 거절로 끝내고 그 이유와 안전 검사 기록을 prepare.json에 남긴다.
+
+    입력: directory — 실행 폴더, code — 거절 종류 이름, message — 사용자에게 보일 글, safety — 안전 검사 기록.
+    반환: 없음.
+    """
     save(directory / "prepare.json", dict(state="refused", code=code, message=message, safety=safety))
 
 
@@ -586,9 +611,18 @@ class FluxRun:
 
     @property
     def with_garment(self):
+        """의상 그림을 함께 넣은 실행인지.
+
+        반환: bool.
+        """
         return bool(self.prepared.get("with_garment"))
 
     def anatomy(self, images, phase, previous=None):
+        """만들어진 그림들의 인체 검사를 돌린다(inspect_anatomy 호출).
+
+        입력: images — 검사할 그림들, phase — 어느 단계의 검사인지 이름, previous — 앞 단계의 검사 결과(있으면 비교에 쓴다).
+        반환: inspect_anatomy의 결과.
+        """
         return inspect_anatomy(self.directory, images, self.req, phase, previous=previous)
 
 
@@ -613,6 +647,11 @@ class Draft:
         return self.anatomy.get("eligible_for_review", False)
 
     def adopt(self, rgb, extra_seconds, scores, anatomy):
+        """보정한 그림을 이 후보의 그림으로 받아들인다.
+
+        입력: rgb — 새 그림, extra_seconds — 보정에 걸린 시간(초, 누적 시간에 더한다), scores — 새 점수, anatomy — 새 인체 검사 결과.
+        반환: 없음.
+        """
         self.rgb, self.seconds = rgb, round(self.seconds + extra_seconds, 1)
         self.scores, self.anatomy = scores, anatomy
 
@@ -928,6 +967,11 @@ class OriginalColour:
     """색 맞춤의 기준이 되는 원본 그림·부위 마스크. 얼굴 색 표본은 처음 필요할 때 한 번만 읽는다."""
 
     def __init__(self, run, reference):
+        """원본 그림의 색 정보를 다루는 도우미를 만든다. 실행 폴더의 original-masks.npz(부위 마스크)를 읽는다.
+
+        입력: run — 실행 정보(directory·req·prepared가 있다), reference — 원본 그림.
+        반환: 없음.
+        """
         self.run = run
         self.rgb = np.asarray(reference)
         self.masks = dict(np.load(run.directory / "original-masks.npz"))
@@ -942,6 +986,11 @@ class OriginalColour:
         return self.parts
 
     def load_statistics(self):
+        """원본 그림의 부위별 색 통계를 준다. 처음 부를 때만 계산하고 그 뒤로는 간직한 값을 준다.
+
+        입력: 없음.
+        반환: 색 통계(load_original_colour_statistics의 결과).
+        """
         if self.statistics is None:
             self.statistics = load_original_colour_statistics(
                 self.run.directory, self.rgb, self.run.req, self.run.prepared
@@ -951,6 +1000,11 @@ class OriginalColour:
 
 
 def skin_statistics_state(colour_attempted, shifts):
+    """피부색 보정에 원본 통계를 썼는지 기록용 이름으로 알려 준다.
+
+    입력: colour_attempted — 색 보정을 시도했는지, shifts — 부위별 색 이동 값(dict).
+    반환: str — "not_attempted"(시도 안 함), "insufficient_sample_or_mask"(표본·마스크 부족), "used"(사용) 중 하나.
+    """
     if not colour_attempted:
         return "not_attempted"
 
@@ -1243,6 +1297,11 @@ def generate_flux(directory, req):
 
 
 def generate(directory):
+    """실행 폴더의 request.json을 읽어 그림 생성을 돌린다(작업 프로세스의 시작점).
+
+    입력: directory — 실행 폴더(Path).
+    반환: 없음. 결과는 실행 폴더에 파일로 남는다.
+    """
     generate_flux(directory, json.loads((directory / "request.json").read_text(encoding="utf-8")))
 
 

@@ -76,6 +76,11 @@ def parse_semantic_response(raw, truncated=False):
         text = text[7:-3].strip()
 
     def unique_keys(pairs):
+        """JSON 객체를 만들 때 같은 키가 두 번 나오면 오류를 낸다.
+
+        입력: pairs — (키, 값) 목록.
+        반환: dict.
+        """
         out = {}
         for key, value in pairs:
             if key in out:

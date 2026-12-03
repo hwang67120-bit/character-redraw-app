@@ -121,8 +121,9 @@ def final_states(path):
         return None
 
     return {
-        name: row.get("state") for name,
-        row in cases.items() if isinstance(row, dict) and row.get("state") not in (None, "running")
+        name: row.get("state")
+        for name, row in cases.items()
+        if isinstance(row, dict) and row.get("state") not in (None, "running")
     }
 
 

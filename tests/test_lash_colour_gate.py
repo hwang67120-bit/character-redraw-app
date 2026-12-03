@@ -5,8 +5,8 @@ def rec(skin, **eyes):
     return dict(
         skin_lab=skin,
         eyes={
-            k: (dict(state="measured", lab=v, rgb="#000000") if isinstance(v, list) else dict(state=v)) for k,
-            v in eyes.items()
+            k: (dict(state="measured", lab=v, rgb="#000000") if isinstance(v, list) else dict(state=v))
+            for k, v in eyes.items()
         }
     )
 

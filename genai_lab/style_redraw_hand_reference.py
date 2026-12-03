@@ -77,6 +77,11 @@ def validate_hand_reference(directory, request):
 
 
 def hand_reference_instruction(with_garment):
+    """손 참조 그림이 손·손목 자세만 안내한다고 알리는 문장을 만든다.
+
+    입력: with_garment — 옷 참조 그림이 있는지(있으면 손 참조가 3번, 없으면 2번 그림).
+    반환: str — 영어 문장.
+    """
     number = 3 if with_garment else 2
     return (f"Image {number} guides hand/wrist pose only; not identity, outfit or framing. "
             "Keep image 1 character. Generate one coherent person.")

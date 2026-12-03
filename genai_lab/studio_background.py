@@ -121,5 +121,10 @@ def prepare_backgrounds(batch, model_cache, *, cancelled=lambda: False, progress
 
 
 def read_background(candidate):
+    """후보 폴더의 배경 정리 기록(background.json)을 읽는다.
+
+    입력: candidate — 후보.
+    반환: dict. 기록이 없으면 None.
+    """
     path = candidate.path.parent / "background.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None

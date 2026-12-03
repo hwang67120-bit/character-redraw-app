@@ -4,6 +4,11 @@ from PIL import Image
 
 
 def _binary(mask, size):
+    """공동 영역 마스크를 확인하고 참/거짓 배열로 바꾼다.
+
+    입력: mask — L 모드 PIL 그림, size — (너비, 높이).
+    반환: bool 배열. 크기가 다르거나 0·255 말고 다른 값이 있으면 ValueError.
+    """
     if not isinstance(mask, Image.Image) or mask.mode != "L" or mask.size != size:
         raise ValueError("공동 영역 마스크는 같은 크기의 L 이미지여야 합니다.")
 

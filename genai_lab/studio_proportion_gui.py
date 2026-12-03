@@ -9,11 +9,21 @@ from genai_lab.proportion_inputs import neck_gap_only
 
 class HeadCanvas(TailCropCanvas):
     def __init__(self, source, nose, parent=None):
+        """머리 범위를 끌어서 정하고 얼굴 중심점을 찍는 그림 칸을 만든다.
+
+        입력: source — 보여 줄 그림, nose — 처음 얼굴 중심점 (x, y), parent — 부모 위젯.
+        반환: 없음.
+        """
         super().__init__(source, parent)
         self.face_point = tuple(nose)
         self.setAccessibleName("머리 영역 드래그 · 얼굴 중심은 오른쪽 클릭")
 
     def mousePressEvent(self, event):
+        """그림 위를 오른쪽 클릭하면 그 자리를 얼굴 중심점으로 옮긴다. 그 밖의 클릭은 범위 끌기로 넘긴다.
+
+        입력: event — Qt 마우스 이벤트.
+        반환: 없음.
+        """
         if event.button() == Qt.MouseButton.RightButton and self.image_rect().contains(event.position()):
             rect = self.image_rect()
             self.face_point = (round((event.position().x() - rect.x()) / rect.width() * self.pixmap.width()),
@@ -24,6 +34,11 @@ class HeadCanvas(TailCropCanvas):
             super().mousePressEvent(event)
 
     def paintEvent(self, event):
+        """그림과 범위를 그린 뒤 얼굴 중심점을 파란 원으로 표시한다.
+
+        입력: event — Qt 그리기 이벤트.
+        반환: 없음.
+        """
         super().paintEvent(event)
         rect = self.image_rect()
         x = rect.x() + self.face_point[0] / self.pixmap.width() * rect.width()
@@ -34,6 +49,11 @@ class HeadCanvas(TailCropCanvas):
 
 
 def select_head_region(window, pose):
+    """사용자가 머리 범위와 얼굴 중심점을 정하는 창을 띄운다.
+
+    입력: window — 주 창, pose — 원본 자세 정보(normalized_file 그림과 nose 좌표가 있다).
+    반환: dict {"box": 머리 범위, "face_point": 얼굴 중심점}. 취소하면 None.
+    """
     dialog = QDialog(window)
     dialog.setWindowTitle("원본 비율 참고 · 머리 범위 지정")
     dialog.resize(650, 760)
@@ -51,6 +71,11 @@ def select_head_region(window, pose):
     accept.setEnabled(False)
 
     def changed():
+        """범위나 중심점이 바뀔 때마다, 중심점이 범위 안에 있는지에 따라 확인 버튼과 안내 글을 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         box = canvas.box
         point = canvas.face_point
         valid = bool(box and box[0] <= point[0] < box[2] and box[1] <= point[1] < box[3])
@@ -71,6 +96,11 @@ def select_head_region(window, pose):
 
 
 def review_head_outline(window, pose, draft):
+    """만들어진 머리 윤곽을 사용자가 검토하는 창을 띄운다.
+
+    입력: window — 주 창, pose — 원본 자세 정보, draft — 머리 윤곽 준비 결과.
+    반환: str — "confirm"(이대로 생성), "retry"(범위 다시 지정) 또는 취소를 뜻하는 값.
+    """
     from genai_lab.studio_controller import picture
     dialog = QDialog(window)
     dialog.setWindowTitle("원본 비율 참고 · 윤곽 확인")

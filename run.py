@@ -76,10 +76,19 @@ class PromptItem:
 
     @property
     def filename(self) -> str:
+        """이 요청의 결과 그림 파일 이름.
+
+        반환: str — "요청번호_시드.png".
+        """
         return f"{self.request_id}_{self.seed}.png"
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """명령줄 인자를 읽는다.
+
+    입력: argv — 인자 목록. 없으면 실제 명령줄을 읽는다.
+    반환: argparse.Namespace — config(설정 파일), check_only(검사만), resume(이어 할 결과 폴더) 등.
+    """
     parser = argparse.ArgumentParser(
         description="참조 그림의 특징을 반영해 이미지를 한 장씩 생성합니다."
     )
@@ -97,6 +106,11 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
+    """설정 YAML 파일을 읽는다.
+
+    입력: path — 설정 파일 경로.
+    반환: dict — 설정 내용. PyYAML이 없거나 파일이 없거나 읽을 수 없으면 AppError.
+    """
     try:
         import yaml
     except ImportError as error:
@@ -124,6 +138,11 @@ def load_yaml(path: Path) -> dict[str, Any]:
 
 
 def require_mapping(config: dict[str, Any], key: str) -> dict[str, Any]:
+    """설정에서 항목 묶음 하나를 꺼낸다.
+
+    입력: config — 전체 설정, key — 묶음 이름(예: "model").
+    반환: dict — 그 묶음. 없거나 묶음이 아니면 AppError.
+    """
     value = config.get(key)
     if not isinstance(value, dict):
         raise AppError(f"설정에 '{key}' 항목 묶음이 필요합니다.")
@@ -132,6 +151,11 @@ def require_mapping(config: dict[str, Any], key: str) -> dict[str, Any]:
 
 
 def require_value(mapping: dict[str, Any], key: str, section: str) -> Any:
+    """설정 묶음에서 꼭 있어야 하는 값을 꺼낸다.
+
+    입력: mapping — 설정 묶음, key — 값 이름, section — 오류 글에 쓸 묶음 이름.
+    반환: 그 값. 없거나 빈 글이면 AppError.
+    """
     value = mapping.get(key)
     if value is None or value == "":
         raise AppError(f"설정 '{section}.{key}' 값이 필요합니다.")
@@ -140,11 +164,21 @@ def require_value(mapping: dict[str, Any], key: str, section: str) -> Any:
 
 
 def resolve_project_path(value: str | Path) -> Path:
+    """경로를 프로젝트 폴더 기준의 절대 경로로 바꾼다.
+
+    입력: value — 경로(글 또는 Path).
+    반환: Path — 이미 절대 경로면 그대로, 아니면 프로젝트 폴더 아래 경로.
+    """
     path = Path(value)
     return path if path.is_absolute() else PROJECT_ROOT / path
 
 
 def validate_config(config: dict[str, Any]) -> None:
+    """설정 값이 실행할 수 있는 범위인지 모두 확인한다(모델·생성·그림체·경로 묶음).
+
+    입력: config — 전체 설정.
+    반환: 없음. 하나라도 맞지 않으면 무엇이 틀렸는지 적은 AppError.
+    """
     model = require_mapping(config, "model")
     generation = require_mapping(config, "generation")
     style = require_mapping(config, "style")
@@ -433,6 +467,11 @@ def validate_detail_correction_config(
 
 
 def read_prompts(path: Path, limit: int) -> list[PromptItem]:
+    """생성 요청 CSV(prompts.csv)를 읽는다.
+
+    입력: path — CSV 경로(id, prompt, negative_prompt, seed 열이 있어야 한다), limit — 읽을 요청 수 한도.
+    반환: list[PromptItem]. 파일이 없거나 열이 빠졌거나 요청 번호가 겹치면 AppError.
+    """
     if not path.is_file():
         raise AppError(f"생성 요청 파일이 없습니다: {path}")
 
@@ -494,6 +533,11 @@ def read_prompts(path: Path, limit: int) -> list[PromptItem]:
 
 
 def config_fingerprint(config: dict[str, Any], prompts: list[PromptItem]) -> str:
+    """설정과 요청 목록을 합쳐 지문(SHA-256)을 만든다. 이어 하기 때 같은 조건인지 가리는 데 쓴다.
+
+    입력: config — 전체 설정, prompts — 요청 목록.
+    반환: str — 16진수 글자 64자.
+    """
     data = {
         "config": config,
         "prompts": [asdict(item) for item in prompts],
@@ -503,6 +547,11 @@ def config_fingerprint(config: dict[str, Any], prompts: list[PromptItem]) -> str
 
 
 def package_version(name: str) -> str | None:
+    """설치된 패키지의 버전을 알아낸다.
+
+    입력: name — 패키지 이름.
+    반환: str 버전. 설치되어 있지 않으면 None.
+    """
     try:
         return importlib.metadata.version(name)
     except importlib.metadata.PackageNotFoundError:
@@ -510,6 +559,11 @@ def package_version(name: str) -> str | None:
 
 
 def check_environment() -> dict[str, Any]:
+    """실행 환경(Python 버전, PyTorch, GPU)이 맞는지 확인한다.
+
+    입력: 없음.
+    반환: dict — GPU 이름("gpu"), GPU 메모리 바이트("vram_bytes") 등 환경 정보. 맞지 않으면 AppError.
+    """
     if sys.version_info[:2] != (3, 10):
         raise AppError(
             f"Python 3.10이 필요하지만 현재 버전은 {platform.python_version()}입니다."
@@ -575,6 +629,11 @@ def check_environment() -> dict[str, Any]:
 
 
 def execute(args: argparse.Namespace) -> Path | None:
+    """한 번의 실행 전체: 설정·요청·환경을 확인하고 그림을 한 장씩 만든다.
+
+    입력: args — parse_arguments의 결과.
+    반환: Path — 결과 폴더. --check-only면 검사만 하고 None.
+    """
     config_path = resolve_project_path(args.config)
     config = load_yaml(config_path)
     validate_config(config)
@@ -611,6 +670,11 @@ def execute(args: argparse.Namespace) -> Path | None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """명령줄 시작점. 오류를 사람이 읽을 글로 바꿔 출력한다.
+
+    입력: argv — 인자 목록. 없으면 실제 명령줄을 읽는다.
+    반환: int — 종료 코드. 0 = 성공, 2 = 오류, 130 = 사용자가 중단.
+    """
     configure_console_encoding()
     configure_system_certificates()
     args = parse_arguments(argv)

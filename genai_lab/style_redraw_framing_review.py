@@ -3,6 +3,11 @@ import math
 
 
 def _valid_sha(value):
+    """SHA-256 글 모양인지 본다.
+
+    입력: value — 아무 값.
+    반환: bool — 소문자 16진수 64자면 True.
+    """
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 

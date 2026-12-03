@@ -41,6 +41,11 @@ def character_link_info(source, memory=None):
 
 
 def confirm_free_inputs(window, analysis, memory=None):
+    """자유 생성 전에 성별·몸 부위·특징·연출 요청을 사용자가 확인·입력하는 창을 띄운다.
+
+    입력: window — 주 창, analysis — 기준 그림 분석 결과, memory — 캐릭터 기억 저장소(없어도 됨).
+    반환: 확인하면 생성에 넘길 값 묶음(dict), 취소하면 None.
+    """
     from genai_lab.studio_controller import picture, guessed_gender, guessed_body_parts
     from genai_lab.studio_character_link import CharacterLinkRow, Prefill
     source = Path(analysis["source"])
@@ -120,6 +125,11 @@ def confirm_free_inputs(window, analysis, memory=None):
     layout.addWidget(note)
 
     def note_text():
+        """빠른 미리보기를 골랐는지에 따라 예상 시간 안내 글을 바꾼다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         note.setText("약 10분. 8단계 가속 미리보기라 세부·색이 40단계와 다를 수 있습니다(요청 30 F5). 마음에 들면 끄고 다시 만들어 주세요."
                      if quick.isChecked() else
                      "약 30분, 자동 재시도 한 번이면 약 1시간. 같은 기준의 머리 크롭도 참조하며 동일성 보장은 없습니다.")
@@ -134,6 +144,11 @@ def confirm_free_inputs(window, analysis, memory=None):
     parsed = {}
 
     def refresh():
+        """입력한 특징표와 연출 요청을 검사해 안내 글과 시작 버튼을 맞춘다.
+
+        입력: 없음.
+        반환: 없음.
+        """
         parsed.clear()
         try:
             parsed["features"] = parse_features_text(features.toPlainText())
@@ -181,6 +196,11 @@ def confirm_free_inputs(window, analysis, memory=None):
 
 
 def confirm_free_result(window, results):
+    """자유 생성 결과를 기준 그림과 나란히 보여 주고 확인 항목을 체크받는 창을 띄운다.
+
+    입력: window — 주 창, results — 자유 생성 결과.
+    반환: 확인하면 체크 결과, 취소하면 None.
+    """
     from genai_lab.studio_controller import picture
     dialog = QDialog(window)
     dialog.setWindowTitle("자유 생성 결과 확인")

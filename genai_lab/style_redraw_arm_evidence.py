@@ -6,6 +6,11 @@ MAX_SEGMENT_RATIO = 3.0  # 원근/가림도 걸릴 수 있으므로 결함 확�
 
 
 def _joint(points, scores, index, width, height):
+    """관절 하나의 좌표와 믿을 만한지를 정리한다.
+
+    입력: points — 관절 좌표들, scores — 관절 신뢰도들, index — 관절 번호, width·height — 그림 크기.
+    반환: dict — x, y, confidence(숫자가 아니면 None), reliable(신뢰도가 기준 이상), in_frame(그림 안에 있음).
+    """
     x, y = map(float, points[index])
     confidence = float(scores[index])
     finite = all(math.isfinite(v) for v in (x, y, confidence))
@@ -16,6 +21,11 @@ def _joint(points, scores, index, width, height):
 
 
 def _box_matches(joint, box, margin):
+    """관절이 손 상자(여유 포함) 안에 있는지 본다.
+
+    입력: joint — _joint 결과, box — (x0, y0, x1, y1), margin — 여유(픽셀).
+    반환: bool — 믿을 수 없거나 그림 밖 관절이면 False.
+    """
     if not joint["reliable"] or not joint["in_frame"]:
         return False
 
@@ -24,6 +34,11 @@ def _box_matches(joint, box, margin):
 
 
 def _arm(side, indices, points, scores, boxes, width, height):
+    """한쪽 팔(어깨·팔꿈치·손목)의 상태를 살핀다.
+
+    입력: side — "left"·"right", indices — 세 관절 번호, points·scores — 관절 좌표와 신뢰도, boxes — 검출된 손 상자들, width·height — 그림 크기.
+    반환: dict — side, joints, segment_ratio(긴 마디÷짧은 마디, 잴 수 없으면 None), matched_hands(손목과 맞는 손 상자 번호), hand_visibility, issues(문제 이름 목록).
+    """
     joints = {name: _joint(points, scores, index, width, height)
               for name, index in zip(("shoulder", "elbow", "wrist"), indices)}
     issues = []

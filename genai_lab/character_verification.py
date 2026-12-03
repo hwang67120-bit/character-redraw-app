@@ -234,8 +234,8 @@ def body_parts_in_result(scores):
 
     def hit(exact, suffix):
         return any(
-            v >= TAG_THRESHOLD and (k == exact or k.endswith(suffix)) and k not in NOT_ANIMAL_EARS for k,
-            v in scores.items()
+            v >= TAG_THRESHOLD and (k == exact or k.endswith(suffix)) and k not in NOT_ANIMAL_EARS
+            for k, v in scores.items()
         )
 
     return tuple(p for p, (exact, suffix) in zip(BODY_PARTS, (("animal_ears", "_ears"), ("tail", "_tail"), ("wings", "_wings")))
@@ -352,8 +352,9 @@ def verify_features(reference, result_scores, result_image=None, parts=None, ski
     # D-142(R3): 헤어스타일·머리 장식은 태그 판별이라 사람 통과에도 위반을 자주 낸다(요청 29: 헤어스타일 7·머리 장식 4건 오판).
     # 재시도 이유에서만 빼고 상태·확인 필요 기록은 그대로 둔다. 오프라인 채점(26·27·29)에서 잃는 통과 줄 0.
     retry = sorted(
-        k for k,
-        v in items.items() if v["status"] in ("changed", "added") and v.get("confident") and k not in NO_RETRY_ITEMS
+        k
+        for k, v in items.items()
+        if v["status"] in ("changed", "added") and v.get("confident") and k not in NO_RETRY_ITEMS
     )
     return dict(schema=SCHEMA, items=items, summary=summary, retry=retry,
                 note="자동 비교는 same_character 사람 판정의 근거다. unknown은 비교하지 못한 것이지 변화가 아니다. "

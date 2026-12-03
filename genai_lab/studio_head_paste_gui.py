@@ -18,6 +18,11 @@ LIMITS = ("코트·정면 캐릭터에서 확인했습니다. 모자·후드·�
 
 class HairConfirmationDialog(QDialog):
     def __init__(self, info, parent=None):
+        """원본·자동 분할·확인할 영역 세 그림을 나란히 보여 주고 머리 영역이 맞는지 묻는 창을 만든다.
+
+        입력: info — 머리 영역 준비 결과(original_file·automatic_preview·corrected_preview 그림 경로가 있다), parent — 부모 창.
+        반환: 없음.
+        """
         super().__init__(parent)
         self.setWindowTitle("원본 머리 영역 확인")
         self.resize(980, 520)
@@ -49,11 +54,21 @@ class HairConfirmationDialog(QDialog):
 
 
 def review_hair(parent, info):
+    """머리 영역 확인 창을 띄운다.
+
+    입력: parent — 부모 창, info — 머리 영역 준비 결과.
+    반환: bool — 사용자가 맞다고 확인하면 True.
+    """
     return HairConfirmationDialog(info, parent).exec() == QDialog.DialogCode.Accepted
 
 
 class HeadPasteController:
     def __init__(self, studio):
+        """원본 머리 붙이기 흐름을 맡는 제어기를 만든다. 머리 붙이기 버튼이 있으면 연결한다.
+
+        입력: studio — 작업 제어기.
+        반환: 없음.
+        """
         self.studio = studio
         self.context = None
         self.generation_context = None
@@ -62,6 +77,11 @@ class HeadPasteController:
             button.clicked.connect(self.start)
 
     def refresh(self, ready):
+        """머리 붙이기 버튼의 상태와 도움말을 지금 결과에 맞춘다(버튼 자체는 자동 흐름으로 대체되어 숨긴다).
+
+        입력: ready — 지금 사용자가 조작할 수 있는 상태인지.
+        반환: 없음.
+        """
         button = getattr(self.studio.window, "studio_head_paste_button", None)
         if button is None:
             return
@@ -91,6 +111,11 @@ class HeadPasteController:
             self.preparation_failed(error, traceback.format_exc())
 
     def generation_preview_ready(self, info):
+        """생성 전 머리 영역 준비가 끝났을 때, 건너뛸 이유가 없으면 사용자 확인을 받고 생성으로 넘어간다.
+
+        입력: info — 머리 영역 준비 결과.
+        반환: 없음.
+        """
         studio = self.studio
         reason, background = preview_skip_reason(info, studio.analysis["groups"]["appearance"])
         self.generation_context["background"] = background
@@ -115,6 +140,11 @@ class HeadPasteController:
         self.begin_confirmed_generation()
 
     def preparation_failed(self, error, details=""):
+        """생성 전 머리 영역 준비가 실패했을 때의 처리. GPU 정리 실패는 오류 안내로, 취소는 비율 준비 취소로, 그 밖은 머리 붙이기만 건너뛰고 생성을 잇는다.
+
+        입력: error — 일어난 예외, details — 자세한 내용(글).
+        반환: 없음.
+        """
         from genai_lab.generation_cleanup import GenerationCleanupError
         if isinstance(error, GenerationCleanupError):
             self.generation_context = None
@@ -130,6 +160,11 @@ class HeadPasteController:
         self.begin_confirmed_generation()
 
     def begin_confirmed_generation(self):
+        """머리 영역 확인 결과(확인 또는 건너뜀과 그 이유)를 기록하고 생성을 시작한다.
+
+        입력: 없음.
+        반환: 없음. 기록은 실행 폴더의 auto-head-confirmation.json.
+        """
         from genai_lab.studio_generation import record
         context = self.generation_context
         record(self.studio.run_directory / "auto-head-confirmation.json", dict(
@@ -167,6 +202,11 @@ class HeadPasteController:
         return replace(batch, auto_head=report)
 
     def start(self):
+        """지금 결과에 원본 머리 붙이기를 뒤에서 시작한다.
+
+        입력: 없음.
+        반환: 없음. 결과가 없거나 작업 중이거나 머리 붙이기를 쓸 수 없는 상태면 시작하지 않는다.
+        """
         studio = self.studio
         if studio.results is None or studio.task is not None or studio.confirming:
             return
@@ -192,12 +232,22 @@ class HeadPasteController:
             self.failed(error, traceback.format_exc())
 
     def check_context(self):
+        """머리 작업을 시작한 뒤로 선택과 기준 그림이 그대로인지 확인한다.
+
+        입력: 없음.
+        반환: 없음. 바뀌었으면 오류.
+        """
         results = self.studio.results
         require(self.context is not None and results is not None
                 and results.selected == self.context["selected"]
                 and results.verify_current() == self.context["before_sha256"], "머리 작업 중 선택한 기준 결과가 변경됐습니다.")
 
     def preview_ready(self, info):
+        """머리 영역 준비가 끝났을 때 사용자 확인을 받고, 확인되면 붙이기를 뒤에서 시작한다.
+
+        입력: info — 머리 영역 준비 결과(이전에 확인한 기록이 있으면 "remembered"가 있어 다시 묻지 않는다).
+        반환: 없음. 확인하지 않으면 붙이지 않는다.
+        """
         studio = self.studio
         self.check_context()
         studio.confirming = True
@@ -221,6 +271,11 @@ class HeadPasteController:
             cancelled=cancel, progress=progress), self.completed, on_error=self.failed)
 
     def completed(self, info):
+        """머리 붙이기가 끝났을 때 결과를 검증하고 결과 목록에 '원본 머리 붙이기' 항목을 더한다.
+
+        입력: info — 붙이기 결과 기록.
+        반환: 없음. 기록이 바뀌었으면 오류.
+        """
         self.check_context()
         studio = self.studio
         verified = head_product_info(self.context["directory"], studio.results.verify_original())
@@ -236,6 +291,11 @@ class HeadPasteController:
         self.context = None
 
     def failed(self, error, details=""):
+        """머리 붙이기가 실패하거나 취소됐을 때 원래 결과를 그대로 보여 주고 알린다.
+
+        입력: error — 일어난 예외, details — 자세한 내용(글).
+        반환: 없음.
+        """
         self.context = None
         studio = self.studio
         if studio.results is not None:

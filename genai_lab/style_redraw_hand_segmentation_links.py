@@ -28,6 +28,11 @@ def validate_prompt_points(points, shape):
 
 
 def _pixel(xy, shape):
+    """좌표를 (행, 열) 픽셀 번호로 바꾼다.
+
+    입력: xy — (x, y), shape — (높이, 너비).
+    반환: (행, 열). 그림 밖이면 None. 숫자가 아니면 ValueError.
+    """
     if len(xy) != 2 or not np.isfinite(xy).all():
         raise ValueError("유한한 좌표가 필요합니다")
 
@@ -39,6 +44,11 @@ def _pixel(xy, shape):
 
 
 def _point_state(xy, stack):
+    """한 점이 손 마스크 예측들에서 어떻게 나오는지 이름 붙인다.
+
+    입력: xy — (x, y), stack — 마스크 예측 묶음.
+    반환: str — out_of_frame, prediction_unavailable, stable_hand_hypothesis(모든 예측이 손), outside_hand_hypothesis(모두 손 아님), uncertain_boundary(엇갈림).
+    """
     pixel = _pixel(xy, stack.shape[1:])
     if pixel is None:
         return "out_of_frame"

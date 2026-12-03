@@ -21,10 +21,20 @@ MAX_MASK_FRACTION = 0.35
 
 
 def _json(path, value):
+    """값을 JSON 파일로 저장한다(한글 그대로, 들여쓰기 2칸, NaN·무한대는 허용하지 않음).
+
+    입력: path — 저장할 파일(Path), value — 저장할 값.
+    반환: 없음.
+    """
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _rgb(image):
+    """그림이 RGB 원본인지 확인하고 복사본을 준다.
+
+    입력: image — PIL 그림.
+    반환: PIL 그림(복사본). RGB가 아니면 ValueError.
+    """
     if not isinstance(image, Image.Image) or image.mode != "RGB":
         raise ValueError("후보와 캐릭터 참조는 RGB 원본이어야 합니다.")
 
@@ -32,6 +42,11 @@ def _rgb(image):
 
 
 def _mask_array(mask, size):
+    """마스크 그림을 참/거짓 배열로 바꾼다.
+
+    입력: mask — PIL 그림(L 모드), size — 기대하는 크기 (가로, 세로).
+    반환: numpy bool 배열 — 0보다 큰 칸이 True. L 모드가 아니거나 크기가 다르면 ValueError(자동 확대하지 않는다).
+    """
     if not isinstance(mask, Image.Image) or mask.mode != "L" or mask.size != size:
         raise ValueError("마스크는 후보와 크기가 같은 L 이미지여야 합니다. 자동 확대하지 않습니다.")
 
@@ -135,6 +150,11 @@ def restore_outside_mask(candidate, raw, blend_mask):
 
 
 def _validate_settings(prompt, seed, strength, style_sha256, style_weight):
+    """부분 복구에 쓸 값들이 허용 범위인지 확인한다.
+
+    입력: prompt — 기존 후보의 생성 문장, seed — 기존 후보의 시드(정수), strength — 복구 세기(0.6 또는 0.8), style_sha256·style_weight — 그림체 파일의 SHA-256과 세기.
+    반환: 없음. 하나라도 맞지 않으면 ValueError.
+    """
     validate_repair_style_settings(style_sha256, style_weight)
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("기존 후보의 생성 문장이 필요합니다.")
@@ -402,6 +422,11 @@ def create_shared_inpaint(pipe, *, reference_image=None, reference_mask=None,
 
     class ReferenceOrderedInpaint(Flux2KleinInpaintPipeline):
         def get_timesteps(self, num_inference_steps, strength, device):
+            """잡음 제거 시간표를 정한다. 순수 잡음 시작 방식이면 시간표가 전체 시작 시점과 맞는지 함께 확인한다.
+
+            입력: num_inference_steps — 단계 수, strength — 복구 세기, device — 계산 장치.
+            반환: (timesteps, count) — 시간표와 단계 수. 시작 방식과 시간표가 맞지 않으면 ValueError.
+            """
             validate_initialization_policy(initialization_policy, strength)
             timesteps, count = super().get_timesteps(num_inference_steps, strength, device)
             if initialization_policy == "pure_noise_joint_region_v1":
@@ -415,6 +440,11 @@ def create_shared_inpaint(pipe, *, reference_image=None, reference_mask=None,
 
         def prepare_latents(self, image, timestep, batch_size, num_latents_channels,
                             height, width, dtype, device, generator=None, latents=None):
+            """잡음 제거의 시작값을 만든다. 시작 방식이 "original"이면 원래 계산 그대로, 아니면 오류 영역을 분리한 참조로 시작값만 다시 계산한다.
+
+            입력: image·timestep·batch_size·num_latents_channels·height·width·dtype·device·generator·latents — 부모 파이프라인과 같은 값.
+            반환: 부모와 같은 꼴의 값 묶음(시작값, 잡음, 복원용 원본 등). 한 장·시드 기반 잡음이 아니거나 격자가 다르면 ValueError.
+            """
             if initialization_policy != "original" and (batch_size != 1 or latents is not None):
                 raise ValueError("분리 시작값은 후보 한 장과 시드 기반 잡음만 지원합니다.")
 
@@ -459,6 +489,11 @@ def create_shared_inpaint(pipe, *, reference_image=None, reference_mask=None,
 
         def prepare_mask_latents(self, mask, batch_size, num_images_per_prompt,
                                  height, width, dtype, device):
+            """수정 영역 마스크를 잠재 격자 크기로 바꾼다. 경계에서 원본의 오류가 다시 섞이지 않게 한다.
+
+            입력: mask·batch_size·num_images_per_prompt·height·width·dtype·device — 부모 파이프라인과 같은 값.
+            반환: 잠재 격자 크기의 마스크. 시작값과 복원 마스크의 수정 영역이 다르면 ValueError.
+            """
             if initialization_policy == "original":
                 return super().prepare_mask_latents(mask, batch_size, num_images_per_prompt,
                                                     height, width, dtype, device)
@@ -478,6 +513,11 @@ def create_shared_inpaint(pipe, *, reference_image=None, reference_mask=None,
             return self._pack_latents(pooled.to(device=device, dtype=dtype))
 
         def prepare_image_latents(self, images, batch_size, generator, device, dtype):
+            """참조 그림들을 잠재 값으로 바꾼다. 캐릭터 전체 대신 오류 부분을 뺀 주변 캔버스를 참조로 넘긴다.
+
+            입력: images — [작업 캔버스, 참조 배치], batch_size·generator·device·dtype — 부모 파이프라인과 같은 값.
+            반환: 참조 잠재 값. 한 장이 아니거나 참조 수·격자가 맞지 않으면 ValueError.
+            """
             # 설치판은 [작업 캔버스, 참조 배치]를 넘긴다. 기존 image 1/2 문장의 대상을 유지한다.
             if batch_size != 1 or len(images) != 2 or images[0].shape[0] != 1:
                 raise ValueError("복구는 후보 한 장과 원본 참조 배치만 지원합니다.")
@@ -535,11 +575,21 @@ def create_shared_inpaint(pipe, *, reference_image=None, reference_mask=None,
 class RepairBudget:
     """단계 경계의 시간/메모리 검사. 멈춘 CUDA 호출의 강제 종료는 별도 프로세스 감시가 필요하다."""
     def __init__(self, reserved_gib, *, clock=time.monotonic):
+        """복구 한 번의 시간·GPU 메모리 한도를 지키는 감시자를 만든다. 만든 순간부터 시간을 잰다.
+
+        입력: reserved_gib — 지금 예약된 GPU 메모리(GiB)를 돌려주는 함수, clock — 시간을 돌려주는 함수(기본 time.monotonic).
+        반환: 없음.
+        """
         self.reserved_gib = reserved_gib
         self.clock = clock
         self.started = clock()
 
     def check(self):
+        """한도를 넘었는지 확인한다.
+
+        입력: 없음.
+        반환: 없음. 예약 메모리가 6.5GiB를 넘거나 알 수 없으면 RuntimeError, 120초를 넘으면 TimeoutError.
+        """
         elapsed, reserved = self.clock() - self.started, self.reserved_gib()
         if not math.isfinite(reserved) or reserved > 6.5:
             raise RuntimeError(f"복구 GPU reserved 상한 초과/미확인: {reserved}")
@@ -547,6 +597,11 @@ class RepairBudget:
             raise TimeoutError("복구 시도 120초 초과")
 
     def callback(self, pipe, step, timestep, values):
+        """잡음 제거 단계마다 불려 한도를 확인한다(파이프라인의 단계 콜백 자리에 넣는다).
+
+        입력: pipe·step·timestep — 쓰지 않음, values — 단계 값.
+        반환: values 그대로.
+        """
         self.check()
         return values
 

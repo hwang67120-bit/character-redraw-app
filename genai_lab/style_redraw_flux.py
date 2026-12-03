@@ -70,6 +70,11 @@ MALE_SENTENCE = ("The character is an adult man: keep a clearly masculine face w
 
 
 def gender_sentence(gender):
+    """성별을 알리는 문장을 준다.
+
+    입력: gender — "male" 등.
+    반환: str — 남성이면 남성 문장, 아니면 빈 글.
+    """
     return MALE_SENTENCE if gender == "male" else ""
 
 
@@ -130,6 +135,11 @@ def flux_prompt(traits, with_garment=False, body_parts=None, scene=None, body_pa
 def _prompt_body(
     traits, with_garment, body_parts, scene, body_part_kinds, shot=FULL_BODY_FRAMING, gender=None, garment_words=None
 ):
+    """다시 그리기 요청 문장의 몸통(그림체 낱말을 뺀 부분)을 조립한다.
+
+    입력: traits — 외형 특징 글, with_garment — 옷 참조 그림이 있는지, body_parts — 확정한 몸 부위, scene — 장면·동작 문장, body_part_kinds — 부위 종류, shot — 구도 문장(전신 또는 원본 구도), gender — 성별, garment_words — 옷을 가리키는 낱말.
+    반환: str — 영어 요청 문장. 장면이 있는 경우, 옷을 입히는 경우, 그대로 다시 그리는 경우에 따라 틀이 다르다.
+    """
     from genai_lab.outfit_edit import body_parts_sentence
     parts = (gender_sentence(gender) + (garment_sentence(garment_words) if with_garment else "")
              + body_parts_sentence(None if body_parts is None else tuple(body_parts), body_part_kinds))
@@ -184,6 +194,11 @@ def part_masks(rgb, parts, person):
     empty = np.zeros(shape, bool)
 
     def any_of(*keys):
+        """부위 이름들의 마스크를 하나로 합친다(없는 부위는 빈 마스크).
+
+        입력: keys — 부위 이름들.
+        반환: bool 배열.
+        """
         return np.logical_or.reduce([np.asarray(parts.get(k, empty), bool) for k in keys])
 
     person = np.asarray(person, bool)

@@ -6,6 +6,11 @@ import re
 
 KINDS = {"fingertip", "knuckle", "finger_gap", "hand_surface", "non_hand", "uncertain"}
 def _key(row):
+    """평가 줄을 가리키는 열쇠.
+
+    입력: row — 평가 줄(dict).
+    반환: (case_id, candidate_id).
+    """
     return row["case_id"], row["candidate_id"]
 
 def _validate_reference(rows):

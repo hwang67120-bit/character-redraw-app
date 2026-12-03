@@ -2,6 +2,11 @@
 import numpy as np
 
 def find_faces_in_edit_region(boxes, mask):
+    """고친 영역 안에 얼굴이 생겼는지 찾는다.
+
+    입력: boxes — 얼굴 검출 결과들("box"와 "confidence"), mask — 고친 영역 마스크.
+    반환: list — 상자의 20% 이상이 고친 영역에 든 얼굴마다 box, confidence, edited_fraction.
+    """
     support = np.asarray(mask) > 0
     h, w = support.shape
     findings = []

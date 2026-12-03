@@ -25,8 +25,8 @@ def standing_joints(scale=1.0):
              right_ankle=(348, 850), left_hip=(414, 470), left_knee=(418, 660), left_ankle=(420, 850), right_eye=(372, 140),
              left_eye=(396, 140), right_ear=(360, 148), left_ear=(408, 148))
     return [
-        dict(joint_name=k, x=384 + (x - 384) * scale, y=220 + (y - 220) * scale, detected=True) for k,
-        (x, y) in p.items()
+        dict(joint_name=k, x=384 + (x - 384) * scale, y=220 + (y - 220) * scale, detected=True)
+        for k, (x, y) in p.items()
     ]
 
 

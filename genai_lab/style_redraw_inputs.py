@@ -61,10 +61,20 @@ def face_box(face_points, face_scores, size, scale=FACE_BOX_SCALE):
 
 
 def _plain(tag):
+    """태그의 밑줄을 빈칸으로 바꾼다.
+
+    입력: tag — 태그.
+    반환: str.
+    """
     return tag.replace("_", " ")
 
 
 def _measured(items, key):
+    """측정된 항목만 꺼낸다.
+
+    입력: items — 측정 결과(dict), key — 항목 이름.
+    반환: dict — 그 항목. 측정되지 않았으면 None.
+    """
     item = items.get(key) or {}
     return item if item.get("state") == "measured" else None
 
@@ -103,6 +113,11 @@ def garment_words(character_scores, threshold=0.35):    # 0.35 = ClothingDesignA
 
 
 def _row(name, text, description_ko):
+    """입력 요약표의 한 줄을 만든다.
+
+    입력: name — 항목 이름, text — 문장에 들어갈 글(없으면 빈 글), description_ko — 한글 설명.
+    반환: dict — 글이 있으면 status "automatic_measurement", 없으면 "unmeasured"(설명에 '재지 못함'을 덧붙인다).
+    """
     if text:
         return dict(
             name=name, text=text, description_ko=description_ko, evidence=EVIDENCE, status="automatic_measurement"

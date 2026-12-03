@@ -47,6 +47,11 @@ def checked_content_box(image, layout):
 
 
 def _observe(image, backend):
+    """그림에서 사람 수·관절·얼굴 점을 재서 기록으로 바꾼다.
+
+    입력: image — 그림, backend — 자세 추정 함수.
+    반환: dict — person_count, joints, face_points, face_scores.
+    """
     observation = backend(image)
     try:
         return dict(person_count=observation.person_count, joints=[asdict(j) for j in observation.joints],
@@ -56,6 +61,11 @@ def _observe(image, backend):
 
 
 def _face_available(record, size):
+    """기록의 얼굴 점들로 얼굴 상자를 만들 수 있는지 본다.
+
+    입력: record — _observe 결과, size — (너비, 높이).
+    반환: bool.
+    """
     points = np.asarray(record["face_points"], dtype=float)
     scores = np.asarray(record["face_scores"], dtype=float)
     if not np.isfinite(points).all() or not np.isfinite(scores).all():

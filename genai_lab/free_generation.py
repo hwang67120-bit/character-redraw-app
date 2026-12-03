@@ -187,8 +187,10 @@ def check_request(text):
         raise FreeGenerationRejected("request_too_long", "연출 요청은 2000자 이내로 써 주세요.")
 
     found = [
-        (code, m.group(0)) for code,
-        patterns in REQUEST_RULES for pattern in patterns for m in re.finditer(pattern, text, re.I)
+        (code, m.group(0))
+        for code, patterns in REQUEST_RULES
+        for pattern in patterns
+        for m in re.finditer(pattern, text, re.I)
     ]
     mismatched = outfit_place_mismatches(text)
     found += [("outfit_place", word) for _, word, _ in mismatched]
@@ -461,8 +463,9 @@ def free_conditions(features_text, gender, body_parts, request_text, seed, base_
         # 요청이 가리는 특징(눈 감기 → 눈, 뒷모습 → 피부)은 보이게 요구하지 않는다(D-127).
         hidden = request_conflicts(request_text)
         own = [
-            w for w,
-            key in (("hair", None), ("eye", "eye_color"), ("skin", "skin"), ("outfit", None)) if key not in hidden
+            w
+            for w, key in (("hair", None), ("eye", "eye_color"), ("skin", "skin"), ("outfit", None))
+            if key not in hidden
         ]
         conditions.append(dict(key="scene_colors", text=SCENE_COLORS.format(", ".join(own[:-1]) + " and " + own[-1]), source="policy",
                                reason="배경·장면 요청이 있을 때만: 장면 조명과 관계없이 고유 색 유지", basis=dict(decision="D-129", items=own)))
