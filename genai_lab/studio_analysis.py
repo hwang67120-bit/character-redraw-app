@@ -119,7 +119,7 @@ def features(directory, cache):
         and (garment_nouns((tag,)) or detail_group(tag) in
              ("component_candidate", "construction", "shape", "surface", "style_context"))]
     if not any(groups.values()):
-        raise ValueError("キャ릭터 외형을 읽지 못했습니다. 얼굴과 머리가 선명한 다른 이미지를 선택해 주세요.")
+        raise ValueError("캐릭터 외형을 읽지 못했습니다. 얼굴과 머리가 선명한 다른 이미지를 선택해 주세요.")
     if not garments:
         raise ValueError("옷을 인식하지 못했습니다. 옷이 잘 보이는 다른 이미지를 선택해 주세요.")
 
