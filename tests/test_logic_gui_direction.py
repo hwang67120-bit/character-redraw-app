@@ -42,6 +42,17 @@ def test_guess_rules_are_unchanged():
     assert guessed_body_parts({}) == ()
 
 
+def test_preferences_file_loads_qt_only_when_it_opens_the_store():
+    """새 프로세스에서 불러오기만 하면 Qt가 올라오지 않는다(이미 Qt를 올린 시험 프로세스에서는 볼 수 없어 따로 띄운다)."""
+    import subprocess
+    import sys
+    code = ("import sys; import genai_lab.character_preferences, genai_lab.onepass_gender; "
+            "print(sorted(n for n in sys.modules if n.split('.')[0] == 'PySide6'))")
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT.parent, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "[]"
+
+
 def test_screen_uses_the_same_functions():
     from genai_lab import character_features, studio_controller
     assert studio_controller.guessed_body_parts is character_features.guessed_body_parts
