@@ -418,7 +418,7 @@ def prepare_flux(directory, req, canvas, rgb, scores, safety, joints, face, star
     from genai_lab.character_features import extract_features
     from genai_lab.identity_anchors import anchors, body_part_kinds
     from genai_lab.identity_autofix import kinds_table
-    from genai_lab.studio_controller import guessed_body_parts, guessed_gender
+    from genai_lab.character_features import guessed_body_parts, guessed_gender
     from genai_lab.style_redraw_flux import flux_prompt, framing, style_lora_weight
     from genai_lab.style_redraw_hand_reference import attach_hand_reference_prompt
     from genai_lab.style_redraw_inputs import trait_rows

@@ -33,6 +33,7 @@ from genai_lab.studio_proportion import prepare_studio_pose, prepare_studio_head
 from genai_lab.studio_proportion_gui import select_head_region, review_head_outline
 from genai_lab.studio_garment_warnings import garment_warnings, garment_review
 from genai_lab.character_features import features_text, parse_features_text, tag_features, weak_note
+from genai_lab.character_features import guessed_body_parts, guessed_gender   # 계산은 로직 파일에 있다. 화면 쪽 코드가 쓰던 이름을 그대로 둔다
 from genai_lab.character_preferences import (load_character_features, save_character_features,
                                              load_character_body_parts, load_character_gender, save_character_body_parts,
                                              save_character_gender)
@@ -1485,40 +1486,6 @@ def remember_qwen_settings(path, store=None):
 def character_source(analysis):
     """성별 저장 키로 쓰는 원래 캐릭터 파일 경로."""
     return analysis.get("references", {}).get("character", {}).get("source") or analysis.get("source")
-
-
-def guessed_gender(analysis):
-    """자동 분석(태그 점수)으로 미리 채울 값. 틀릴 수 있어(남성 캐릭터를 1girl 0.88로 읽은 사례) 사용자가 확인한다."""
-    scores = analysis.get("character_scores", {})
-    boy, girl = scores.get("1boy", 0.0), scores.get("1girl", 0.0)
-    if max(boy, girl) < 0.5:
-        return "unspecified"
-
-    return "male" if boy > girl else "female"
-
-
-def guessed_body_parts(analysis):
-    """자동 분석(태그 점수)으로 미리 채울 동물 귀·꼬리·날개. 틀릴 수 있어 사용자가 확인한다(D-111)."""
-    scores = analysis.get("character_scores", {})
-    not_animal = ("pointy_ears", "long_pointy_ears", "fake_animal_ears")   # 엘프 귀·가짜 귀는 동물 귀가 아니다(머리는 원본 픽셀로 붙는다)
-
-    def hit(exact, suffix):
-        """태그 점수에서 해당 부위 태그가 0.5 이상으로 있는지 본다.
-
-        입력: exact — 정확히 일치할 태그 이름, suffix — 이 글자로 끝나는 태그도 인정.
-        반환: bool.
-        """
-        return any(v >= 0.5 and (k == exact or k.endswith(suffix)) and k not in not_animal for k, v in scores.items())
-
-    found = []
-    if hit("animal_ears", "_ears"):
-        found.append("ears")
-    if hit("tail", "_tail"):
-        found.append("tail")
-    if hit("wings", "_wings"):
-        found.append("wings")
-
-    return tuple(found)
 
 
 def confirmation_provenance(analysis, saved_gender, saved_body_parts, body_parts=None):

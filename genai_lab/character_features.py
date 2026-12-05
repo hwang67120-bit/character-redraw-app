@@ -50,6 +50,41 @@ MAX_DISTINCTIVE = 4
 
 UNKNOWN_WORDS = ("모름", "확인 불가", "?", "unknown")
 NONE_WORDS = ("없음", "none", "-")
+NOT_ANIMAL_EARS = ("pointy_ears", "long_pointy_ears", "fake_animal_ears")   # 엘프 귀·가짜 귀는 동물 귀가 아니다(머리는 원본 픽셀로 붙는다)
+
+
+def guessed_gender(analysis):
+    """자동 분석(태그 점수)으로 미리 채울 값. 틀릴 수 있어(남성 캐릭터를 1girl 0.88로 읽은 사례) 사용자가 확인한다.
+    화면(확인 창)과 화면 없는 그리기 작업이 같은 규칙을 쓰도록 화면 파일이 아닌 여기에 둔다."""
+    scores = analysis.get("character_scores", {})
+    boy, girl = scores.get("1boy", 0.0), scores.get("1girl", 0.0)
+    if max(boy, girl) < TAG_THRESHOLD:
+        return "unspecified"
+
+    return "male" if boy > girl else "female"
+
+
+def guessed_body_parts(analysis):
+    """자동 분석(태그 점수)으로 미리 채울 동물 귀·꼬리·날개. 틀릴 수 있어 사용자가 확인한다(D-111). 반환: BODY_PARTS 순서의 이름 튜플."""
+    scores = analysis.get("character_scores", {})
+
+    def hit(exact, suffix):
+        """태그 점수에서 해당 부위 태그가 문턱(TAG_THRESHOLD) 이상으로 있는지 본다.
+
+        입력: exact — 정확히 일치할 태그 이름, suffix — 이 글자로 끝나는 태그도 인정.
+        반환: bool.
+        """
+        return any(v >= TAG_THRESHOLD and (k == exact or k.endswith(suffix)) and k not in NOT_ANIMAL_EARS for k, v in scores.items())
+
+    found = []
+    if hit("animal_ears", "_ears"):
+        found.append("ears")
+    if hit("tail", "_tail"):
+        found.append("tail")
+    if hit("wings", "_wings"):
+        found.append("wings")
+
+    return tuple(found)
 
 
 def tag_features(scores):

@@ -257,7 +257,7 @@ PART_TAG_MIN = 0.2      # 기록할 부위 태그(꼬리 종류 등) 하한
 def missing_body_parts(body_parts, result_scores):
     """확인된 동물 귀·꼬리·날개가 결과 그림의 태그(WD 태거, 준비 단계와 같은 규칙 guessed_body_parts)에서 안 보이면 그 이름 목록.
     부위 분할기는 원본에서도 꼬리를 못 잡아(U003·U007·U008 원본 0픽셀) 쓰지 않는다(D-221). 자동 탈락이 아니라 표시."""
-    from genai_lab.studio_controller import guessed_body_parts
+    from genai_lab.character_features import guessed_body_parts
     found = guessed_body_parts(dict(character_scores=result_scores or {}))
     return [p for p in tuple(body_parts or ()) if p not in found]
 

@@ -6,7 +6,7 @@
 자동 판정은 사람 판정의 근거를 보여 주는 것이지 대신하지 않는다.
 """
 from genai_lab.character_features import (EYE_COLOR_TAGS, HAIR_COLOR_TAGS, HAIR_LENGTH_TAGS, HAIR_STYLE_TAGS, HEAD_ACCESSORY_TAGS,
-                                          SKIN_TAGS)
+                                          SKIN_TAGS, guessed_body_parts)
 
 ANCHOR_MIN = 0.5            # 원본에서 이만큼 확실해야 고정 특징으로 삼는다
 KEPT_MIN = 0.35             # 결과에서 이 이상이면 유지(그림체가 바뀌면 태그 확신이 낮아지는 것을 감안)
@@ -53,7 +53,6 @@ BODY_PART_LABELS = {"ears": "동물 귀", "tail": "꼬리", "wings": "날개"}
 
 def anchors(scores):
     """원본 태그 → 고정 특징 목록 [dict(group, label, tag, score)]. 동물 귀·꼬리·날개는 사용자 화면과 같은 규칙(guessed_body_parts)."""
-    from genai_lab.studio_controller import guessed_body_parts
     scores = scores or {}
     found = []
     for group, label, tags, exclusive in GROUPS:
@@ -90,7 +89,6 @@ def body_part_kinds(scores, body_parts):
 
 def compare(original_anchors, result_scores):
     """고정 특징마다 결과에서 유지·바뀜·사라짐·판단 불가. 반환: dict(items, kept, changed, lost, unclear, score)."""
-    from genai_lab.studio_controller import guessed_body_parts
     result_scores = result_scores or {}
     result_parts = guessed_body_parts(dict(character_scores=result_scores))
     exclusive = {g: tags for g, _, tags, one in GROUPS if one}
