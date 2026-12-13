@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog
 
 from gui_main import GenAILabWindow
-from genai_lab.studio_ui import ImagePreview
+from genai_lab.ui.studio_ui import ImagePreview
 
 
 def create_window():

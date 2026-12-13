@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from genai_lab.clothing import (
+from genai_lab.core.clothing import (
     CharacterAgnosticApprovedInput,
     CharacterClothingProtectionError,
     CharacterClothingTryOnRequest,

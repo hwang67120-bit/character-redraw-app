@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
-from genai_lab.reference_contract import validate_reference_mode, validate_visual_inputs, validate_visual_condition
+from genai_lab.core.reference_contract import validate_reference_mode, validate_visual_inputs, validate_visual_condition
 
 
 def valid_inputs():

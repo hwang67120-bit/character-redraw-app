@@ -6,12 +6,12 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.part_color_descriptions import (
+from genai_lab.core.part_color_descriptions import (
     PartColorNamer, PartColorDescription, color_prompt_tags, bind_color_descriptions,
     describe_input_part_colors, color_description_summary,
 )
-from genai_lab.part_color_analysis import analyze_part_colors
-from genai_lab.reference_prompt_budget import build_reference_prompt, PromptBudgetError
+from genai_lab.core.part_color_analysis import analyze_part_colors
+from genai_lab.core.reference_prompt_budget import build_reference_prompt, PromptBudgetError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,7 +127,7 @@ def test_color_conditions_are_required_and_optional_quality_goes_first():
 
 def test_ui_requires_explicit_color_approval_and_keeps_unresolved_unselectable():
     from PySide6.QtWidgets import QApplication
-    from genai_lab.character_tag_review import CharacterTagReview
+    from genai_lab.ui.character_tag_review import CharacterTagReview
     app = QApplication.instance() or QApplication([])
     desc = (proposal(), namer().describe("ears", None))
     with Image.new("RGB", (32, 32)) as image:

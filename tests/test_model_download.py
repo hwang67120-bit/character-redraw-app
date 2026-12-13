@@ -9,9 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from genai_lab import model_download as download
-from genai_lab import model_setup
-from genai_lab.model_download_manifest import DownloadError, catalogue, inline_row, safe_relative, https_url
+from genai_lab.app import model_download as download
+from genai_lab.app import model_setup
+from genai_lab.app.model_download_manifest import DownloadError, catalogue, inline_row, safe_relative, https_url
 
 
 def row(data=b"test model", path="flux/model.bin"):
@@ -27,7 +27,7 @@ class Response(io.BytesIO):
 
 
 def test_catalogue_includes_exact_default_style_and_pinned_original_detectors():
-    from genai_lab.model_home import LAYOUT
+    from genai_lab.infra.model_home import LAYOUT
     c = catalogue()
     style = next(r for r in c["files"] if r["component"] == "style_lora")
     spec = json.loads((model_setup.ROOT / "configs/flux_nf4_model_files.json").read_text(encoding="utf-8"))
@@ -213,14 +213,14 @@ def test_ui_real_unpublished_download_shows_reason_and_keeps_studio_closed(tmp_p
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
     # 실제 설정은 게시 저장소가 연결돼 있어 진짜로 받기 시작한다. 이 시험은 게시 주소가 자리 표시인 사본으로 '미등록' 안내를 본다.
-    from genai_lab.model_download_manifest import SOURCES, SOURCES_ENV
+    from genai_lab.app.model_download_manifest import SOURCES, SOURCES_ENV
     placeholder = json.loads(SOURCES.read_text(encoding="utf-8"))
     placeholder["publisher"].update(repo_id="<OWNER>/<MODEL_REPOSITORY>", revision="<FULL_COMMIT_SHA>")
     sources = tmp_path / "sources-unpublished.json"
     sources.write_text(json.dumps(placeholder, ensure_ascii=False), encoding="utf-8")
     monkeypatch.setenv(SOURCES_ENV, str(sources))
     from PySide6.QtWidgets import QApplication
-    from genai_lab.model_setup_ui import ModelSetupWindow
+    from genai_lab.ui.model_setup_ui import ModelSetupWindow
     app = QApplication.instance() or QApplication([])
     w = ModelSetupWindow(record_file=tmp_path / "record.json")
     w.set_folder(tmp_path / "home")
@@ -243,7 +243,7 @@ def test_ui_real_unpublished_download_shows_reason_and_keeps_studio_closed(tmp_p
 def test_ui_failed_start_releases_busy_state(tmp_path):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
-    from genai_lab.model_setup_ui import ModelSetupWindow
+    from genai_lab.ui.model_setup_ui import ModelSetupWindow
     app = QApplication.instance() or QApplication([])
     w = ModelSetupWindow(download=lambda *a: [str(tmp_path / "missing.exe")], record_file=tmp_path / "record.json")
     w.set_folder(tmp_path / "home")
@@ -307,7 +307,7 @@ def test_real_http_transport_with_range_on_loopback(tmp_path):
 def test_ui_download_can_complete_and_cancel_through_same_result_contract(tmp_path):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
-    from genai_lab.model_setup_ui import ModelSetupWindow
+    from genai_lab.ui.model_setup_ui import ModelSetupWindow
     app = QApplication.instance() or QApplication([])
     worker = tmp_path / "fake_worker.py"
     worker.write_text(

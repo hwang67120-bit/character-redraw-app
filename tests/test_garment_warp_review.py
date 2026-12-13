@@ -4,15 +4,15 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.character_target_landmarks import (
+from genai_lab.core.character_target_landmarks import (
     CharacterTargetLandmarkResult,
 )
-from genai_lab.clothing import ClothingCategory
-from genai_lab.garment_component_matching import (
+from genai_lab.core.clothing import ClothingCategory
+from genai_lab.core.garment_component_matching import (
     propose_garment_component_matches,
 )
-from genai_lab.garment_landmarks import extract_garment_mask_landmarks
-from genai_lab.garment_warp_review import (
+from genai_lab.core.garment_landmarks import extract_garment_mask_landmarks
+from genai_lab.core.garment_warp_review import (
     GarmentWarpReviewError,
     GarmentWarpReviewSettings,
     approve_garment_tps_warp_review,

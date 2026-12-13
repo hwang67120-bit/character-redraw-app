@@ -5,14 +5,14 @@ import json
 import pytest
 from PySide6.QtCore import QSettings
 
-from genai_lab.character_preferences import save_character_gender
-from genai_lab.onepass_gender import prepare_onepass_gender
-from genai_lab.onepass_prompt import CharacterTagGroups, assemble_onepass_prompt, plan_prompt_chunks
-from genai_lab.onepass_prompt_settings import OnePassPromptSettings
-from genai_lab.onepass_prompt_tokenizers import load_onepass_tokenizers
-from genai_lab.onepass_garment_vocabulary import garment_nouns, uncovered_parts, filter_pocket_tags
-from genai_lab.onepass_character import select_pose_tags
-from genai_lab.onepass_pose import Finding, PoseAssessment, apply_input_policy, findings_for_display
+from genai_lab.core.character_preferences import save_character_gender
+from genai_lab.core.onepass_gender import prepare_onepass_gender
+from genai_lab.core.onepass_prompt import CharacterTagGroups, assemble_onepass_prompt, plan_prompt_chunks
+from genai_lab.core.onepass_prompt_settings import OnePassPromptSettings
+from genai_lab.core.onepass_prompt_tokenizers import load_onepass_tokenizers
+from genai_lab.core.onepass_garment_vocabulary import garment_nouns, uncovered_parts, filter_pocket_tags
+from genai_lab.core.onepass_character import select_pose_tags
+from genai_lab.core.onepass_pose import Finding, PoseAssessment, apply_input_policy, findings_for_display
 
 RECORDS = json.loads((Path(__file__).parent / 'fixtures/onepass_prompt_records.json').read_text(encoding='utf-8'))
 
@@ -192,7 +192,7 @@ def test_k1_display_dedup_preserves_both_observations_and_policy():
 
 
 # 확인한 부속 부위 설명으로 기존 성별·태그 규칙을 바꾸면 안 된다.
-from genai_lab.onepass_prompt import (
+from genai_lab.core.onepass_prompt import (
     AppearanceOverrides, PartAppearance, appendage_tags,
 )
 
@@ -285,7 +285,7 @@ def test_appearance_records_chunk_growth_without_truncation(tmp_path, store):
     assert all(len(chunk.token_ids) == 77 for e in out.encoders for chunk in e.positive)
 
 
-from genai_lab.reference_tag_policy import APPENDAGE_EXPOSURE_TAGS, excluded_appendage_tag
+from genai_lab.core.reference_tag_policy import APPENDAGE_EXPOSURE_TAGS, excluded_appendage_tag
 
 
 @pytest.mark.parametrize("tag", sorted(APPENDAGE_EXPOSURE_TAGS) + [

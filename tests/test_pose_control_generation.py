@@ -3,12 +3,12 @@ from types import SimpleNamespace
 
 from PIL import Image, ImageDraw
 
-from genai_lab.generator import generate_character_candidate
-from genai_lab.pose_estimation import (
+from genai_lab.core.generator import generate_character_candidate
+from genai_lab.core.pose_estimation import (
     PoseEstimationApprovedInput,
     PoseJointCoordinateCandidate,
 )
-from genai_lab.request import (
+from genai_lab.core.request import (
     CharacterFramingType,
     CharacterGenerationRequest,
 )

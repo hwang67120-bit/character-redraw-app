@@ -3,8 +3,8 @@ import copy
 import cv2
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_candidates import observe_finger_candidates, _merge_repeated_turns
-from genai_lab.style_redraw_finger_structure import assess_finger_structure
+from genai_lab.core.style_redraw_finger_candidates import observe_finger_candidates, _merge_repeated_turns
+from genai_lab.core.style_redraw_finger_structure import assess_finger_structure
 
 def region(w=240, h=180):
     return [dict(id="r", box=[0, 0, w, h], basis="test")]

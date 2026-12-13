@@ -3,10 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab import model_home, model_setup
-from genai_lab.app_home import ENV, app_home, runtime_python
-from genai_lab.child_env import child_environment
-from genai_lab.studio_generation import StudioRuntime
+from genai_lab.infra import model_home
+from genai_lab.app import model_setup
+from genai_lab.infra.app_home import ENV, app_home, runtime_python
+from genai_lab.infra.child_env import child_environment
+from genai_lab.app.studio_generation import StudioRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
 

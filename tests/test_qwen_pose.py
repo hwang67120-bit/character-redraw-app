@@ -8,16 +8,16 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from genai_lab.qwen_preservation import (PreservationSpec, PreservationItem, confirm_item,
+from genai_lab.core.qwen_preservation import (PreservationSpec, PreservationItem, confirm_item,
     draft_from_reports, file_sha, json_sha)
-from genai_lab.qwen_pose_prompt import PoseEditInstructions, assemble_pose_edit_prompt
-from genai_lab.qwen_pose_settings import QwenPoseSettings, EXPECTED_VERSIONS, check_runtime_versions, output_dimensions
-from genai_lab.qwen_pose_edit import (
+from genai_lab.core.qwen_pose_prompt import PoseEditInstructions, assemble_pose_edit_prompt
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings, EXPECTED_VERSIONS, check_runtime_versions, output_dimensions
+from genai_lab.app.qwen_pose_edit import (
     PoseEditWorkflow, make_request, product_preview, run_pose_edit, write_json, assert_parent_gpu_released,
 )
-from genai_lab.qwen_pose_worker import validate_request, UntruncatedProcessor
-from genai_lab.qwen_pose_review import save_user_review, GLOBAL_FIELDS
-from genai_lab.qwen_preservation_analysis import report_candidates
+from genai_lab.app.workers.qwen_pose_worker import validate_request, UntruncatedProcessor
+from genai_lab.app.qwen_pose_review import save_user_review, GLOBAL_FIELDS
+from genai_lab.core.qwen_preservation_analysis import report_candidates
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/qwen_preservation_b.json").read_text(encoding="utf-8"))
 HANDS = "Both arms hang down at the sides of the body, and each hand rests lightly beside the hip, next to the side seam of the shorts."
@@ -116,7 +116,7 @@ def test_analysis_failure_never_invents_facts(image, source):
 def test_local_wd_analysis_cannot_download(tmp_path, monkeypatch):
     import huggingface_hub
     from huggingface_hub.errors import LocalEntryNotFoundError
-    from genai_lab.clothing_analysis import (
+    from genai_lab.core.clothing_analysis import (
         ClothingDesignAnalysisSettings, download_wd14_model_files, ClothingDesignAnalysisError,
     )
     calls = []
@@ -310,7 +310,7 @@ def test_request_hash_and_prompt_validation(image, tmp_path):
 
 
 def test_worker_versions_fail_before_inference_import(image, tmp_path, monkeypatch):
-    import genai_lab.qwen_pose_worker as worker
+    import genai_lab.app.workers.qwen_pose_worker as worker
     req = make_request(approved(image), image, file_sha(image), settings=settings(tmp_path))
     write_json(tmp_path / "request.json", req)
 
@@ -367,7 +367,7 @@ def test_subprocess_request_and_user_review(image, tmp_path, basis_size, legacy)
             return self.returncode
 
     result = run_pose_edit(req, out, flow, popen=Process)
-    assert result.exists() and seen[0][0][1:3] == ["-m", "genai_lab.qwen_pose_worker"]
+    assert result.exists() and seen[0][0][1:3] == ["-m", "genai_lab.app.workers.qwen_pose_worker"]
     assert seen[0][1]["shell"] is False
     assert "gguf" not in seen[0][0]
     with Image.open(result) as product:
@@ -449,7 +449,7 @@ def test_existing_output_never_overwritten(image, tmp_path):
 
 
 def test_model_file_manifest_checks_all_files(tmp_path):
-    from genai_lab.qwen_pose_settings import validate_model_files
+    from genai_lab.core.qwen_pose_settings import validate_model_files
     root = tmp_path / 'model'
     root.mkdir()
     names = ['model_index.json', 'scheduler/scheduler_config.json', 'text_encoder/config.json',
@@ -476,7 +476,7 @@ def test_model_file_manifest_checks_all_files(tmp_path):
 
 def test_gui_defaults_unconfirmed_and_optional_pose_empty(image, tmp_path):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.qwen_pose_gui import QwenPoseDialog
+    from genai_lab.ui.qwen_pose_gui import QwenPoseDialog
     app = QApplication.instance() or QApplication([])
     dialog = QwenPoseDialog(image, image, settings(tmp_path), PoseEditWorkflow(gpu_probe=lambda:{}), tmp_path)
     dialog.analysis_done(([], None))
@@ -540,8 +540,8 @@ def test_replay_preparation_cpu_only(image, tmp_path):
 
 
 def test_parent_polls_only_immutable_progress(image, tmp_path, monkeypatch):
-    import genai_lab.qwen_pose_edit as edit
-    from genai_lab.qwen_record_io import publish_progress, write_terminal
+    import genai_lab.app.qwen_pose_edit as edit
+    from genai_lab.core.qwen_record_io import publish_progress, write_terminal
     request = make_request(approved(image), image, file_sha(image), settings=settings(tmp_path))
     out = tmp_path / 'progress-parent'
     seen = []

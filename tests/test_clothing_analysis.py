@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.clothing_analysis import (
+from genai_lab.core.clothing_analysis import (
     ClothingTagLabel,
     build_general_tag_candidates,
     load_wd14_tag_labels,
@@ -14,20 +14,20 @@ from genai_lab.clothing_analysis import (
 
 @pytest.mark.parametrize('tag', ['1girl', '1boy', '6+girls', '2boys', '1other', 'male_focus', 'FEMALE', 'multiple_girls'])
 def test_garment_person_tags_excluded(tag):
-    from genai_lab.reference_tag_policy import excluded_garment_tag
+    from genai_lab.core.reference_tag_policy import excluded_garment_tag
     assert excluded_garment_tag(tag)
 
 
 @pytest.mark.parametrize('tag', ['blue_jacket', 'high_heels', 'skirt', 'pants', 'white_shirt'])
 def test_garment_design_tags_remain(tag):
-    from genai_lab.reference_tag_policy import excluded_garment_tag
+    from genai_lab.core.reference_tag_policy import excluded_garment_tag
     assert not excluded_garment_tag(tag)
 
 
 def test_generic_wd_image_analysis_accepts_character_source(monkeypatch, tmp_path):
     import sys
     from types import SimpleNamespace
-    import genai_lab.clothing_analysis as module
+    import genai_lab.core.clothing_analysis as module
     labels = [module.ClothingTagLabel('1boy', 0), module.ClothingTagLabel('blue_hair', 0)]
     monkeypatch.setattr(
         module, 'download_wd14_model_files', lambda settings: (tmp_path / 'model.onnx', tmp_path / 'labels.csv')

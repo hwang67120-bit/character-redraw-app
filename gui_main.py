@@ -1,11 +1,11 @@
 if __name__ == "__main__":      # 패키지를 불러오는 10~20초 동안 멈춘 것처럼 보이지 않게
     print("캐릭터 작업실을 여는 중입니다. 창이 뜰 때까지 10~20초 걸립니다...", flush=True)
-from genai_lab.local_paths import dev_str
+from genai_lab.infra.local_paths import dev_str
 import gc
 import sys
 import os
 import traceback
-from genai_lab.child_env import isolate_hf_credentials
+from genai_lab.infra.child_env import isolate_hf_credentials
 isolate_hf_credentials()        # D-172: 사용자 허깅페이스 토큰을 읽지 않는다(라이브러리를 불러오기 전에)
 from pathlib import Path
 import torch
@@ -14,30 +14,30 @@ from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QVBoxLayout, QLabel, QFileDialog, QMessageBox, QDialog, QScrollArea,
 )
-from genai_lab.studio_ui import STEP1_BUTTON, build_studio, refresh_reference_previews
-from genai_lab.body_comparison import ConfirmedCharacterBodyComparison
-from genai_lab.generation_orchestrator import GenerationOrchestrator
-from genai_lab.final_candidate_review import APPROVED, REJECTED, FinalReviewEvidence
-from genai_lab.clothing import ClothingCategory
-from genai_lab.clothing_reference import (
+from genai_lab.ui.studio_ui import STEP1_BUTTON, build_studio, refresh_reference_previews
+from genai_lab.core.body_comparison import ConfirmedCharacterBodyComparison
+from genai_lab.app.generation_orchestrator import GenerationOrchestrator
+from genai_lab.core.final_candidate_review import APPROVED, REJECTED, FinalReviewEvidence
+from genai_lab.core.clothing import ClothingCategory
+from genai_lab.core.clothing_reference import (
     ClothingCombinedMaskCandidate, ClothingDesignAnalysisResult, ClothingDesignSummary,
     ClothingExtractionCandidate, ClothingMaskExtractionResult, ClothingRegionCandidate, NormalizedClothingSource,
 )
-from genai_lab.reference import ApprovedReferenceImage
-from genai_lab.pose_reference import PoseReferenceApprovedInput
-from genai_lab.pose_estimation import PoseEstimationApprovedInput
-from genai_lab.original_body_pose import OriginalBodyPose
-from genai_lab.garment_warp_review import GarmentWarpApprovedInput
-from genai_lab.garment_lineart import GarmentLineartApprovedInput
-from genai_lab.result import CharacterGenerationCandidate
-from genai_lab.workflow import GenerationWorkflowContext, GenerationWorkflowStage
-from genai_lab.legacy_gui_dialogs import CLOTHING_REFERENCE_GENERATION_MODE, FRAMING_OPTIONS
-from genai_lab.legacy_gui_workflow import LegacyWorkflowWindow
+from genai_lab.core.reference import ApprovedReferenceImage
+from genai_lab.core.pose_reference import PoseReferenceApprovedInput
+from genai_lab.core.pose_estimation import PoseEstimationApprovedInput
+from genai_lab.core.original_body_pose import OriginalBodyPose
+from genai_lab.core.garment_warp_review import GarmentWarpApprovedInput
+from genai_lab.core.garment_lineart import GarmentLineartApprovedInput
+from genai_lab.core.result import CharacterGenerationCandidate
+from genai_lab.app.workflow import GenerationWorkflowContext, GenerationWorkflowStage
+from genai_lab.ui.legacy_gui_dialogs import CLOTHING_REFERENCE_GENERATION_MODE, FRAMING_OPTIONS
+from genai_lab.ui.legacy_gui_workflow import LegacyWorkflowWindow
 
 
 class GenAILabWindow(LegacyWorkflowWindow):
     """작업실 창. 지금 화면(사용자 화면·개발 화면)이 쓰는 메서드만 여기 두고, 예전 SDXL 생성 연쇄는
-    LegacyWorkflowWindow(genai_lab/legacy_gui_workflow.py, QMainWindow 하위 클래스)에서 상속한다."""
+    LegacyWorkflowWindow(genai_lab/ui/legacy_gui_workflow.py, QMainWindow 하위 클래스)에서 상속한다."""
     def __init__(self):
         """주 창을 만든다: 상태 변수를 비우고, 작업실 화면과 작업 제어기를 붙인다.
 
@@ -109,9 +109,9 @@ class GenAILabWindow(LegacyWorkflowWindow):
         self.default_get_dir = os.path.join(user_profile, "Downloads") if user_profile else ""
 
         build_studio(self, FRAMING_OPTIONS, CLOTHING_REFERENCE_GENERATION_MODE)
-        from genai_lab.studio_controller import StudioController
+        from genai_lab.ui.studio_controller import StudioController
         self.studio = StudioController(self)
-        from genai_lab.studio_product import ProductFlow, developer_mode
+        from genai_lab.ui.studio_product import ProductFlow, developer_mode
         self.developer_mode = developer_mode()  # 기본은 사용자 화면(D-151). 개발·평가 화면은 GENAI_STUDIO_DEVELOPER=1 또는 --developer
         if not self.developer_mode:
             self.studio.product = ProductFlow(self.studio)
@@ -133,9 +133,9 @@ class GenAILabWindow(LegacyWorkflowWindow):
             QMessageBox.information(self, "실행 중", "현재 생성·분석이 끝난 뒤 자세 편집을 시작하세요.")
             return
 
-        from genai_lab.qwen_pose_settings import QwenPoseSettings
-        from genai_lab.qwen_pose_edit import PoseEditWorkflow
-        from genai_lab.qwen_pose_gui import QwenPoseDialog
+        from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+        from genai_lab.app.qwen_pose_edit import PoseEditWorkflow
+        from genai_lab.ui.qwen_pose_gui import QwenPoseDialog
         settings_path, _ = QFileDialog.getOpenFileName(self, "Qwen 런타임 설정 JSON", "", "JSON (*.json)")
         if not settings_path:
             return
@@ -750,7 +750,7 @@ def open_install_check(home=None):
     if home is not None:
         os.environ["GENAI_MODEL_HOME"] = str(home)
 
-    from genai_lab.install_check_ui import InstallCheckWindow
+    from genai_lab.ui.install_check_ui import InstallCheckWindow
     window = InstallCheckWindow()
     window.show()
     window.raise_()
@@ -760,8 +760,8 @@ def open_install_check(home=None):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    from genai_lab.app_home import app_home
-    from genai_lab.model_setup import current_paths_pass, startup_decision
+    from genai_lab.infra.app_home import app_home
+    from genai_lab.app.model_setup import current_paths_pass, startup_decision
     # D-173: 검증된 모델 폴더 기록 → 그 폴더로 작업실. 개발 실행은 기록이 없어도 지금 경로가 빠른 검사를 통과하면 작업실.
     # D-174: 배포판(GENAI_APP_HOME)은 그 우회 없이 기록이 없으면 준비 화면. 그 밖에는(또는 --model-setup) 준비 화면.
     packaged = app_home() is not None
@@ -773,7 +773,7 @@ if __name__ == "__main__":
     if decision == "studio":
         windows.append(open_window(value))
     else:
-        from genai_lab.model_setup_ui import ModelSetupWindow
+        from genai_lab.ui.model_setup_ui import ModelSetupWindow
         def ready(home):
             """모델 준비가 끝나면 작업실 창을 열고 준비 화면을 닫는다.
 

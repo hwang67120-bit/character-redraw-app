@@ -97,16 +97,16 @@ def fake_segment(*runs):
 
 
 def patch_segmentation(*runs):
-    import genai_lab.free_generation_pipeline as free
-    import genai_lab.outfit_edit_pipeline as outfit
+    import genai_lab.app.free_generation_pipeline as free
+    import genai_lab.app.outfit_edit_pipeline as outfit
     fake = fake_segment(*runs)
     outfit.segment_canvas = fake
     free.segment_canvas = fake
 
 
 def runtime_and_settings():
-    from genai_lab import studio_generation
-    from genai_lab.qwen_outfit_edit import load_qwen_settings
+    from genai_lab.app import studio_generation
+    from genai_lab.app.qwen_outfit_edit import load_qwen_settings
     runtime = studio_generation.StudioRuntime.from_environment()
     return runtime, load_qwen_settings(runtime.qwen_settings)
 
@@ -118,14 +118,15 @@ def trace_inputs(run):
 
 
 def scenario_base4(out):
-    from genai_lab import studio_free_generation, studio_generation
-    import genai_lab.free_generation_pipeline as free
-    import genai_lab.qwen_outfit_edit as q
+    from genai_lab.ui import studio_free_generation
+    from genai_lab.app import studio_generation
+    import genai_lab.app.free_generation_pipeline as free
+    import genai_lab.app.qwen_outfit_edit as q
     runtime, settings = runtime_and_settings()
     q.run_outfit_edit = fake_qwen(B2_RUN / "outfit-edit/qwen/raw.png")
     free.run_free_generation_edit = fake_qwen(B2_RUN / "free-generation/qwen/raw.png")
     patch_segmentation(B2_RUN / "outfit-edit", B2_RUN / "free-generation")
-    from genai_lab.outfit_edit_pipeline import run_outfit_pipeline
+    from genai_lab.app.outfit_edit_pipeline import run_outfit_pipeline
     return [
         ("A_analyze_inputs", lambda: studio_generation.analyze_inputs(B2_CHAR, B2_GARM, out / "A" / "inputs", runtime, require_face=False)),
         ("B_analyze_base", lambda: studio_free_generation.analyze_base(B2_CHAR, runtime)),
@@ -139,18 +140,18 @@ def scenario_base4(out):
 
 def scenario_outfit_retry(out):
     """첫 결과를 흰 그림으로 대신해 머리 붙이기가 실패하게 하고, 두 번째 seed 경로까지 지나가게 한다."""
-    import genai_lab.qwen_outfit_edit as q
+    import genai_lab.app.qwen_outfit_edit as q
     runtime, settings = runtime_and_settings()
     q.run_outfit_edit = fake_qwen("white", B2_RUN / "outfit-edit/qwen/raw.png")
     patch_segmentation(B2_RUN / "outfit-edit")
-    from genai_lab.outfit_edit_pipeline import run_outfit_pipeline
+    from genai_lab.app.outfit_edit_pipeline import run_outfit_pipeline
     return [("C_outfit_retry", lambda: run_outfit_pipeline(B2_CHAR, B2_GARM, settings=settings, head_accessories="keep", runtime=runtime,
                                                            directory=out / "C", gender="female", body_parts=[], character_features=B2_FEATURES))]
 
 
 def scenario_hair_restore(out):
     """10/23 GUI 실행의 두 결과(둘 다 머리색 위반 → 복원 후보 restored)를 그대로 다시 지나가게 한다."""
-    import genai_lab.free_generation_pipeline as free
+    import genai_lab.app.free_generation_pipeline as free
     runtime, settings = runtime_and_settings()
     base, features, gender, parts, request = trace_inputs(RED_RUN)
     free.run_free_generation_edit = fake_qwen(
@@ -164,10 +165,10 @@ def scenario_hair_restore(out):
 
 def scenario_hair_auto(out):
     """요청 35 M6 LoRA 없음 결과(hair_auto auto_selected)를 다시 지나가게 한다."""
-    import genai_lab.free_generation_pipeline as free
+    import genai_lab.app.free_generation_pipeline as free
     runtime, settings = runtime_and_settings()
     case = next(c for c in json.loads((M6_TRIAL / "cases.json").read_text(encoding="utf-8")) if c["case"] == "M6")
-    from genai_lab.scene_composer import compose_scene
+    from genai_lab.core.scene_composer import compose_scene
     free.run_free_generation_edit = fake_qwen(M6_TRIAL / "runs/M6-none/qwen/raw.png")
     patch_segmentation(M6_TRIAL / "runs/M6-none")
     return [("D_hair_auto", lambda: free.run_free_generation(DATA / case["base"], case["features"], compose_scene(case["scene_seed"])["text"],
@@ -184,8 +185,8 @@ def scenario_memory_link(out):
     copy = out / "character-memory-copy"
     shutil.copytree(source, copy)
     os.environ["GENAI_CHARACTER_MEMORY"] = str(copy)
-    from genai_lab.character_memory import CharacterMemory
-    from genai_lab.studio_product import auto_identity
+    from genai_lab.core.character_memory import CharacterMemory
+    from genai_lab.ui.studio_product import auto_identity
     return [("M_auto_identity", lambda: auto_identity(MEMORY_CHARACTER, dict(character_scores={}), CharacterMemory()))]
 
 
@@ -229,7 +230,7 @@ SCENARIOS = dict(base4=scenario_base4, outfit_retry=scenario_outfit_retry, hair_
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     name, out = argv[0], Path(argv[1])
-    from genai_lab.child_env import isolate_hf_credentials
+    from genai_lab.infra.child_env import isolate_hf_credentials
     isolate_hf_credentials()          # 작업실(gui_main)과 같게: 사용자 허깅페이스 토큰을 읽지 않는다(D-172)
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "-1":      # PowerShell에서 빈 값은 변수 삭제가 된다 → -1로 숨긴다
         raise SystemExit("GPU를 숨기고 실행하세요(CUDA_VISIBLE_DEVICES=-1).")

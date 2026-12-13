@@ -1,6 +1,6 @@
 import copy
 import pytest
-from genai_lab.style_redraw_hand_structure_plan import build_hand_structure_plan
+from genai_lab.core.style_redraw_hand_structure_plan import build_hand_structure_plan
 
 SHA = "a" * 64
 

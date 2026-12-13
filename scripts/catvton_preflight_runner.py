@@ -12,8 +12,8 @@ from PIL import Image
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from genai_lab.image_digest import calculate_image_pixel_sha256
-from genai_lab.guardrails import (
+from genai_lab.infra.image_digest import calculate_image_pixel_sha256
+from genai_lab.core.guardrails import (
     create_catvton_preflight_guard_results,
     evaluate_guard_results,
 )

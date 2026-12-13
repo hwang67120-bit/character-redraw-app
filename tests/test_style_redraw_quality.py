@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.style_redraw_quality import (
+from genai_lab.core.style_redraw_quality import (
     audit_flux_prompt, build_contract, choose_correction, correction_regressions, diagnose_candidate)
-from genai_lab.style_redraw_flux import flux_prompt, UPPER_FRAMING, COWBOY_FRAMING
+from genai_lab.core.style_redraw_flux import flux_prompt, UPPER_FRAMING, COWBOY_FRAMING
 
 KINDS = {tag: dict(kind=kind, **{kind: 1.0}) for tag, kind in [
     ("blue_eyes", "body"), ("long_hair", "body"), ("furry", "body"),
@@ -118,7 +118,7 @@ def test_chat_template_counts_towards_limit():
 
 
 def test_overflow_stops_before_cuda_or_weights(tmp_path, monkeypatch):
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
     (tmp_path / "prepare.json").write_text(json.dumps({"prompt": "long"}))
     monkeypatch.setattr(worker, "prompt_delivery", lambda *args: dict(truncated=True, token_count=513, limit=512))
     fake = MagicMock()
@@ -148,8 +148,9 @@ def test_garment_colour_source_is_consistent():
 @pytest.mark.parametrize("prompt_version", [3, 4])
 def test_worker_uses_revalidation_and_keeps_evidence(tmp_path, monkeypatch, regress, blocked_retry, postprocess, prompt_version):
     """실제 작업 함수의 생성/태그 모델만 대역으로 바꿔 후보 승격과 저장 결과를 검증한다."""
-    from genai_lab import style_redraw_worker as worker, style_redraw_flux as flux
-    from genai_lab import clothing_analysis, identity_autofix
+    from genai_lab.app.workers import style_redraw_worker as worker
+    from genai_lab.core import style_redraw_flux as flux
+    from genai_lab.core import clothing_analysis, identity_autofix
     prepared = dict(prompt="short", prompt_format_version=prompt_version, with_garment=True, framing=UPPER_FRAMING,
                     body_parts=[], identity_anchors=[], style_lora_weight=1,
                     body_build_contract=dict(source_state="user_confirmed", profile="slender",
@@ -224,7 +225,7 @@ def test_worker_uses_revalidation_and_keeps_evidence(tmp_path, monkeypatch, regr
     monkeypatch.setattr(worker, "prompt_delivery", lambda d, r, p, phase, *a:
                         dict(truncated=blocked_retry and phase == "autofix"))
     if postprocess == "extended_condition":
-        from genai_lab import flux_prompt_delivery
+        from genai_lab.core import flux_prompt_delivery
         monkeypatch.setattr(flux_prompt_delivery, "build_flux_condition",
                             lambda *args: (dict(prompt_embeds=condition_marker, max_sequence_length=316),
                                            dict(mode="prompt_embeds", encoding_length=316)))
@@ -257,7 +258,7 @@ def test_worker_uses_revalidation_and_keeps_evidence(tmp_path, monkeypatch, regr
     monkeypatch.setattr(worker, "load_original_colour_statistics", lambda *a: {"skin": np.zeros((8, 8), bool)})
     monkeypatch.setattr(flux, "colour_match", lambda rgb, *a, **kw:
                         (np.full_like(rgb, 50) if postprocess == "colour" else np.full_like(rgb, 60) if postprocess in ("anatomy_colour", "arm_colour") else rgb, {}))
-    from genai_lab import face_detail
+    from genai_lab.core import face_detail
     monkeypatch.setattr(face_detail, "detail_face", lambda pipe, rgb, *a, **kw:
                         (np.full_like(rgb, 60 if postprocess in ("anatomy_face", "arm_face") else 70 if str(postprocess).startswith("arm_initial_face") else 50),
                          dict(pasted=True)))
@@ -343,7 +344,7 @@ def test_worker_uses_revalidation_and_keeps_evidence(tmp_path, monkeypatch, regr
 
 def test_face_detail_anatomy_gate():
     """얼굴 다듬기 관문(12/03): 통과했던 후보는 계속 통과해야 하고, 검토 필요였던 후보는 화면에서 빠지지만 않으면 된다."""
-    from genai_lab.style_redraw_worker import Draft, face_detail_anatomy_kept
+    from genai_lab.app.workers.style_redraw_worker import Draft, face_detail_anatomy_kept
     ok = dict(state="limited_evidence_consistent", eligible_for_review=True, automatic_correction_eligible=True)
     review = dict(state="anatomy_review_required", eligible_for_review=True, automatic_correction_eligible=False)
     hidden = dict(state="excess_hands_suspected", eligible_for_review=False, automatic_correction_eligible=False)
@@ -355,7 +356,7 @@ def test_face_detail_anatomy_gate():
 
 
 def test_review_screen_shows_diagnostics_without_approving(tmp_path):
-    from genai_lab.style_redraw_results import StyleRedrawResults
+    from genai_lab.core.style_redraw_results import StyleRedrawResults
     path = tmp_path / "result-seed42.png"
     Image.new("RGB", (8, 8)).save(path)
     d = diagnose_candidate(contract(), {"blue_eyes": .9, "white_shirt": .1, "signature": .9}, style_weight=1)
@@ -369,8 +370,8 @@ def test_review_screen_shows_diagnostics_without_approving(tmp_path):
 
 
 def test_compact_prompt_keeps_style_and_roles_separate():
-    from genai_lab.style_redraw_prompt import compact_flux_prompt
-    from genai_lab.style_redraw_flux import STYLE, STYLE_LORA_TRIGGER
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt
+    from genai_lab.core.style_redraw_flux import STYLE, STYLE_LORA_TRIGGER
     plan = compact_flux_prompt([dict(name="eyes", text="green eyes"), dict(name="clothes", text="old red shirt")],
                                True, [], "walking by a lake", {}, UPPER_FRAMING, "male",
                                ["black vest", "white shirt", "black footwear", "shoes", "black pants"])
@@ -384,9 +385,9 @@ def test_compact_prompt_keeps_style_and_roles_separate():
 
 
 def test_compact_scene_preserves_specific_content_and_removes_conflicting_full_body():
-    from genai_lab.scene_composer import compose_scene
-    from genai_lab.style_redraw_prompt import compact_flux_prompt
-    from genai_lab.style_redraw_flux import FULL_BODY_FRAMING
+    from genai_lab.core.scene_composer import compose_scene
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt
+    from genai_lab.core.style_redraw_flux import FULL_BODY_FRAMING
     scene = compose_scene(42)
     plan = compact_flux_prompt([], False, [], scene["text"], {}, UPPER_FRAMING)
     for key in ("action", "place", "time", "lighting", "palette", "weather"):
@@ -402,7 +403,7 @@ def test_compact_scene_preserves_specific_content_and_removes_conflicting_full_b
 @pytest.mark.parametrize("shot", [UPPER_FRAMING, "Full-body shot"])
 @pytest.mark.parametrize("garment", [False, True])
 def test_visibility_instruction_is_independent_of_gender_and_outfit(gender, shot, garment):
-    from genai_lab.style_redraw_prompt import compact_flux_prompt
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt
     plan = compact_flux_prompt([], garment, [], "turning slightly", {}, shot, gender, ["white shirt", "shoes"])
     assert "replace their old positions" in plan["sections"]["integrity"]
     assert "Allow hidden or off-frame hands" not in plan["prompt"]
@@ -413,7 +414,7 @@ def test_visibility_instruction_is_independent_of_gender_and_outfit(gender, shot
 
 
 def test_compact_parts_preserves_type_and_absence():
-    from genai_lab.style_redraw_prompt import compact_parts
+    from genai_lab.core.style_redraw_prompt import compact_parts
     text = compact_parts(["ears", "tail"], {"ears": "dog_ears", "ears_floppy": True, "tail": "dog_tail"})
     assert "floppy dog ears" in text and "dog tail" in text and "No wings" in text
     assert "Keep any original" in compact_parts(None, {})
@@ -422,8 +423,9 @@ def test_compact_parts_preserves_type_and_absence():
 
 
 def test_prepare_refusal_remains_reviewable(tmp_path, monkeypatch):
-    from genai_lab import style_redraw_worker as worker, style_redraw_inputs, character_features
-    from genai_lab import studio_controller
+    from genai_lab.app.workers import style_redraw_worker as worker
+    from genai_lab.core import style_redraw_inputs, character_features
+    from genai_lab.ui import studio_controller
     Image.new("RGB", (8, 8)).save(tmp_path / "character.png")
     monkeypatch.setattr(worker, "person_and_parts", lambda *a: ({}, {"skin": np.ones((8, 8), bool)}))
     monkeypatch.setattr(worker, "count_hands", lambda *a: [None])
@@ -439,7 +441,7 @@ def test_prepare_refusal_remains_reviewable(tmp_path, monkeypatch):
 
 
 def test_arm_feedback_replaces_conflicting_rule_but_preserves_style_and_crop():
-    from genai_lab.style_redraw_prompt import corrected_rejection_prompt, compact_flux_prompt, UPPER_FRAMING
+    from genai_lab.core.style_redraw_prompt import corrected_rejection_prompt, compact_flux_prompt, UPPER_FRAMING
     plan = compact_flux_prompt([dict(name="hair", text="silver hair")], scene="raise one hand", shot=UPPER_FRAMING)
     sections = dict(plan["sections"])
     sections["integrity"] = "Keep arms connected at the shoulders. Allow hidden or off-frame hands. No duplicate limbs, text, logos, watermarks or extra people."
@@ -457,7 +459,7 @@ def test_arm_feedback_replaces_conflicting_rule_but_preserves_style_and_crop():
 
 
 def test_no_scene_keeps_original_crop_without_forcing_hidden_hands_into_view():
-    from genai_lab.style_redraw_prompt import compact_flux_prompt, UPPER_FRAMING
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt, UPPER_FRAMING
     plan = compact_flux_prompt([], shot=UPPER_FRAMING)
     assert "naturally hidden or off-frame limbs" in plan["prompt"]
     assert "replace their old positions" not in plan["prompt"]

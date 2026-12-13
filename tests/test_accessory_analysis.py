@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.accessory_analysis import (
+from genai_lab.core.accessory_analysis import (
     AccessoryObservationPolicy,
     AccessoryView,
     analyze_accessory_observations,

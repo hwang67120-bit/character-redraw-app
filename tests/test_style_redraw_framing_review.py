@@ -1,7 +1,7 @@
 import copy
 import pytest
 from test_style_redraw_hand_overlap import record
-from genai_lab.style_redraw_framing_review import review_arm_framing, plan_framing_repair, recheck_framing_repair
+from genai_lab.core.style_redraw_framing_review import review_arm_framing, plan_framing_repair, recheck_framing_repair
 
 SHA = "a" * 64
 
@@ -82,6 +82,6 @@ def test_raw_and_composite_must_both_be_checked():
 
 
 def test_saved_anatomy_review_includes_framing_without_relaxing_gate():
-    from genai_lab.style_redraw_anatomy import candidate_anatomy
+    from genai_lab.core.style_redraw_anatomy import candidate_anatomy
     result = candidate_anatomy(dict(hands=2, anatomy=record()))
     assert "framing_review" in result and not result["automatic_correction_eligible"]

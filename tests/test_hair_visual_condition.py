@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.hair_visual_condition import (
+from genai_lab.core.hair_visual_condition import (
     HairVisualConditionSettings,
     hair_identity_separation_available,
     prepare_hair_visual_condition,

@@ -1,7 +1,7 @@
 import copy
 import pytest
-from genai_lab.style_redraw_hand_overlap import plan_hand_overlap, overlap_proposal_mask, recheck_hand_overlap
-from genai_lab.style_redraw_anatomy import candidate_anatomy
+from genai_lab.core.style_redraw_hand_overlap import plan_hand_overlap, overlap_proposal_mask, recheck_hand_overlap
+from genai_lab.core.style_redraw_anatomy import candidate_anatomy
 
 
 def record():
@@ -62,7 +62,7 @@ def test_recheck_never_counts_two_boxes_as_finger_success():
 
 
 def test_new_anatomy_record_has_request_without_gate_relaxation():
-    from genai_lab.style_redraw_anatomy import _with_review_evidence
+    from genai_lab.core.style_redraw_anatomy import _with_review_evidence
     r = record()
     r.update(state="anatomy_review_required", eligible_for_review=True, automatic_correction_eligible=False)
     out = _with_review_evidence(r)
@@ -80,7 +80,8 @@ def test_saved_candidate_rebuild_keeps_overlap_geometry():
 
 def test_worker_attaches_geometry_before_request(tmp_path, monkeypatch):
     import numpy as np
-    from genai_lab import style_redraw_worker as w, style_redraw_arm_evidence as a
+    from genai_lab.app.workers import style_redraw_worker as w
+    from genai_lab.core import style_redraw_arm_evidence as a
     r = record()
     monkeypatch.setattr(w, "observe_arm_poses", lambda *args:[{}])
     monkeypatch.setattr(w, "hand_detections", lambda *args:[[(d["box"], 0, d["confidence"]) for d in r["detections"]]])

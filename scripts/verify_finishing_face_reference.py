@@ -9,14 +9,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from genai_lab.onepass_generation import OnePassBatch, OnePassCandidate, validate_prompt
-from genai_lab.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
-from genai_lab.proportion_inputs import sha, require, json_value
-from genai_lab.qwen_record_io import write_json
-from genai_lab.studio_generation import StudioRuntime
-from genai_lab.studio_finishing import finish_batch, validate_candidate, read_finishing
-from genai_lab.finishing_reference import checked_reference
-from genai_lab.studio_background import prepare_backgrounds, read_background
+from genai_lab.core.onepass_generation import OnePassBatch, OnePassCandidate, validate_prompt
+from genai_lab.core.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
+from genai_lab.core.proportion_inputs import sha, require, json_value
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.app.studio_generation import StudioRuntime
+from genai_lab.app.studio_finishing import finish_batch, validate_candidate, read_finishing
+from genai_lab.core.finishing_reference import checked_reference
+from genai_lab.app.studio_background import prepare_backgrounds, read_background
 
 SOURCE = ROOT / "outputs/finishing-test-20261008/product_path"
 

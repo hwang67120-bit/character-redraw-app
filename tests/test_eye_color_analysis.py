@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from genai_lab.clothing_reference import ClothingDesignAnalysisResult, ClothingDesignTagCandidate
-from genai_lab.eye_color_analysis import (
+from genai_lab.core.clothing_reference import ClothingDesignAnalysisResult, ClothingDesignTagCandidate
+from genai_lab.core.eye_color_analysis import (
     crop_square_head, decide_eye_color, analyze_with_eye_review, review_eye_candidates,
 )
 
@@ -153,7 +153,7 @@ def test_cancel_between_inferences_keeps_partial_evidence(tmp_path):
 
 
 def test_session_reuses_model_and_preserves_below_threshold_scores(monkeypatch, tmp_path):
-    import genai_lab.clothing_analysis as module
+    import genai_lab.core.clothing_analysis as module
     labels = tuple(module.ClothingTagLabel(tag, category) for tag, category in [
         ('safe', 9), ('some_character', 4), ('blue_hair', 0), ('purple_eyes', 0), ('yellow_eyes', 0)])
     monkeypatch.setattr(module, 'download_wd14_model_files', lambda s: (tmp_path / 'm', tmp_path / 'l'))
@@ -194,7 +194,7 @@ def test_session_reuses_model_and_preserves_below_threshold_scores(monkeypatch, 
 @pytest.mark.parametrize('status,suggestion', [('unresolved', None), ('suggested', 'yellow_eyes')])
 def test_ui_eye_selection_separate_from_general_tags(status, suggestion):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.character_tag_review import CharacterTagReview
+    from genai_lab.ui.character_tag_review import CharacterTagReview
     app = QApplication.instance() or QApplication([])
     report = {'status': status, 'suggested_tag': suggestion, 'reasons': ['test'],
               'full_eye_scores': [('purple_eyes', .9), ('blue_eyes', .49), ('yellow_eyes', .1)], 'views': []}
@@ -223,9 +223,9 @@ def test_ui_eye_selection_separate_from_general_tags(status, suggestion):
 
 
 def test_character_analysis_wrapper_uses_cpu_and_releases_session(monkeypatch):
-    import genai_lab.clothing_analysis as wd
-    import genai_lab.eye_color_analysis as eye
-    from genai_lab.character_tag_review import analyze_character_tags
+    import genai_lab.core.clothing_analysis as wd
+    import genai_lab.core.eye_color_analysis as eye
+    from genai_lab.ui.character_tag_review import analyze_character_tags
     events = []
 
     class Session:

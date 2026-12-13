@@ -10,9 +10,9 @@ probe = runpy.run_path(str(ROOT / "scripts" / "memory_probe.py"))
 
 def test_roles_follow_the_app_worker_commands():
     role_of = probe["role_of"]
-    assert role_of(["py", "-X", "utf8", "D:/app/genai_lab/style_redraw_worker.py", "generate", "run"]) == "worker-generate"
-    assert role_of(["py", "-X", "utf8", "genai_lab/style_redraw_worker.py", "prepare", "run"]) == "worker-prepare"
-    assert role_of(["py", "genai_lab/studio_analysis.py", "pose", "run"]) == "pose"
+    assert role_of(["py", "-X", "utf8", "D:/app/genai_lab/app/workers/style_redraw_worker.py", "generate", "run"]) == "worker-generate"
+    assert role_of(["py", "-X", "utf8", "genai_lab/app/workers/style_redraw_worker.py", "prepare", "run"]) == "worker-prepare"
+    assert role_of(["py", "genai_lab/app/workers/studio_analysis.py", "pose", "run"]) == "pose"
     assert role_of(["py", "scripts/product_flow_run.py", "cases.json", "out"]) == "app"
     assert role_of(["nvidia-smi"]) == "other" and role_of(None) == "other"
 
@@ -23,7 +23,7 @@ def test_summary_takes_peaks_per_process_role_and_tree():
         dict(t=0.0, available=10 * gib, gpu_used_mib=None, processes=[dict(pid=1, rss=1 * gib, private=1 * gib, command=["py", "scripts/product_flow_run.py"])]),
         dict(t=0.5, available=6 * gib, gpu_used_mib=5000, processes=[
             dict(pid=1, rss=1 * gib, private=1 * gib, command=["py", "scripts/product_flow_run.py"]),
-            dict(pid=2, rss=4 * gib, private=5 * gib, command=["py", "genai_lab/style_redraw_worker.py", "generate", "d"])]),
+            dict(pid=2, rss=4 * gib, private=5 * gib, command=["py", "genai_lab/app/workers/style_redraw_worker.py", "generate", "d"])]),
         dict(t=1.0, available=9 * gib, gpu_used_mib=1200, processes=[dict(pid=1, rss=2 * gib, private=1 * gib, command=["py", "scripts/product_flow_run.py"])]),
     ]
     summary = probe["summarize"](samples, 1.0, 0, 0.5)

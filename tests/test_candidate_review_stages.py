@@ -5,7 +5,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QDialog
 from PySide6.QtCore import QPoint
-from genai_lab.visual_reference_review import VisualCandidateReview
+from genai_lab.ui.visual_reference_review import VisualCandidateReview
 import pytest
 
 

@@ -1,6 +1,6 @@
 import pytest
 
-from genai_lab.request_runtime import reset_request_runtime
+from genai_lab.infra.request_runtime import reset_request_runtime
 
 
 class CachedPipeline:

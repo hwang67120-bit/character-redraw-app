@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from genai_lab.final_candidate_review import (
+from genai_lab.core.final_candidate_review import (
     APPROVED,
     APPROVED_WITH_REFINEMENT,
     REJECTED,
@@ -21,7 +21,7 @@ from genai_lab.final_candidate_review import (
     write_final_review_decision,
     write_final_review_evidence,
 )
-from genai_lab.final_candidate_review_gui import FinalCandidateReviewDialog
+from genai_lab.ui.final_candidate_review_gui import FinalCandidateReviewDialog
 
 
 def make_evidence(tmp_path: Path):

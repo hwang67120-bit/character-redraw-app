@@ -98,8 +98,8 @@ def test_a_run_error_is_a_failure_even_if_images_match(tmp_path):
 
 def test_settings_come_from_the_prequantize_tool_and_match_the_app():
     """설정값을 따로 적지 않는다 — flux_prequantize의 상수를 쓰고, 그 상수는 앱과 같다."""
-    from genai_lab import style_redraw_flux as flux
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.core import style_redraw_flux as flux
+    from genai_lab.app.workers import style_redraw_worker as worker
     source = (ROOT / "scripts" / "ram_breakdown.py").read_text(encoding="utf-8")
     for name in ("OUTPUT_SIZE", "STEPS", "GUIDANCE", "MAX_SEQUENCE_LENGTH", "MEMORY_CAP_GIB"):
         assert f"fp.{name}" in source, name
@@ -242,7 +242,7 @@ def eleven_stage_run(tmp_path, monkeypatch, extra=(), on_draw=lambda: None, on_e
     import sys
     import types
     from contextlib import nullcontext
-    from genai_lab import flux_prompt_delivery as delivery
+    from genai_lab.core import flux_prompt_delivery as delivery
     calls = []
     cuda = types.SimpleNamespace(is_initialized=lambda: True, reset_peak_memory_stats=lambda: None, memory_reserved=lambda: 0,
                                  memory_allocated=lambda: 0, max_memory_reserved=lambda: 2**30, synchronize=lambda: None,
@@ -547,7 +547,7 @@ def test_subcommand_argument_errors_stop_with_code_1(tmp_path, argv):
 def test_encode_reads_only_the_text_encoder_and_saves_the_embeddings(tmp_path, monkeypatch):
     import json
     import types
-    from genai_lab import flux_prompt_delivery as delivery
+    from genai_lab.core import flux_prompt_delivery as delivery
     calls, saved = [], []
 
     class Encoder:

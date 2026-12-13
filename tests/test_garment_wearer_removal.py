@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from genai_lab.garment_wearer_removal import KEEP_PARTS, overlay, remove_wearer
+from genai_lab.experiments.garment_wearer_removal import KEEP_PARTS, overlay, remove_wearer
 
 
 def scene():

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import torch
 
-from genai_lab import regional_chest as rc
+from genai_lab.experiments import regional_chest as rc
 
 
 def standing_pose():

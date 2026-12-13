@@ -7,7 +7,7 @@ import pytest
 import torch
 from PIL import Image
 
-from genai_lab import dev_observer as obs
+from genai_lab.infra import dev_observer as obs
 
 
 class FakeScheduler:

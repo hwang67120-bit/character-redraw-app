@@ -7,11 +7,11 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QFileDialog, QDialog
 
-from genai_lab.external_candidate import (
+from genai_lab.core.external_candidate import (
     ExternalCandidateInputError,
     load_external_character_candidate,
 )
-from genai_lab.final_candidate_review import (
+from genai_lab.core.final_candidate_review import (
     APPROVED,
     create_final_review_decision,
 )

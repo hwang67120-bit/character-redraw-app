@@ -6,8 +6,8 @@ import json
 import numpy as np
 import pytest
 
-from genai_lab.identity_measurement import prepare_arm_region, measure_torso_with_arms, measure_pixels
-from genai_lab.identity_report import compare_measurements
+from genai_lab.core.identity_measurement import prepare_arm_region, measure_torso_with_arms, measure_pixels
+from genai_lab.core.identity_report import compare_measurements
 from test_identity_measurement import synthetic
 
 

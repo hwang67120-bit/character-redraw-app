@@ -23,19 +23,19 @@ def qwen():
     from transformers import Qwen2_5_VLForConditionalGeneration, BitsAndBytesConfig  # noqa: F401
     GGUFQuantizationConfig(compute_dtype=torch.bfloat16)
     BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)
-    for name in ("genai_lab.qwen_pose_worker", "genai_lab.outfit_edit", "genai_lab.generation_preview", "genai_lab.qwen_free_generation",
-                 "genai_lab.qwen_outfit_edit", "genai_lab.qwen_accelerators"):
+    for name in ("genai_lab.app.workers.qwen_pose_worker", "genai_lab.core.outfit_edit", "genai_lab.core.generation_preview", "genai_lab.app.qwen_free_generation",
+                 "genai_lab.app.qwen_outfit_edit", "genai_lab.infra.qwen_accelerators"):
         importlib.import_module(name)
 
-    from genai_lab.qwen_pose_settings import check_runtime_versions
+    from genai_lab.core.qwen_pose_settings import check_runtime_versions
     return dict(version_contract=check_runtime_versions())
 
 
 def segment():
     # outfit_edit_worker parts → head_paste_semantics.HeadSegmenter가 불러오는 see-through 코드(모델은 올리지 않음)
-    from genai_lab.studio_generation import StudioRuntime
-    from genai_lab.head_paste_semantics import semantic_source_file
-    importlib.import_module("genai_lab.outfit_edit_worker")
+    from genai_lab.app.studio_generation import StudioRuntime
+    from genai_lab.core.head_paste_semantics import semantic_source_file
+    importlib.import_module("genai_lab.app.workers.outfit_edit_worker")
     repo = Path(StudioRuntime.from_environment().head_semantic_repo)
     semantic_source_file(repo)
     sys.path.insert(0, str(repo / "common"))

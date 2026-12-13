@@ -2,8 +2,8 @@
 import json
 from pathlib import Path
 import pytest
-from genai_lab.model_download_manifest import SOURCES, ROOT, DownloadError, catalogue, public_marker, source_url
-from genai_lab.model_download import install_files
+from genai_lab.app.model_download_manifest import SOURCES, ROOT, DownloadError, catalogue, public_marker, source_url
+from genai_lab.app.model_download import install_files
 
 
 def config():

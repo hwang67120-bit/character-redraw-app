@@ -1,6 +1,6 @@
 """옷 교체의 원본 구도 전달 회귀검사. GPU 불필요."""
 import pytest
-from genai_lab.style_redraw_flux import flux_prompt, FULL_BODY_FRAMING
+from genai_lab.core.style_redraw_flux import flux_prompt, FULL_BODY_FRAMING
 
 @pytest.mark.parametrize("shot", [
     "Upper-body shot: head to waist; do not show the legs.",

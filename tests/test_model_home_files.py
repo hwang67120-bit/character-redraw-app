@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from genai_lab import model_home
+from genai_lab.infra import model_home
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "configs/model_home_files.json").read_text(encoding="utf-8"))

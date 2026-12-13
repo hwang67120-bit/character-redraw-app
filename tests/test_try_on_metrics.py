@@ -1,7 +1,7 @@
 import pytest
 from PIL import Image, ImageDraw
 
-from genai_lab.try_on_metrics import (
+from genai_lab.core.try_on_metrics import (
     create_try_on_difference_image,
     measure_try_on_effect_metrics,
 )

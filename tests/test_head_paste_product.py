@@ -4,9 +4,9 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.head_paste_rules import blend_white_product, protected_support
-from genai_lab.head_paste_worker import prepare_white_product
-from genai_lab.proportion_inputs import sha
+from genai_lab.core.head_paste_rules import blend_white_product, protected_support
+from genai_lab.app.workers.head_paste_worker import prepare_white_product
+from genai_lab.core.proportion_inputs import sha
 
 
 def materials():

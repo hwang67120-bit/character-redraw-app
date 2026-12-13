@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from genai_lab import body_class_model as bcm
+from genai_lab.experiments import body_class_model as bcm
 
 TAGS = ["1boy", "1girl", "flat_chest", "androgynous", "noise"]
 

@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.garment_edit_plan import (
+from genai_lab.core.garment_edit_plan import (
     build_garment_edit_plan,
     project_target_garment_coverage,
 )
-from genai_lab.output_coordinate_control import measure_outside_rgb_change
+from genai_lab.core.output_coordinate_control import measure_outside_rgb_change
 
 
 def mask(values):

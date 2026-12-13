@@ -4,9 +4,9 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.generation_region_strengthening import strengthen_generation_region
-from genai_lab.reference_conditions import source_part_conditions
-from genai_lab.regional_reference import DetectedPart, crop_reference
+from genai_lab.core.generation_region_strengthening import strengthen_generation_region
+from genai_lab.core.reference_conditions import source_part_conditions
+from genai_lab.core.regional_reference import DetectedPart, crop_reference
 
 
 def ear_mask():

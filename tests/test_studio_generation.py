@@ -9,10 +9,10 @@ import pytest
 from PIL import Image
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-from genai_lab import studio_controller as ui
-from genai_lab import studio_generation as service
-from genai_lab import onepass_generation as engine
-from genai_lab.studio_analysis import classify_character
+from genai_lab.ui import studio_controller as ui
+from genai_lab.app import studio_generation as service
+from genai_lab.core import onepass_generation as engine
+from genai_lab.app.workers.studio_analysis import classify_character
 from gui_main import GenAILabWindow
 
 
@@ -476,7 +476,7 @@ def test_result_dialog_requires_appendage_check_only_when_present(tmp_path, monk
 @pytest.mark.parametrize("proportion", [False, True])
 def test_gui_generation_cancel_discards_partial_outputs_after_cleanup(tmp_path, monkeypatch, proportion):
     import threading
-    from genai_lab.generation_cleanup import CancelledGeneration
+    from genai_lab.infra.generation_cleanup import CancelledGeneration
     app = QApplication.instance() or QApplication([])
     window = GenAILabWindow()
     controller = window.studio
@@ -535,7 +535,7 @@ def test_gui_generation_cancel_discards_partial_outputs_after_cleanup(tmp_path, 
 
 
 def test_gui_cleanup_failure_blocks_new_generation(tmp_path, monkeypatch):
-    from genai_lab.generation_cleanup import GenerationCleanupError
+    from genai_lab.infra.generation_cleanup import GenerationCleanupError
     app = QApplication.instance() or QApplication([])
     window = GenAILabWindow()
     controller = window.studio

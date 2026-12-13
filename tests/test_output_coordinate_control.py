@@ -2,7 +2,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.output_coordinate_control import (
+from genai_lab.core.output_coordinate_control import (
     create_dual_masks,
     enforce_hard_paste,
     exact_pixel_composite,
@@ -35,7 +35,7 @@ def test_face_animal_ears_accessory_and_hair_are_excluded_from_garment_mask(monk
                      source_mask=Image.fromarray(a), close=lambda: None))
 
     analyzer = SimpleNamespace(analyze=lambda *a, **kw: parts, close=lambda: None)
-    monkeypatch.setattr('genai_lab.hair_error_correction.create_output_hair_analyzer', lambda c: analyzer)
+    monkeypatch.setattr('genai_lab.core.hair_error_correction.create_output_hair_analyzer', lambda c: analyzer)
     output = isolate_output_mask(image, mask, {}, target='garment', check=lambda: None)
     for part in parts:
         selected = np.asarray(output)[np.asarray(part.source_mask) > 0]
@@ -49,7 +49,7 @@ def test_face_animal_ears_accessory_and_hair_are_excluded_from_garment_mask(monk
 
 def test_missing_face_protection_fails_closed(monkeypatch):
     analyzer = SimpleNamespace(analyze=lambda *a, **kw: [], close=lambda: None)
-    monkeypatch.setattr('genai_lab.hair_error_correction.create_output_hair_analyzer', lambda c: analyzer)
+    monkeypatch.setattr('genai_lab.core.hair_error_correction.create_output_hair_analyzer', lambda c: analyzer)
     with pytest.raises(ValueError, match='얼굴 보호'):
         isolate_output_mask(Image.new('RGB', (32, 32)), Image.new('L', (32, 32), 255),
                             {}, target='garment', check=lambda: None)
@@ -183,7 +183,7 @@ def test_animal_ear_mask_ignores_human_ear_detector_but_keeps_face_protection(
     analyzer = SimpleNamespace(
         analyze=lambda *args, **kwargs: parts, close=lambda: None)
     monkeypatch.setattr(
-        "genai_lab.hair_error_correction.create_output_hair_analyzer",
+        "genai_lab.core.hair_error_correction.create_output_hair_analyzer",
         lambda config: analyzer,
     )
     output = isolate_output_mask(
@@ -255,7 +255,7 @@ def test_garment_mask_ignores_independent_human_ear_false_positive(monkeypatch):
     ]
     analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: parts, close=lambda: None)
     monkeypatch.setattr(
-        "genai_lab.hair_error_correction.create_output_hair_analyzer",
+        "genai_lab.core.hair_error_correction.create_output_hair_analyzer",
         lambda config: analyzer,
     )
     output = isolate_output_mask(
@@ -271,7 +271,7 @@ def test_garment_mask_ignores_independent_human_ear_false_positive(monkeypatch):
 
 def test_output_protection_distinguishes_human_animal_ears_and_tail(monkeypatch):
     from types import SimpleNamespace
-    from genai_lab.output_coordinate_control import analyze_output_protection_masks
+    from genai_lab.core.output_coordinate_control import analyze_output_protection_masks
 
     arrays = {}
     for name, box in {
@@ -295,7 +295,7 @@ def test_output_protection_distinguishes_human_animal_ears_and_tail(monkeypatch)
         close=lambda: None,
     )
     monkeypatch.setattr(
-        "genai_lab.hair_error_correction.create_output_hair_analyzer",
+        "genai_lab.core.hair_error_correction.create_output_hair_analyzer",
         lambda config: analyzer,
     )
     analysis = analyze_output_protection_masks(

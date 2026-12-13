@@ -9,14 +9,14 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from PIL import Image
-from genai_lab.proportion_inputs import require, sha
-from genai_lab.qwen_record_io import write_json
+from genai_lab.core.proportion_inputs import require, sha
+from genai_lab.core.qwen_record_io import write_json
 
 BOX = (242, 42, 518, 318)  # 검은 머리 캐릭터 머리 상자(736×1232). --box로 바꾼다.
 
 
 def candidates(run, seeds):
-    from genai_lab.onepass_generation import OnePassCandidate
+    from genai_lab.core.onepass_generation import OnePassCandidate
     generation = Path(run) / "generation"
     lock = json.loads((generation / "preflight.json").read_text(encoding="utf-8"))
     chosen = seeds or lock["seeds"]
@@ -28,8 +28,8 @@ def candidates(run, seeds):
 
 
 def finish(args):
-    from genai_lab.studio_generation import StudioRuntime
-    from genai_lab.studio_optional_finishing import copy_selected, finish_selected
+    from genai_lab.app.studio_generation import StudioRuntime
+    from genai_lab.app.studio_optional_finishing import copy_selected, finish_selected
     runtime = StudioRuntime.from_environment()
     rows = []
     for seed, candidate, before in candidates(args.run, args.seeds):
@@ -53,7 +53,7 @@ def finish(args):
 def eye_stats(parts, crop):
     """두 큰 눈알 덩어리(왼쪽부터): 면적, 무게중심, 채도 높은 홍채 픽셀의 Lab 평균."""
     import cv2
-    from genai_lab.head_paste_rules import lab
+    from genai_lab.core.head_paste_rules import lab
     n, labels, st, cen = cv2.connectedComponentsWithStats(parts["eyes"].astype(np.uint8), 8)
     balls = sorted(
         sorted((i for i in range(1, n) if st[i, 4] >= 1500), key=lambda i: -st[i, 4])[:2], key=lambda i: cen[i][0]
@@ -71,9 +71,9 @@ def eye_stats(parts, crop):
 
 
 def measure(args):
-    from genai_lab.head_paste_rules import crop_head
-    from genai_lab.head_paste_semantics import HeadSegmenter
-    from genai_lab.studio_generation import StudioRuntime
+    from genai_lab.core.head_paste_rules import crop_head
+    from genai_lab.core.head_paste_semantics import HeadSegmenter
+    from genai_lab.app.studio_generation import StudioRuntime
     runtime = StudioRuntime()
     finished = json.loads((args.output / "finish.json").read_text(encoding="utf-8"))
     require(finished["gpu_executed"], "마무리 결과가 없습니다.")

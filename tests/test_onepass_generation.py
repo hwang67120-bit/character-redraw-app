@@ -10,9 +10,9 @@ from PIL import Image
 import pytest
 import torch
 
-from genai_lab import onepass_generation as generation
-from genai_lab.onepass_generation_settings import OnePassGenerationSettings, scheduler_config
-from genai_lab.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
+from genai_lab.core import onepass_generation as generation
+from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings, scheduler_config
+from genai_lab.core.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
 
 
 def prompt(count=1):
@@ -367,7 +367,7 @@ def test_corrupt_chunk_plan_is_rejected():
 
 
 def make_orchestrator(tmp_path, legacy_generate):
-    from genai_lab.generation_orchestrator import GenerationOrchestrator
+    from genai_lab.app.generation_orchestrator import GenerationOrchestrator
     approval = SimpleNamespace(fingerprint="a" * 64)
     inputs = SimpleNamespace(approved_generation=approval)
     instance = GenerationOrchestrator(
@@ -384,7 +384,7 @@ def make_orchestrator(tmp_path, legacy_generate):
 
 
 def test_option_off_does_not_import_new_modules(tmp_path, monkeypatch):
-    from genai_lab.generation_orchestrator import GenerationPhase
+    from genai_lab.app.generation_orchestrator import GenerationPhase
     original = builtins.__import__
     calls = []
     batch = SimpleNamespace(directory=None, candidates=[])
@@ -393,7 +393,7 @@ def test_option_off_does_not_import_new_modules(tmp_path, monkeypatch):
     )
 
     def guarded(name, *args, **kwargs):
-        if name.startswith("genai_lab.onepass"):
+        if name.startswith("genai_lab.core.onepass"):
             pytest.fail("꺼짐 상태에서는 새 모듈을 가져오려고 해서도 안 됨.")
 
         return original(name, *args, **kwargs)
@@ -405,7 +405,7 @@ def test_option_off_does_not_import_new_modules(tmp_path, monkeypatch):
 
 
 def test_opt_in_never_dispatches_legacy_refinement(tmp_path, inputs, settings, monkeypatch):
-    from genai_lab.generation_orchestrator import GenerationPhase, GenerationOrchestrationError
+    from genai_lab.app.generation_orchestrator import GenerationPhase, GenerationOrchestrationError
     orchestrator, approved = make_orchestrator(
         tmp_path, lambda *a, **kw: pytest.fail("옛 생성 없음")
     )
@@ -430,7 +430,7 @@ def test_opt_in_never_dispatches_legacy_refinement(tmp_path, inputs, settings, m
 
 
 def test_opt_in_requires_existing_input_approval(tmp_path, inputs, settings):
-    from genai_lab.generation_orchestrator import GenerationOrchestrationError
+    from genai_lab.app.generation_orchestrator import GenerationOrchestrationError
     orchestrator, _ = make_orchestrator(tmp_path, lambda *a, **kw: None)
     with pytest.raises(GenerationOrchestrationError, match="서로 다릅니다"):
         orchestrator.generate_base_candidates(
@@ -439,7 +439,7 @@ def test_opt_in_requires_existing_input_approval(tmp_path, inputs, settings):
 
 
 def test_option_cannot_mix_preloaded_legacy_pipeline(tmp_path):
-    from genai_lab.generation_orchestrator import GenerationOrchestrationError
+    from genai_lab.app.generation_orchestrator import GenerationOrchestrationError
     orchestrator, inputs = make_orchestrator(tmp_path, lambda *a, **kw: None)
     with pytest.raises(GenerationOrchestrationError, match="자체 파이프라인"):
         orchestrator.generate_base_candidates(object(), inputs, onepass=object())
@@ -606,7 +606,7 @@ def test_modern_callback_is_preferred_if_both_signatures_exist():
 
 @pytest.mark.parametrize('pipeline_type', [FakePipeline, FakeLegacyPipeline])
 def test_without_pose_request_observes_zero_adapter_and_n0_ip(inputs, settings, tmp_path, pipeline_type):
-    from genai_lab.onepass_pose import InputDecision
+    from genai_lab.core.onepass_pose import InputDecision
     decision = InputDecision('reject', ('K2',), (), ('proceed_without_pose', 'choose_other_image'))
     inputs = replace(inputs, control_file=None, control_sha256=None, pose_mode='without_pose',
                    input_decision=decision, user_choice='proceed_without_pose')
@@ -652,11 +652,11 @@ def test_without_pose_unexpected_residuals_fail_validation(settings):
 
 def test_without_pose_builder_uses_existing_assembler_without_pose_tags(inputs, tmp_path):
     from PySide6.QtCore import QSettings
-    from genai_lab.character_preferences import save_character_gender
-    from genai_lab.onepass_gender import prepare_onepass_gender
-    from genai_lab.onepass_pose import InputDecision
-    from genai_lab.onepass_prompt import CharacterTagGroups, assemble_onepass_prompt
-    from genai_lab.onepass_prompt_settings import OnePassPromptSettings
+    from genai_lab.core.character_preferences import save_character_gender
+    from genai_lab.core.onepass_gender import prepare_onepass_gender
+    from genai_lab.core.onepass_pose import InputDecision
+    from genai_lab.core.onepass_prompt import CharacterTagGroups, assemble_onepass_prompt
+    from genai_lab.core.onepass_prompt_settings import OnePassPromptSettings
 
     class Tokenizer:
         bos_token_id = 1000
@@ -701,7 +701,7 @@ def test_pose_mode_has_no_implicit_default(inputs):
 
 
 def test_diagnostic_ip_cannot_override_product_choice(inputs):
-    from genai_lab.onepass_pose import InputDecision
+    from genai_lab.core.onepass_pose import InputDecision
     decision = InputDecision('pass', (), (), ('proceed_with_pose', 'proceed_without_pose', 'choose_other_image'))
     with pytest.raises(ValueError, match='제품 사용자 선택'):
         replace(inputs, pose_mode='without_pose', control_file=None, control_sha256=None,
@@ -709,7 +709,7 @@ def test_diagnostic_ip_cannot_override_product_choice(inputs):
 
 
 def test_rejected_input_cannot_select_pose_even_with_inconsistent_choices(inputs):
-    from genai_lab.onepass_pose import InputDecision
+    from genai_lab.core.onepass_pose import InputDecision
     decision = InputDecision('reject', ('K2',), (), ('proceed_with_pose', 'proceed_without_pose', 'choose_other_image'))
     with pytest.raises(ValueError, match='사용자 선택'):
         replace(inputs, input_decision=decision, user_choice='proceed_with_pose')

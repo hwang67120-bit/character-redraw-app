@@ -1,9 +1,9 @@
 """팔 겹침 측정과 볼에 연결된 머리 마스크의 회귀 검사다."""
 import numpy as np
 import pytest
-from genai_lab.identity_measurement import arm_bands, touching_arms, measure_body
-from genai_lab.identity_report import compare_measurements
-from genai_lab.head_lines import cheek_skin_candidates, connected_cheeks
+from genai_lab.core.identity_measurement import arm_bands, touching_arms, measure_body
+from genai_lab.core.identity_report import compare_measurements
+from genai_lab.core.head_lines import cheek_skin_candidates, connected_cheeks
 from test_skin_tone import face_points
 
 

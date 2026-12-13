@@ -4,14 +4,14 @@ import sys
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.scene_reference import (
+from genai_lab.core.scene_reference import (
     AnalysisRejected, PartReference, SceneAnalysis, SceneCondition, as_mask,
     validate_scene, validate_points, analyze_with_retry, warp_garment, compose_scene,
 )
-from genai_lab.scene_generation import (
+from genai_lab.core.scene_generation import (
     scene_settings, validate_scene_condition, scene_arguments, prepare_scene_inputs,
 )
-from genai_lab.visual_reference import VisualInputs, configure_visual_condition
+from genai_lab.core.visual_reference import VisualInputs, configure_visual_condition
 
 
 @pytest.fixture
@@ -195,7 +195,7 @@ def test_retry_success_stays_open_after_previous_failure(scene):
 
 
 def test_no_backend_blocks_before_model_load(scene, monkeypatch):
-    monkeypatch.setattr("genai_lab.scene_generation.LineartExtractor",
+    monkeypatch.setattr("genai_lab.core.scene_generation.LineartExtractor",
                         lambda *a, **k: pytest.fail("검증 전에 모델을 불러옴"))
     with pytest.raises(ValueError, match="분석기가 아직"):
         prepare_scene_inputs(scene.source, scene.garment_rgba, config())
@@ -242,7 +242,7 @@ def test_callback_cancel_and_timeout(scene, tmp_path, monkeypatch):
     pipe = SimpleNamespace(_genai_lab_scene_lineart_model_id="TheMistoAI/MistoLine")
     cfg = config()
     clock = [0.]
-    monkeypatch.setattr("genai_lab.scene_generation.perf_counter", lambda: clock[0])
+    monkeypatch.setattr("genai_lab.core.scene_generation.perf_counter", lambda: clock[0])
     args = scene_arguments(pipe, cfg, inputs, scene.source.size)
     clock[0] = 1801
     with pytest.raises(TimeoutError):
@@ -279,7 +279,7 @@ def test_multi_reference_encoding_uses_exact_rgb_order(scene, tmp_path, monkeypa
 
 
 def test_scene_pipeline_loads_img2img_on_cpu_then_offloads(monkeypatch, tmp_path):
-    from genai_lab.model import prepare_pipeline
+    from genai_lab.core.model import prepare_pipeline
     calls = []
     pipe = SimpleNamespace(
         load_ip_adapter=lambda *a, **k: calls.append("adapter"),
@@ -327,8 +327,8 @@ def test_preprocessing_releases_analyzer_before_lineart(scene, tmp_path, monkeyp
 
     cfg = config()
     cfg["scene_lineart"]["analyzer"] = Analyzer()
-    monkeypatch.setattr("genai_lab.scene_generation.LineartExtractor", Extractor)
-    monkeypatch.setattr("genai_lab.scene_generation.tempfile.mkdtemp", lambda **k: str(tmp_path))
+    monkeypatch.setattr("genai_lab.core.scene_generation.LineartExtractor", Extractor)
+    monkeypatch.setattr("genai_lab.core.scene_generation.tempfile.mkdtemp", lambda **k: str(tmp_path))
     inputs = prepare_scene_inputs(original, garment, cfg)
     assert state == ["analysis_closed", "lineart_closed"]
     assert inputs.source.tobytes() == original.tobytes()
@@ -340,7 +340,7 @@ def test_preprocessing_releases_analyzer_before_lineart(scene, tmp_path, monkeyp
 
 
 def test_preview_and_execution_reference_mismatch_rejected(scene, tmp_path):
-    from genai_lab.reference_contract import validate_visual_inputs
+    from genai_lab.core.reference_contract import validate_visual_inputs
     condition = composed(scene, tmp_path)
     identity, tail, garment = condition.references
     inputs = VisualInputs(scene.source.copy(), identity.rgb.copy(), garment.rgb.copy(),

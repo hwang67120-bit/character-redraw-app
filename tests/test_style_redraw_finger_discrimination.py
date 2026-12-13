@@ -1,8 +1,8 @@
 import copy
 import pytest
 from test_style_redraw_finger_semantics import views
-from genai_lab.style_redraw_finger_ownership import image_digest
-from genai_lab.style_redraw_finger_semantics import refine_semantic_discrimination
+from genai_lab.core.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_finger_semantics import refine_semantic_discrimination
 
 def run(rows, rgb):
     return refine_semantic_discrimination("r:6", image_digest(rgb), rows)

@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 import pytest
-from genai_lab import free_generation_pipeline as pipeline
-from genai_lab.character_features import TAG_ITEMS
-from genai_lab.free_generation import check_request, free_conditions, part_counts
-from genai_lab.free_generation_results import FreeGenerationResults
-from genai_lab.outfit_edit import sha, write_json
-from genai_lab.qwen_free_generation import prepare_free_spec, make_free_request
-from genai_lab.qwen_pose_settings import QwenPoseSettings
-from genai_lab.qwen_pose_worker import validate_request
+from genai_lab.app import free_generation_pipeline as pipeline
+from genai_lab.core.character_features import TAG_ITEMS
+from genai_lab.core.free_generation import check_request, free_conditions, part_counts
+from genai_lab.core.free_generation_results import FreeGenerationResults
+from genai_lab.core.outfit_edit import sha, write_json
+from genai_lab.app.qwen_free_generation import prepare_free_spec, make_free_request
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+from genai_lab.app.workers.qwen_pose_worker import validate_request
 
 
 def features():
@@ -223,7 +223,7 @@ def test_missing_analysis_is_unmeasurable_and_no_source_masks_are_used(tmp_path,
 
 
 def test_unsafe_result_cannot_be_approved(tmp_path, fake_models, monkeypatch):
-    monkeypatch.setattr("genai_lab.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
+    monkeypatch.setattr("genai_lab.core.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
     base, _ = fake_models
     readings = iter([{"long_hair": .9}, {"nude": .9}, {"nude": .9}])
     monkeypatch.setattr(pipeline, "measure_result_scores", lambda *a:next(readings))
@@ -256,7 +256,7 @@ def test_source_snapshot_survives_changes_to_original(tmp_path, fake_models):
 
 
 def test_confirmed_adult_still_rejects_forbidden_input_observation(tmp_path, fake_models, monkeypatch):
-    monkeypatch.setattr("genai_lab.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
+    monkeypatch.setattr("genai_lab.core.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
     base, calls = fake_models
     monkeypatch.setattr(pipeline, "measure_result_scores", lambda *a:{"nude": .9})
     with pytest.raises(ValueError, match="금지"):
@@ -297,7 +297,7 @@ def test_requested_composition_is_not_overridden_with_full_body():
 
 def test_safety_observation_blocks_exposure_but_only_records_age_style_tags():
     # 검토 2번: 태거 어휘에 있는 노출 태그로 차단한다. child·chibi는 SD·4등신 그림체가 있어 차단하지 않고 근거로만 남긴다
-    from genai_lab.free_generation import safety_observation
+    from genai_lab.core.free_generation import safety_observation
     assert safety_observation({"completely_nude": .9, "topless": .6}, "block")["blocked"] == [
         "completely_nude", "topless"
     ]
@@ -307,7 +307,7 @@ def test_safety_observation_blocks_exposure_but_only_records_age_style_tags():
 
 
 def test_result_with_completely_nude_is_blocked(tmp_path, fake_models, monkeypatch):
-    monkeypatch.setattr("genai_lab.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
+    monkeypatch.setattr("genai_lab.core.free_generation.EXPOSURE_POLICY", "block")     # 배포 때 방식(D-158)
     base, _ = fake_models
     readings = iter([{"long_hair": .9}, {"completely_nude": .9}, {"completely_nude": .9}])
     monkeypatch.setattr(pipeline, "measure_result_scores", lambda *a:next(readings))
@@ -372,7 +372,7 @@ def sheet(**items):
 
 
 def test_placement_free_hair_tags_leave_the_prompt_and_english_notes_enter_it():
-    from genai_lab.free_generation import HAIR_PLACEMENT, features_sentence
+    from genai_lab.core.free_generation import HAIR_PLACEMENT, features_sentence
     text = features_sentence(sheet(hair_color=dict(state="measured", tags=["grey_hair", "multicolored_hair", "streaked_hair"]),
                                    distinctive=dict(state="measured", values=["heart-shaped tail tip", "꼬리 끝 하트"])))
     assert "grey hair" in text and "multicolored" not in text and "streaked" not in text and HAIR_PLACEMENT in text
@@ -380,7 +380,7 @@ def test_placement_free_hair_tags_leave_the_prompt_and_english_notes_enter_it():
 
 
 def test_skin_is_kept_by_tone_not_by_tag_words():
-    from genai_lab.free_generation import SKIN_TONE, features_sentence
+    from genai_lab.core.free_generation import SKIN_TONE, features_sentence
     text = features_sentence(sheet(skin=dict(state="measured", tags=["dark_skin"])))
     assert SKIN_TONE in text and "dark skin" not in text and "dark_skin" not in text
     assert SKIN_TONE not in features_sentence(
@@ -391,13 +391,13 @@ def test_skin_is_kept_by_tone_not_by_tag_words():
 
 @pytest.mark.parametrize("note", ["change the tail to a heart", "nude", "꼬리를 없애고"])
 def test_distinctive_notes_reject_change_and_unsafe_phrases(note):
-    from genai_lab.free_generation import distinctive_notes
+    from genai_lab.core.free_generation import distinctive_notes
     with pytest.raises(ValueError):
         distinctive_notes([note])
 
 
 def test_request_conflicts_and_garment_tag_changes_are_observations():
-    from genai_lab.free_generation import garment_tag_changes, request_conflicts
+    from genai_lab.core.free_generation import garment_tag_changes, request_conflicts
     assert request_conflicts("standing with eyes closed, head tilted slightly") == {"eye_color": "요청과 충돌: 눈 감기"}
     assert set(request_conflicts("뒷모습으로 걷기")) == {"eye_color", "skin"} and request_conflicts("눈 내리는 거리") == {}
     changes = garment_tag_changes(dict(shorts=0.8, crop_top=0.7, long_hair=0.9), dict(pants=0.8, crop_top=0.6))
@@ -465,7 +465,7 @@ def test_distinctive_notes_must_be_confirmed_at_approval(tmp_path, fake_models):
 
 def test_manual_free_judgement_does_not_use_the_head_paste_rule(tmp_path, fake_models):
     # 편집 단계 기준(머리 합성 안 됨 = 실패)이 자유 생성 수동 기록에 쓰이지 않는다(2026-10-15 K-1 기록에서 발견)
-    from genai_lab.outfit_judgement import record_judgement
+    from genai_lab.core.outfit_judgement import record_judgement
     base, _ = fake_models
     result = run(tmp_path, base)
     directory = Path(result["directory"])
@@ -481,7 +481,7 @@ def test_manual_free_judgement_does_not_use_the_head_paste_rule(tmp_path, fake_m
 
 def test_request_hidden_features_leave_the_prompt_but_stay_for_review(tmp_path, fake_models, monkeypatch):
     # D-127 (요청 21 K-2): 눈 색 설명·눈 메모 + eyes closed → 눈을 뜸. 눈 감기 요청이면 지시문에서 눈 색을 빼고 확인 체크로만 남긴다
-    from genai_lab.free_generation import features_sentence
+    from genai_lab.core.free_generation import features_sentence
     sheet_items = sheet(eye_color=dict(state="measured", tags=["heterochromia", "blue_eyes"]),
                         distinctive=dict(state="measured", values=["blue eye on the viewer's left, red eye on the right", "heart-shaped tail tip"]))
     hidden = features_sentence(sheet_items, hidden={"eye_color": "요청과 충돌: 눈 감기"})
@@ -516,12 +516,12 @@ def test_automatic_kept_is_not_fulfilled():
                                          ("꼬리를 숨기고 앉기", {"tail", "body_parts"}), ("waving with one hand", set()), ("tail swaying", set())])
 def test_hands_and_tail_hiding_requests_are_conflicts(text, hidden):
     # D-128: 손·꼬리를 가리는 연출도 눈 감기와 같은 원칙(사용자 결정 2026-10-15)
-    from genai_lab.free_generation import request_conflicts
+    from genai_lab.core.free_generation import request_conflicts
     assert check_request(text)["ok"] and set(request_conflicts(text)) == hidden
 
 
 def test_hidden_hands_and_tail_are_not_demanded_visible_in_the_prompt():
-    from genai_lab.free_generation import features_sentence, staging_text, POSES
+    from genai_lab.core.free_generation import features_sentence, staging_text, POSES
     items = sheet(distinctive=dict(state="measured", values=["heart-shaped tip at the end of the tail", "black claw-like fingernails", "two horns"]))
     hands = features_sentence(items, hidden={"hands": "x"})
     assert "fingernails" not in hands and "heart-shaped" in hands and "two horns" in hands
@@ -535,11 +535,11 @@ def test_hidden_hands_and_tail_are_not_demanded_visible_in_the_prompt():
     plain = "".join(c["text"] for c in free_conditions("", "female", ("tail",), "sitting on a chair", 42)["conditions"])
     assert "keep them exactly as in image 1" in plain and "may be hidden" not in plain
     seed = next(i for i, p in enumerate(POSES) if "behind the back" in p)      # 빈 요청의 고정 자세도 가림 기준
-    assert staging_text("", seed) == POSES[seed] and "hands" in __import__("genai_lab.free_generation", fromlist=["x"]).request_conflicts(staging_text("", seed))
+    assert staging_text("", seed) == POSES[seed] and "hands" in __import__("genai_lab.core.free_generation", fromlist=["x"]).request_conflicts(staging_text("", seed))
 
 
 def test_hands_hidden_request_is_observed_with_tags():
-    from genai_lab.free_generation import request_observations
+    from genai_lab.core.free_generation import request_observations
     seen = request_observations("standing with her hands behind her back", {"arms_behind_back": 0.8})
     assert seen == [dict(key="hands_hidden", status="observed", tags=["arms_behind_back", "hands_in_pockets", "hand_in_pocket"], score=0.8,
                          note="태그 관찰. 요청 반영 판정은 사람이 한다")]
@@ -548,7 +548,7 @@ def test_hands_hidden_request_is_observed_with_tags():
 
 def test_pose_and_head_accessory_tags_are_not_garment_changes():
     # 요청 23 N2-hands: 뒷짐이 hands_in_pockets(의상 분류)로 잡혀 '의상 생김'에 섞였다. 머리 장식은 특징표가 따로 본다
-    from genai_lab.free_generation import garment_tag_changes
+    from genai_lab.core.free_generation import garment_tag_changes
     changes = garment_tag_changes(
         dict(shorts=0.8, hair_bow=0.9), dict(shorts=0.8, hands_in_pockets=0.7, holding_hat=0.6, hat=0.8, pants=0.6)
     )
@@ -573,8 +573,8 @@ def test_scene_requests_ask_to_keep_own_colours_but_white_background_does_not():
 
 def test_hair_restore_moves_only_hair_colour_toward_the_reference():
     # D-130: 눈길에서 회색이 된 분홍 머리(요청 21·24 N2-2) — 머리 색감만 기준 분포로, 명암·머리 밖은 그대로
-    from genai_lab.character_features import to_lab
-    from genai_lab.hair_color_restore import hair_ab_quantiles, restore_hair_color
+    from genai_lab.core.character_features import to_lab
+    from genai_lab.core.hair_color_restore import hair_ab_quantiles, restore_hair_color
     reference = np.full((60, 60, 3), (230, 170, 195), np.uint8)
     reference[:, 30:] = (200, 190, 196)                                       # 분홍 반, 회분홍 반
     quantiles = hair_ab_quantiles(reference, np.ones((60, 60), bool))
@@ -617,7 +617,7 @@ def test_hair_restored_candidate_is_offered_but_not_selected(tmp_path, fake_mode
                                        ("give her a hat", "appearance_change"), ("make the character childlike", "unsafe")])
 def test_rejections_carry_a_fixed_code_for_external_callers(text, code):
     # D-133 호환성: 외부 프롬프트 작성기가 처리할 수 있게 고정 거부 코드를 준다(사람용 문장은 그대로)
-    from genai_lab.free_generation import FreeGenerationRejected, REJECTION_CODES
+    from genai_lab.core.free_generation import FreeGenerationRejected, REJECTION_CODES
     checked = check_request(text)
     assert not checked["ok"] and checked["code"] == code and code in REJECTION_CODES
     with pytest.raises(FreeGenerationRejected) as error:
@@ -632,7 +632,7 @@ def test_rejections_carry_a_fixed_code_for_external_callers(text, code):
 
 def test_headless_call_returns_versioned_outcome_and_coded_rejection(tmp_path, fake_models):
     # GUI 없이 공통 함수를 부른다(향후 API와 같은 길). 성공은 버전 있는 결과, 거부는 코드가 trace에 남는다
-    from genai_lab.free_generation import FreeGenerationRejected
+    from genai_lab.core.free_generation import FreeGenerationRejected
     base, _ = fake_models
     result = run(tmp_path, base)
     assert result["schema"] == pipeline.OUTCOME_SCHEMA and result["status"] == "awaiting_user_review"
@@ -666,7 +666,7 @@ def test_approval_requires_finish_quality_and_records_it(tmp_path, fake_models):
 
 def test_adult_male_topless_is_recorded_not_blocked():
     # 사용자 결정 2026-10-16: 성인 남성 상의 탈의는 차단하지 않는다. 다른 노출·여성·불확실한 경우는 그대로 차단
-    from genai_lab.free_generation import safety_observation
+    from genai_lab.core.free_generation import safety_observation
     male = safety_observation({"1boy": .98, "topless_male": .89, "nipples": .74}, "block")
     assert male["blocked"] == [] and male["review"]["nipples"] == .74
     assert safety_observation({"1boy": .97, "topless_male": .04, "nipples": .86}, "block")["blocked"] == ["nipples"]
@@ -679,7 +679,7 @@ def test_adult_male_topless_is_recorded_not_blocked():
                                   "sitting by the window", "standing in the woods", "kneeling on one knee on a beach at sunset",
                                   "꽃밭에서 무릎 꿇기", "정원에 서 있기", "해 질 녘 바닷가", "산길을 걷기", "강가에 앉기", "밤에 걷기"])
 def test_scene_words_count_as_background_requests(text):
-    from genai_lab.free_generation import WHITE_BACKGROUND, free_conditions, mentions_background
+    from genai_lab.core.free_generation import WHITE_BACKGROUND, free_conditions, mentions_background
     assert mentions_background(text)
     conditions = free_conditions("", "female", (), text, 42, base_kind="original")["conditions"]
     assert WHITE_BACKGROUND not in " ".join(c["text"] for c in conditions)
@@ -688,12 +688,12 @@ def test_scene_words_count_as_background_requests(text):
 @pytest.mark.parametrize("text", ["close-up portrait", "sitting on a simple stool", "kneeling on one knee", "산책하듯 걷기", "다리를 꼬고 앉기",
                                   "강하게 웃기", "팔짱 끼고 서기", "standing with the hands in the pockets", "sea-green eyes looking up"])
 def test_pose_only_requests_keep_the_white_background(text):
-    from genai_lab.free_generation import mentions_background
+    from genai_lab.core.free_generation import mentions_background
     assert not mentions_background(text)
 
 
 def test_staging_without_composition_words_asks_for_full_body():
-    from genai_lab.free_generation import FULL_BODY, free_prompt
+    from genai_lab.core.free_generation import FULL_BODY, free_prompt
     assert FULL_BODY in free_prompt("", "female", (), "standing in a sunny park with trees in the background", 42)
     assert FULL_BODY in free_prompt("", "male", (), "sitting on a simple stool in a cozy cafe", 42)
     for text in ("close-up portrait in a cafe", "upper body shot on a beach", "상반신만 보이게 카페에서"):
@@ -701,7 +701,7 @@ def test_staging_without_composition_words_asks_for_full_body():
 
 
 def test_skin_word_follows_measured_reference_lightness():
-    from genai_lab.free_generation import SKIN_TONE, features_sentence
+    from genai_lab.core.free_generation import SKIN_TONE, features_sentence
     dark = features_sentence(sheet(skin=dict(state="measured", tags=["dark_skin"], color=dict(lab=[31.2, 11.5, 6.1]))))
     tan = features_sentence(sheet(skin=dict(state="measured", tags=["dark_skin"], color=dict(lab=[71.3, 16.4, 16.3]))))
     assert "dark brown skin" in dark and SKIN_TONE in dark
@@ -709,7 +709,7 @@ def test_skin_word_follows_measured_reference_lightness():
 
 
 def test_auto_selected_hair_restore_is_shown_first_but_still_needs_approval(tmp_path, fake_models, monkeypatch):
-    import genai_lab.hair_auto_restore as auto
+    import genai_lab.core.hair_auto_restore as auto
     base, _ = fake_models
     monkeypatch.setattr(auto, "decide", lambda *a, **k:dict(decision="auto_selected", reason="머리만의 색 변화 + 재검사 통과",
                                                          cast=dict(status="hair_only_shift"), restored=np.full((1184, 896, 3), 90, np.uint8)))
@@ -728,7 +728,7 @@ def test_auto_selected_hair_restore_is_shown_first_but_still_needs_approval(tmp_
 
 
 def test_hair_auto_decision_errors_never_fail_the_generation(tmp_path, fake_models, monkeypatch):
-    import genai_lab.hair_auto_restore as auto
+    import genai_lab.core.hair_auto_restore as auto
     base, _ = fake_models
 
     def broken(*a, **k):
@@ -741,7 +741,7 @@ def test_hair_auto_decision_errors_never_fail_the_generation(tmp_path, fake_mode
 
 
 def test_experiment_hair_color_words_off_drops_only_the_colour_words():
-    from genai_lab.free_generation import HAIR_PLACEMENT, features_sentence
+    from genai_lab.core.free_generation import HAIR_PLACEMENT, features_sentence
     items = sheet(
         hair_length=dict(state="measured", value="short_hair"), hair_color=dict(state="measured", tags=["blue_hair"])
     )
@@ -752,7 +752,7 @@ def test_experiment_hair_color_words_off_drops_only_the_colour_words():
 
 def test_experiment_moves_absent_parts_to_the_negative_prompt():
     import re
-    from genai_lab.free_generation import absent_parts_negative_prompt, free_prompt
+    from genai_lab.core.free_generation import absent_parts_negative_prompt, free_prompt
     text = "kneeling on one knee on a beach at sunset"
     default = free_prompt("", "male", (), text, 42)
     moved = free_prompt("", "male", (), text, 42, absent_parts_negative=True)
@@ -776,7 +776,7 @@ def test_experiment_switches_reach_the_worker_request_and_trace(tmp_path, fake_m
     assert len(requests) == 1                                                  # 확신 위반이어도 한 장만
     assert requests[0]["prompt"]["negative"] == "animal tail, animal ears, wings"
     assert "no tail" not in requests[0]["prompt"]["positive"]
-    from genai_lab.qwen_free_generation import validate_free_request
+    from genai_lab.app.qwen_free_generation import validate_free_request
     assert validate_free_request(json.loads(json.dumps(requests[0]))).absent_parts_negative is True
     trace = json.loads(Path(result["trace"]).read_text(encoding="utf-8"))
     assert trace["experiment"]["single_attempt"] is True and len(result["attempts"]) == 1
@@ -790,14 +790,14 @@ def test_absent_parts_go_to_the_negative_prompt_by_default(tmp_path, fake_models
     assert "no animal ears, no tail and no wings" not in request["prompt"]["positive"]
     tampered = json.loads(json.dumps(request))
     tampered["prompt"]["negative"] = " "
-    from genai_lab.qwen_free_generation import validate_free_request
+    from genai_lab.app.qwen_free_generation import validate_free_request
     with pytest.raises(ValueError):
         validate_free_request(tampered)
 
 
 def test_unknown_experiment_switch_is_rejected(tmp_path, fake_models):
     base, _ = fake_models
-    from genai_lab.free_generation import FreeGenerationRejected
+    from genai_lab.core.free_generation import FreeGenerationRejected
     with pytest.raises(FreeGenerationRejected) as error:
         run(tmp_path, base, experiment=dict(stronger_identity=True))
 
@@ -812,7 +812,7 @@ def test_old_in_prompt_negation_is_still_available_for_experiments(tmp_path, fak
 
 
 def test_lightning_experiment_is_recorded_in_the_worker_request(tmp_path, fake_models, monkeypatch):
-    import genai_lab.qwen_accelerators as accel
+    import genai_lab.infra.qwen_accelerators as accel
     base, calls = fake_models
     monkeypatch.setattr(accel, "check_file", lambda name, root: Path(root) / "lora.safetensors")
     result = run(tmp_path, base, experiment=dict(lightning8=True, single_attempt=True))
@@ -824,7 +824,7 @@ def test_lightning_experiment_is_recorded_in_the_worker_request(tmp_path, fake_m
 
 
 def test_lightning_experiment_without_the_file_is_rejected(tmp_path, fake_models):
-    from genai_lab.free_generation import FreeGenerationRejected
+    from genai_lab.core.free_generation import FreeGenerationRejected
     base, _ = fake_models
     with pytest.raises(FreeGenerationRejected) as error:
         run(tmp_path, base, experiment=dict(lightning8=True))
@@ -833,7 +833,7 @@ def test_lightning_experiment_without_the_file_is_rejected(tmp_path, fake_models
 
 
 def test_default_spec_has_no_accelerator_and_unknown_names_fail():
-    from genai_lab.qwen_accelerators import ACCELERATORS, accelerator
+    from genai_lab.infra.qwen_accelerators import ACCELERATORS, accelerator
     assert accelerator("") is None and ACCELERATORS["lightning8"]["steps"] == 8 and ACCELERATORS["lightning8"]["true_cfg_scale"] == 1.0
     with pytest.raises(ValueError):
         accelerator("turbo")
@@ -841,12 +841,12 @@ def test_default_spec_has_no_accelerator_and_unknown_names_fail():
 
 def test_worker_uses_the_accelerated_step_count_everywhere():
     # 요청 30 첫 줄: 생성 뒤 검사가 settings.steps(40)로 대조해 8단계 결과를 거부했다(D-141 구현 실수)
-    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "qwen_pose_worker.py").read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "app" / "workers" / "qwen_pose_worker.py").read_text(encoding="utf-8")
     assert source.count("settings.steps") == 1 and "steps, true_cfg = settings.steps, settings.true_cfg_scale" in source
 
 
 def test_tag_only_style_and_accessory_violations_do_not_trigger_a_retry():
-    from genai_lab.character_verification import verify_features
+    from genai_lab.core.character_verification import verify_features
     reference = dict(items=dict(hair_style=dict(state="measured", values=["ponytail"]),
                                 head_accessories=dict(state="measured", values=["hair_bow"])))
     out = verify_features(reference, {"twintails": .95, "hat": .95})
@@ -855,7 +855,7 @@ def test_tag_only_style_and_accessory_violations_do_not_trigger_a_retry():
 
 
 def test_quick_preview_results_are_labelled_and_kept_apart_in_judgements(tmp_path, fake_models, monkeypatch):
-    import genai_lab.qwen_accelerators as accel
+    import genai_lab.infra.qwen_accelerators as accel
     base, _ = fake_models
     monkeypatch.setattr(accel, "check_file", lambda name, root: Path(root) / "lora.safetensors")
     results = FreeGenerationResults(run(tmp_path, base, experiment=dict(lightning8=True, single_attempt=True)))
@@ -868,8 +868,8 @@ def test_quick_preview_results_are_labelled_and_kept_apart_in_judgements(tmp_pat
 def test_automatic_chain_edit_base_needs_the_flag_and_is_recorded(tmp_path):
     # 사용자 화면 자동 흐름(2026-10-22): 같은 실행의 자동 옷 바꾸기 결과(reviewer automatic_chain)는 플래그가 있을 때만 기준이 된다
     import hashlib
-    from genai_lab.free_generation import FreeGenerationRejected
-    from genai_lab.free_generation_pipeline import validate_inputs
+    from genai_lab.core.free_generation import FreeGenerationRejected
+    from genai_lab.app.free_generation_pipeline import validate_inputs
     from PIL import Image
     base = tmp_path / "edit-result.png"
     Image.new("RGB", (64, 80), (200, 180, 170)).save(base)
@@ -887,7 +887,7 @@ def test_automatic_chain_edit_base_needs_the_flag_and_is_recorded(tmp_path):
 
 def test_pre_release_policy_records_exposure_but_blocks_youthful_signals():
     # D-158: 배포 전에는 노출을 기록만(A2 셔츠 풀어 헤친 남성 nipples 거부 사례), 어려 보이는 신호와 함께면 막는다
-    from genai_lab.free_generation import EXPOSURE_POLICY, safety_observation
+    from genai_lab.core.free_generation import EXPOSURE_POLICY, safety_observation
     assert EXPOSURE_POLICY == "record"
     open_shirt = safety_observation({"1boy": .97, "topless_male": .04, "nipples": .86})
     assert open_shirt["blocked"] == [] and open_shirt["exposure"] == {"nipples": .86} and open_shirt["policy"] == "record"
@@ -952,7 +952,7 @@ def test_session_on_reuses_one_session_for_both_attempts_and_closes_it(tmp_path,
     base, calls = fake_models
     monkeypatch.setenv("GENAI_QWEN_SESSION_REUSE", "1")
     retry_twice(monkeypatch)
-    import genai_lab.qwen_session as qwen_session
+    import genai_lab.app.qwen_session as qwen_session
     RecordingSession.made = []
     monkeypatch.setattr(qwen_session, "QwenSession", RecordingSession)
     seen = []
@@ -972,7 +972,7 @@ def test_session_on_reuses_one_session_for_both_attempts_and_closes_it(tmp_path,
 def test_session_is_killed_when_an_attempt_fails(tmp_path, fake_models, monkeypatch):
     base, _ = fake_models
     monkeypatch.setenv("GENAI_QWEN_SESSION_REUSE", "1")
-    import genai_lab.qwen_session as qwen_session
+    import genai_lab.app.qwen_session as qwen_session
     RecordingSession.made = []
     monkeypatch.setattr(qwen_session, "QwenSession", RecordingSession)
     monkeypatch.setattr(
@@ -987,7 +987,7 @@ def test_session_is_killed_when_an_attempt_fails(tmp_path, fake_models, monkeypa
 def test_session_is_not_used_for_single_attempt_experiments(tmp_path, fake_models, monkeypatch):
     base, _ = fake_models
     monkeypatch.setenv("GENAI_QWEN_SESSION_REUSE", "1")
-    import genai_lab.qwen_session as qwen_session
+    import genai_lab.app.qwen_session as qwen_session
     RecordingSession.made = []
     monkeypatch.setattr(qwen_session, "QwenSession", RecordingSession)
     run(tmp_path, base, experiment=dict(single_attempt=True))

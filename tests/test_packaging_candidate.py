@@ -77,7 +77,7 @@ def test_segmentation_comparison_counts_differing_pixels(tmp_path):
 def test_p5_cases_keep_the_request_34_scenes_they_ran_with():
     # 요청 34(기준 빌드, 읽기 전용)는 장면 조합 2판의 문장으로 돌았다. 3판(D-232)은 앉기·강한 역광·진한 색을 빼서 같은 seed라도
     # 다른 장면이 나온다 → 기록된 문장을 그대로 쓰는지(다시 만들지 않는지)와 현재 판이 3판인지만 본다.
-    from genai_lab.scene_composer import VERSION, compose_scene
+    from genai_lab.core.scene_composer import VERSION, compose_scene
     recorded_cases = ROOT / "outputs/packaging-gpu-20261023/cases-p5.json"
     if not recorded_cases.is_file():
         pytest.skip("과거 GPU 실행 원자료는 공개 묶음에 포함하지 않음")

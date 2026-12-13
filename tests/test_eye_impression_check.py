@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "style_checks"))
 
 import eye_impression_check as ec  # noqa: E402
-from genai_lab import lash_correction as lc  # noqa: E402
+from genai_lab.core import lash_correction as lc  # noqa: E402
 
 
 def synthetic_eye(open_h):

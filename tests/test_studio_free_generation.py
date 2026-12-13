@@ -7,8 +7,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PySide6.QtWidgets import QApplication, QFileDialog, QDialog, QCheckBox, QPlainTextEdit, QPushButton
 from gui_main import GenAILabWindow
-from genai_lab import studio_controller as ui, studio_free_generation as free_ui, qwen_outfit_edit
-from genai_lab import free_generation_pipeline as pipeline
+from genai_lab.ui import studio_controller as ui, studio_free_generation as free_ui
+from genai_lab.app import qwen_outfit_edit
+from genai_lab.app import free_generation_pipeline as pipeline
 from test_free_generation import fake_models, settings
 from test_studio_generation import wait_for
 

@@ -7,9 +7,9 @@ from tempfile import TemporaryDirectory
 import json
 from PIL import Image
 
-from genai_lab.outfit_edit import canvas
-from genai_lab.style_redraw_pose_input import canvas_layout, checked_content_box, recover_face_from_content
-from genai_lab.style_redraw_pipeline import run_style_redraw
+from genai_lab.core.outfit_edit import canvas
+from genai_lab.core.style_redraw_pose_input import canvas_layout, checked_content_box, recover_face_from_content
+from genai_lab.app.style_redraw_pipeline import run_style_redraw
 
 
 def record(score=0.1, count=1):

@@ -3,7 +3,7 @@ import json
 import numpy as np
 from PIL import Image
 
-from genai_lab import body_class_dataset as bcd
+from genai_lab.experiments import body_class_dataset as bcd
 
 OK = {"solo": 0.95, "1boy": 0.9, "upper_body": 0.6}
 

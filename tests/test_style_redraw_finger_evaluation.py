@@ -1,7 +1,7 @@
 
 import copy
 import pytest
-from genai_lab.style_redraw_finger_evaluation import evaluate_detail_predictions
+from genai_lab.core.style_redraw_finger_evaluation import evaluate_detail_predictions
 
 def refs():
     return [dict(case_id="F", candidate_id=str(i), image_sha256="a" * 64, target_xy=[i, 2],

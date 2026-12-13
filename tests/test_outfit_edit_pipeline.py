@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab import outfit_edit_pipeline as pipeline
-from genai_lab import outfit_edit_worker as worker
-from genai_lab.head_paste_rules import TAGS
+from genai_lab.app import outfit_edit_pipeline as pipeline
+from genai_lab.app.workers import outfit_edit_worker as worker
+from genai_lab.core.head_paste_rules import TAGS
 
 
 def scene(seed=0):
@@ -156,7 +156,7 @@ def test_compose_refuses_when_arms_vanished_even_if_head_aligns(tmp_path):
 
 def test_pipeline_retries_once_with_second_seed_when_checks_fail(tmp_path, monkeypatch):
     # D-105: 검사에 걸리면 다른 seed로 한 번만 자동 재시도한다
-    from genai_lab import qwen_outfit_edit
+    from genai_lab.app import qwen_outfit_edit
     image, parts = scene()
     character, garment = tmp_path / "c.png", tmp_path / "g.png"
     Image.fromarray(image).save(character)
@@ -238,7 +238,7 @@ def test_pipeline_retries_once_with_second_seed_when_checks_fail(tmp_path, monke
 
 
 def test_pipeline_does_not_retry_when_first_result_passes(tmp_path, monkeypatch):
-    from genai_lab import qwen_outfit_edit
+    from genai_lab.app import qwen_outfit_edit
     image, parts = scene()
     character, garment = tmp_path / "c.png", tmp_path / "g.png"
     Image.fromarray(image).save(character)

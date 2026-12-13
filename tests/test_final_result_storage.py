@@ -11,12 +11,12 @@ from PIL import Image
 import pytest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-from genai_lab.final_candidate_review import (
+from genai_lab.core.final_candidate_review import (
     APPROVED,
     APPROVED_WITH_REFINEMENT,
     FinalReviewEvidence,
 )
-from genai_lab.final_result_storage import (
+from genai_lab.core.final_result_storage import (
     DISCARDED,
     SAVED,
     FinalResultStorageError,
@@ -24,7 +24,7 @@ from genai_lab.final_result_storage import (
     load_storage_record,
     write_storage_record,
 )
-from genai_lab.result import (
+from genai_lab.core.result import (
     CharacterGenerationCandidate,
     CharacterSaveError,
     save_approved_character_candidate,

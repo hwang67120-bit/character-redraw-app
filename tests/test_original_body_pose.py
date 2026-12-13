@@ -3,16 +3,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import pytest
 
-from genai_lab.original_body_pose import (
+from genai_lab.core.original_body_pose import (
     OriginalBodyPoseError,
     approve_original_body_pose,
     prepare_original_body_pose_control,
 )
-from genai_lab.pose_estimation import (
+from genai_lab.core.pose_estimation import (
     PoseEstimationReviewCandidate,
     PoseJointCoordinateCandidate,
 )
-from genai_lab.pose_fallback import PoseFallbackSettings
+from genai_lab.core.pose_fallback import PoseFallbackSettings
 
 
 JOINT_NAMES = (

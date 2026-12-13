@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.ai_label import SOURCE_TYPES, label_record, labeled_png, read_label
+from genai_lab.infra.ai_label import SOURCE_TYPES, label_record, labeled_png, read_label
 
 
 def png(mode="RGB"):

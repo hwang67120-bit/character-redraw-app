@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from genai_lab import character_features as cf
+from genai_lab.core import character_features as cf
 
 
 def scene():

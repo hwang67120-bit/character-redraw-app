@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
-from genai_lab.visual_reference import (
+from genai_lab.core.visual_reference import (
     VisualInputs, masked_crop, compare_candidate, generate_visual_batch, configure_visual_condition,
 )
 
@@ -24,8 +24,8 @@ def inputs():
 
 def test_output_similarity_redetection_enables_parser_foreground_fallback(
         monkeypatch, tmp_path):
-    from genai_lab.reference_regions import ReferenceRegions
-    from genai_lab.visual_reference import detect_output_similarity_regions
+    from genai_lab.core.reference_regions import ReferenceRegions
+    from genai_lab.core.visual_reference import detect_output_similarity_regions
 
     seen = {}
 
@@ -39,7 +39,7 @@ def test_output_similarity_redetection_enables_parser_foreground_fallback(
             masks, {"mode": "reference_regions_v1", "pixel_counts": {}})
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions", analyze)
+        "genai_lab.core.reference_regions.analyze_reference_regions", analyze)
     with Image.new("RGB", (16, 16), "white") as image:
         regions, output = detect_output_similarity_regions(
             image, {}, tmp_path, tmp_path, 5)
@@ -63,8 +63,8 @@ def test_output_similarity_redetection_enables_parser_foreground_fallback(
 )
 def test_native_refinement_redetection_uses_stage_specific_scope(
         monkeypatch, tmp_path, suffix, expected_scope):
-    from genai_lab.reference_regions import ReferenceRegions
-    from genai_lab.visual_reference import detect_output_similarity_regions
+    from genai_lab.core.reference_regions import ReferenceRegions
+    from genai_lab.core.visual_reference import detect_output_similarity_regions
 
     seen = {}
 
@@ -78,7 +78,7 @@ def test_native_refinement_redetection_uses_stage_specific_scope(
             masks, {"mode": "reference_regions_v1", "pixel_counts": {}})
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions", analyze)
+        "genai_lab.core.reference_regions.analyze_reference_regions", analyze)
     with Image.new("RGB", (16, 16), "white") as image:
         regions, output = detect_output_similarity_regions(
             image, {}, tmp_path, tmp_path, 2, suffix=suffix)
@@ -91,7 +91,7 @@ def test_native_refinement_redetection_uses_stage_specific_scope(
 
 def test_reference_pipeline_preserves_configured_img2img_mode(monkeypatch, tmp_path):
     import sys
-    from genai_lab.model import prepare_pipeline
+    from genai_lab.core.model import prepare_pipeline
     calls = []
     pipe = SimpleNamespace(enable_model_cpu_offload=lambda: None)
     factory = SimpleNamespace(from_pretrained=lambda *a, **k: pipe)
@@ -109,7 +109,7 @@ def test_reference_pipeline_preserves_configured_img2img_mode(monkeypatch, tmp_p
 
 def test_no_initial_batch_skips_placeholder_and_preview(inputs, setup_batch):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.visual_reference_review import VisualInputReview
+    from genai_lab.ui.visual_reference_review import VisualInputReview
     app = QApplication.instance() or QApplication([])
     pipeline, config, request, root, log, *_ = setup_batch
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
@@ -147,7 +147,7 @@ def test_empty_crop_is_unavailable_not_zero(inputs):
 
 
 def test_scores_are_separate_and_not_probability(inputs, monkeypatch):
-    monkeypatch.setattr('genai_lab.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
+    monkeypatch.setattr('genai_lab.core.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
     scores = compare_candidate(None, inputs.source, inputs,
                                {'character': np.array([1., 0.]), 'garment': np.array([0., 1.])})
     assert scores['character'] == 1
@@ -182,9 +182,9 @@ class Candidate:
 def setup_batch(inputs, monkeypatch, tmp_path):
     seen = []
     scales = []
-    monkeypatch.setattr('genai_lab.visual_reference.tempfile.mkdtemp', lambda **kwargs: str(tmp_path))
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', lambda *args: {'cached': True})
-    monkeypatch.setattr('genai_lab.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
+    monkeypatch.setattr('genai_lab.core.visual_reference.tempfile.mkdtemp', lambda **kwargs: str(tmp_path))
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', lambda *args: {'cached': True})
+    monkeypatch.setattr('genai_lab.core.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
 
     def generate(pipeline, config, request, root, log):
         seen.append(request.seed)
@@ -192,7 +192,7 @@ def setup_batch(inputs, monkeypatch, tmp_path):
         assert config['clothing_reference_generation']['visual_condition'] == {'cached': True}
         return Candidate(inputs.source.copy(), request.seed)
 
-    monkeypatch.setattr('genai_lab.generator.generate_character_candidate', generate)
+    monkeypatch.setattr('genai_lab.core.generator.generate_character_candidate', generate)
     return (SimpleNamespace(set_ip_adapter_scale=scales.append),
             {'clothing_reference_generation': {'candidate_count': 3}},
             Request(), tmp_path, SimpleNamespace(write_stage=lambda *args: None), seen, scales)
@@ -252,9 +252,9 @@ def test_semantic_conflict_is_removed_before_similarity_ranking(
 
     ranked = []
     monkeypatch.setattr(
-        "genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
+        "genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
     monkeypatch.setattr(
-        "genai_lab.visual_reference.compare_candidate",
+        "genai_lab.core.visual_reference.compare_candidate",
         lambda *args: ranked.append(True) or {
             "method": "test", "character": .8, "garment": .8,
             "vibe": .8, "warnings": [],
@@ -313,7 +313,7 @@ def test_all_initial_gender_conflicts_open_extra_seed_budget_and_stop_on_pass(
             pass
 
     monkeypatch.setattr(
-        "genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
+        "genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs,
         lambda: False, lambda _: None)
@@ -366,9 +366,9 @@ def test_structure_gate_runs_on_every_semantic_failure_without_returning_fallbac
         }
 
     monkeypatch.setattr(
-        "genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
+        "genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer", Analyzer)
     monkeypatch.setattr(
-        "genai_lab.candidate_structure_gate.evaluate_candidate_structure", structure)
+        "genai_lab.core.candidate_structure_gate.evaluate_candidate_structure", structure)
 
     import json
     with pytest.raises(ValueError):
@@ -401,7 +401,7 @@ def test_adaptive_pipeline_stops_at_two_and_repairs_only_best(
         "part_error_correction": {},
     })
     monkeypatch.setattr(
-        'genai_lab.generated_condition_audit.build_generated_condition_audit',
+        'genai_lab.core.generated_condition_audit.build_generated_condition_audit',
         lambda *args: {'status': 'PASS', 'checks': {}})
     corrected = []
 
@@ -413,7 +413,7 @@ def test_adaptive_pipeline_stops_at_two_and_repairs_only_best(
         )
 
     monkeypatch.setattr(
-        "genai_lab.part_error_correction.correct_detected_parts", correct)
+        "genai_lab.core.part_error_correction.correct_detected_parts", correct)
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs,
         lambda: False, lambda _: None)
@@ -480,9 +480,9 @@ def test_all_semantic_repair_failures_return_nothing_and_persist(
         },
     }
     monkeypatch.setattr(
-        "genai_lab.part_error_correction.correct_detected_parts", correct)
+        "genai_lab.core.part_error_correction.correct_detected_parts", correct)
     monkeypatch.setattr(
-        "genai_lab.generated_condition_audit.build_generated_condition_audit",
+        "genai_lab.core.generated_condition_audit.build_generated_condition_audit",
         lambda *args: failed_audit,
     )
 
@@ -514,7 +514,7 @@ def test_similarity_gate_exhaustion_returns_nothing(
         {"character": .72, "garment": .60, "vibe": .74},
     ))
     monkeypatch.setattr(
-        "genai_lab.visual_reference.compare_candidate",
+        "genai_lab.core.visual_reference.compare_candidate",
         lambda *args: dict(next(score_rows), method="test", warnings=[]),
     )
 
@@ -549,7 +549,7 @@ def test_img2img_does_not_forward_common_latents(
         return Candidate(inputs.source.copy(), current.seed)
 
     monkeypatch.setattr(
-        "genai_lab.generator.generate_character_candidate", generate)
+        "genai_lab.core.generator.generate_character_candidate", generate)
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs, lambda: False, lambda _: None)
     try:
@@ -561,7 +561,7 @@ def test_img2img_does_not_forward_common_latents(
 def test_corrupted_img2img_candidate_retries_once_with_identical_seed(
         inputs, setup_batch, monkeypatch):
     import torch
-    from genai_lab.generated_image_integrity import GeneratedOutputIntegrityError
+    from genai_lab.core.generated_image_integrity import GeneratedOutputIntegrityError
     pipeline, config, request, root, log, *_ = setup_batch
     pipeline.unet = SimpleNamespace(
         config=SimpleNamespace(in_channels=4), dtype=torch.float32)
@@ -594,7 +594,7 @@ def test_corrupted_img2img_candidate_retries_once_with_identical_seed(
         return Candidate(inputs.source.copy(), current.seed)
 
     monkeypatch.setattr(
-        "genai_lab.generator.generate_character_candidate", generate)
+        "genai_lab.core.generator.generate_character_candidate", generate)
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs, lambda: False, lambda _: None)
     try:
@@ -609,7 +609,7 @@ def test_corrupted_img2img_candidate_retries_once_with_identical_seed(
 
 def test_decoded_rgb_corruption_is_quarantined_and_next_candidate_continues(
         inputs, setup_batch, monkeypatch):
-    from genai_lab.generated_image_integrity import GeneratedOutputIntegrityError
+    from genai_lab.core.generated_image_integrity import GeneratedOutputIntegrityError
     pipeline, config, request, root, log, *_ = setup_batch
     config["clothing_reference_generation"]["candidate_count"] = 2
     config["generated_image_integrity"] = {
@@ -640,7 +640,7 @@ def test_decoded_rgb_corruption_is_quarantined_and_next_candidate_continues(
         return Candidate(inputs.source.copy(), current.seed)
 
     monkeypatch.setattr(
-        "genai_lab.generator.generate_character_candidate", generate)
+        "genai_lab.core.generator.generate_character_candidate", generate)
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs, lambda: False, lambda _: None)
     try:
@@ -667,7 +667,7 @@ def test_adapter_diagnostics_saved_before_encoding_same_image(inputs, setup_batc
         assert (root / 'input_identity.png').exists()
         return {'cached': True}
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', configure)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', configure)
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
     batch.close()
 
@@ -677,13 +677,13 @@ def test_candidate_timers_exclude_previous_generation_preparation_and_scoring(in
     config['reference_analysis'] = {'generation_timeout_seconds': 10, 'preparation_timeout_seconds': 100}
     now = [0.0]
     callbacks = []
-    monkeypatch.setattr('genai_lab.visual_reference.perf_counter', lambda: now[0])
+    monkeypatch.setattr('genai_lab.core.visual_reference.perf_counter', lambda: now[0])
 
     def configure(*args):
         now[0] += 30
         return {'cached': True}
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', configure)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', configure)
 
     def generate(pipeline, local, current, root, log):
         check = local['clothing_reference_generation']['check_running']
@@ -693,13 +693,13 @@ def test_candidate_timers_exclude_previous_generation_preparation_and_scoring(in
         check()
         return Candidate(inputs.source.copy(), current.seed)
 
-    monkeypatch.setattr('genai_lab.generator.generate_character_candidate', generate)
+    monkeypatch.setattr('genai_lab.core.generator.generate_character_candidate', generate)
 
     def score(*args):
         now[0] += 25
         return {}
 
-    monkeypatch.setattr('genai_lab.visual_reference.compare_candidate', score)
+    monkeypatch.setattr('genai_lab.core.visual_reference.compare_candidate', score)
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
     assert len(batch.candidates) == 3 and not batch.warning
     assert len({id(callback) for callback in callbacks}) == 3
@@ -715,7 +715,7 @@ def test_second_candidate_timeout_preserves_first(inputs, setup_batch, monkeypat
     pipeline, config, request, root, log, seen, scales = setup_batch
     config['reference_analysis'] = {'generation_timeout_seconds': 10}
     now = [0.0]
-    monkeypatch.setattr('genai_lab.visual_reference.perf_counter', lambda: now[0])
+    monkeypatch.setattr('genai_lab.core.visual_reference.perf_counter', lambda: now[0])
 
     def generate(pipeline, local, current, root, log):
         now[0] += 9 if current.candidate_number == 1 else 11
@@ -724,7 +724,7 @@ def test_second_candidate_timeout_preserves_first(inputs, setup_batch, monkeypat
 
         return Candidate(inputs.source.copy(), current.seed)
 
-    monkeypatch.setattr('genai_lab.generator.generate_character_candidate', generate)
+    monkeypatch.setattr('genai_lab.core.generator.generate_character_candidate', generate)
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
     assert len(batch.paths) == 1 and batch.paths[0].exists()
     assert '후보 2 생성 시간 제한 10초' in batch.warning
@@ -736,13 +736,13 @@ def test_preparation_timeout_does_not_start_generation(inputs, setup_batch, monk
     pipeline, config, request, root, log, seen, scales = setup_batch
     config['reference_analysis'] = {'preparation_timeout_seconds': 2}
     now = [0.0]
-    monkeypatch.setattr('genai_lab.visual_reference.perf_counter', lambda: now[0])
+    monkeypatch.setattr('genai_lab.core.visual_reference.perf_counter', lambda: now[0])
 
     def configure(*args):
         now[0] += 3
         return {'cached': True}
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', configure)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', configure)
     with pytest.raises(TimeoutError, match='공통 참조 준비'):
         generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
 
@@ -756,7 +756,7 @@ def test_black_adapter_input_blocks_encoding_and_generation(inputs, setup_batch,
     def forbidden(*args, **kwargs):
         pytest.fail('거절된 이미지는 인코딩되면 안 됨')
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', forbidden)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', forbidden)
     with pytest.raises(ValueError, match='완전히 검은색'):
         generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
 
@@ -788,7 +788,7 @@ def test_custom_reference_scales_reach_condition_and_records(inputs, setup_batch
         pipeline.set_ip_adapter_scale([[identity, garment]])
         return {'cached': True}
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', configure)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', configure)
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
     assert prepared == [(.85, .3)]
     assert scales[0] == [[.85, .3]] and scales[-1] == .8
@@ -807,7 +807,7 @@ def test_invalid_reference_scale_blocks_before_preparation(inputs, setup_batch, 
     def forbidden(*args):
         pytest.fail('잘못된 세기에는 모델 조건이 돌면 안 됨')
 
-    monkeypatch.setattr('genai_lab.visual_reference.configure_visual_condition', forbidden)
+    monkeypatch.setattr('genai_lab.core.visual_reference.configure_visual_condition', forbidden)
     with pytest.raises(ValueError, match='참조 강도'):
         generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
 
@@ -833,7 +833,7 @@ def test_later_failure_preserves_first(inputs, setup_batch, monkeypatch):
 
         return Candidate(inputs.source.copy(), 42)
 
-    monkeypatch.setattr('genai_lab.generator.generate_character_candidate', generate)
+    monkeypatch.setattr('genai_lab.core.generator.generate_character_candidate', generate)
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
     assert len(batch.paths) == 1
     assert 'out of memory' in batch.warning
@@ -865,7 +865,7 @@ def test_cropped_references_reach_encoder_without_spatial_masks(inputs):
 
 def test_candidate_dialog_no_automatic_approval(inputs, setup_batch):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.visual_reference_review import VisualCandidateReview
+    from genai_lab.ui.visual_reference_review import VisualCandidateReview
     app = QApplication.instance() or QApplication([])
     pipeline, config, request, root, log, *_ = setup_batch
     batch = generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda x: None)
@@ -886,7 +886,7 @@ def test_candidate_dialog_no_automatic_approval(inputs, setup_batch):
 @pytest.mark.parametrize('approve', [False, True])
 @pytest.mark.parametrize('tag_approval', [None, False, True])
 def test_worker_requires_input_approval_before_model(inputs, monkeypatch, tmp_path, approve, tag_approval):
-    from genai_lab import legacy_gui_dialogs
+    from genai_lab.ui import legacy_gui_dialogs
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     order = []
@@ -980,7 +980,7 @@ def test_worker_requires_input_approval_before_model(inputs, monkeypatch, tmp_pa
 
 @pytest.mark.parametrize('approved_prompt', [False, True])
 def test_worker_checks_prompt_approval_before_loading_model(inputs, monkeypatch, tmp_path, approved_prompt):
-    from genai_lab import legacy_gui_dialogs
+    from genai_lab.ui import legacy_gui_dialogs
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     order = []
@@ -1035,8 +1035,8 @@ def test_worker_checks_prompt_approval_before_loading_model(inputs, monkeypatch,
 
 @pytest.mark.parametrize('missing_face', [False, True])
 def test_automatic_mask_preparation_never_calls_restoration(inputs, monkeypatch, tmp_path, missing_face):
-    from genai_lab.visual_reference import prepare_visual_inputs
-    from genai_lab.reference_regions import ReferenceRegions
+    from genai_lab.core.visual_reference import prepare_visual_inputs
+    from genai_lab.core.reference_regions import ReferenceRegions
     checked = []
     masks = {
         "identity": Image.new("L", inputs.source.size) if missing_face else inputs.identity_mask.copy(),
@@ -1062,10 +1062,10 @@ def test_automatic_mask_preparation_never_calls_restoration(inputs, monkeypatch,
     def forbidden(*args, **kwargs):
         pytest.fail("참조 준비에서 기존 합성/의상 제거 함수를 호출하면 안 됩니다.")
 
-    monkeypatch.setattr('genai_lab.reference_regions.analyze_reference_regions', analyze)
+    monkeypatch.setattr('genai_lab.core.reference_regions.analyze_reference_regions', analyze)
     for name in ("execute_character_body_comparison", "create_human_agnostic_image_candidate",
                  "verify_original_clothing_removal"):
-        monkeypatch.setattr("genai_lab.body_comparison." + name, forbidden)
+        monkeypatch.setattr("genai_lab.core.body_comparison." + name, forbidden)
 
     cfg = {"clothing_reference_generation": {"enabled": True}}
     log_entries = []
@@ -1098,7 +1098,7 @@ def test_automatic_mask_preparation_never_calls_restoration(inputs, monkeypatch,
 def test_vibe_score_is_separate_and_not_sent_to_adapter(inputs, monkeypatch):
     inputs.full_character_mask = Image.new('L', inputs.source.size, 255)
     inputs.vibe_reference = inputs.source.copy()
-    monkeypatch.setattr('genai_lab.visual_reference.image_feature', lambda *a: np.array([1., 0.]))
+    monkeypatch.setattr('genai_lab.core.visual_reference.image_feature', lambda *a: np.array([1., 0.]))
     scores = compare_candidate(None, inputs.source, inputs,
         {'character': np.array([1., 0.]), 'garment': np.array([0., 1.]), 'vibe': np.array([-1., 0.])})
     assert (scores['character'], scores['garment'], scores['vibe']) == (1., 0., -1.)
@@ -1116,7 +1116,7 @@ def test_vibe_score_is_separate_and_not_sent_to_adapter(inputs, monkeypatch):
 
 def test_candidate_metadata_records_actual_adapter_order(inputs, setup_batch):
     import json
-    from genai_lab.scene_reference import PartReference
+    from genai_lab.core.scene_reference import PartReference
     pipeline, config, request, root, log, *_ = setup_batch
     ear_mask = Image.new('L', inputs.source.size)
     ear_mask.paste(255, (0, 0, 5, 10))
@@ -1156,8 +1156,8 @@ def test_gender_pass_with_low_similarity_does_not_open_gender_retry(inputs, setu
             action = next(actions)
             return {'action': action, 'violations': ['gender_conflict:1girl'] if action == 'retry' else []}
 
-    monkeypatch.setattr('genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
-    monkeypatch.setattr('genai_lab.visual_reference.compare_candidate',
+    monkeypatch.setattr('genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
+    monkeypatch.setattr('genai_lab.core.visual_reference.compare_candidate',
                         lambda *args: dict(character=.48, garment=.57, vibe=.58))
     with pytest.raises(ValueError):
         generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda _: None)
@@ -1200,9 +1200,9 @@ def test_similarity_failure_opens_bounded_quality_retry_and_stops_on_pass(
         dict(character=.76, garment=.74, vibe=.72, warnings=[]),
     ))
     monkeypatch.setattr(
-        'genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
+        'genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
     monkeypatch.setattr(
-        'genai_lab.visual_reference.compare_candidate',
+        'genai_lab.core.visual_reference.compare_candidate',
         lambda *args: next(scores))
     batch = generate_visual_batch(
         pipeline, config, request, root, log, inputs,
@@ -1255,9 +1255,9 @@ def test_mixed_retryable_semantic_failures_open_bounded_quality_retry(
             return next(reports)
 
     monkeypatch.setattr(
-        'genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
+        'genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
     monkeypatch.setattr(
-        'genai_lab.visual_reference.compare_candidate',
+        'genai_lab.core.visual_reference.compare_candidate',
         lambda *args: dict(
             character=.76, garment=.74, vibe=.72, warnings=[]))
 
@@ -1283,13 +1283,13 @@ def test_structure_rejection_prevents_similarity_scoring(inputs, setup_batch, mo
         checks.append(image.size)
         return {'action': 'reject', 'violations': ['large_detached_object_above_character']}
 
-    monkeypatch.setattr('genai_lab.candidate_structure_gate.evaluate_candidate_structure', structure)
+    monkeypatch.setattr('genai_lab.core.candidate_structure_gate.evaluate_candidate_structure', structure)
 
     def forbidden(*args):
         raise AssertionError('구조가 잘못된 후보가 유사도까지 감')
 
-    monkeypatch.setattr('genai_lab.visual_reference.compare_candidate', forbidden)
-    from genai_lab.generated_image_integrity import GeneratedOutputIntegrityError
+    monkeypatch.setattr('genai_lab.core.visual_reference.compare_candidate', forbidden)
+    from genai_lab.core.generated_image_integrity import GeneratedOutputIntegrityError
     with pytest.raises(GeneratedOutputIntegrityError):
         generate_visual_batch(pipeline, config, request, root, log, inputs, lambda: False, lambda _: None)
 
@@ -1321,9 +1321,9 @@ def test_missing_or_quarantined_candidates_open_bounded_quality_retry(
         return Candidate(inputs.source.copy(), local_request.seed)
 
     monkeypatch.setattr(
-        "genai_lab.generator.generate_character_candidate", generate)
+        "genai_lab.core.generator.generate_character_candidate", generate)
     monkeypatch.setattr(
-        "genai_lab.visual_reference.compare_candidate",
+        "genai_lab.core.visual_reference.compare_candidate",
         lambda *args, **kwargs: dict(
             character=.76, garment=.74, vibe=.72, warnings=[]),
     )
@@ -1373,11 +1373,11 @@ def test_structure_rejection_opens_bounded_quality_retry(
         }
 
     monkeypatch.setattr(
-        "genai_lab.candidate_structure_gate.evaluate_candidate_structure",
+        "genai_lab.core.candidate_structure_gate.evaluate_candidate_structure",
         structure,
     )
     monkeypatch.setattr(
-        "genai_lab.visual_reference.compare_candidate",
+        "genai_lab.core.visual_reference.compare_candidate",
         lambda *args, **kwargs: dict(
             character=.76, garment=.74, vibe=.72, warnings=[]),
     )
@@ -1411,7 +1411,7 @@ def test_output_coordinate_similarity_uses_redetected_face_and_hair(inputs, monk
         'foreground': full.copy(),
     }
     monkeypatch.setattr(
-        'genai_lab.visual_reference.image_feature',
+        'genai_lab.core.visual_reference.image_feature',
         lambda *args: np.array([1., 0.]),
     )
     try:
@@ -1469,9 +1469,9 @@ def test_partial_valid_pool_opens_quality_retry_until_target(inputs, setup_batch
         dict(character=.78, garment=.75, vibe=.73, warnings=[]),
     ))
     monkeypatch.setattr(
-        'genai_lab.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
+        'genai_lab.core.candidate_semantic_gate.CandidateSemanticAnalyzer', Analyzer)
     monkeypatch.setattr(
-        'genai_lab.visual_reference.compare_candidate',
+        'genai_lab.core.visual_reference.compare_candidate',
         lambda *args: next(scores))
 
     batch = generate_visual_batch(
@@ -1510,18 +1510,18 @@ def test_hair_view_failure_still_runs_and_records_final_gates(
     })
 
     monkeypatch.setattr(
-        'genai_lab.selected_garment_correction.correct_selected_garment',
+        'genai_lab.core.selected_garment_correction.correct_selected_garment',
         lambda pipeline, image, *args, **kwargs: (
             image, {'status': 'disabled', 'ip_adapter_inputs': [],
                     'blocked_ip_adapter_inputs': []}),
     )
     monkeypatch.setattr(
-        'genai_lab.part_error_correction.correct_detected_parts',
+        'genai_lab.core.part_error_correction.correct_detected_parts',
         lambda pipeline, image, *args, **kwargs: SimpleNamespace(
             image=image, report={'status': 'completed', 'parts': {}}),
     )
     monkeypatch.setattr(
-        'genai_lab.hair_error_correction.correct_selected_hair',
+        'genai_lab.core.hair_error_correction.correct_selected_hair',
         lambda pipeline, image, *args, **kwargs: (
             image,
             {
@@ -1536,7 +1536,7 @@ def test_hair_view_failure_still_runs_and_records_final_gates(
         ),
     )
     monkeypatch.setattr(
-        'genai_lab.generated_condition_audit.build_generated_condition_audit',
+        'genai_lab.core.generated_condition_audit.build_generated_condition_audit',
         lambda *args: {'status': 'PASS', 'checks': {}},
     )
 
@@ -1566,9 +1566,9 @@ def test_hair_view_failure_still_runs_and_records_final_gates(
 
 def test_unresolved_hair_mask_skips_tensor_condition_and_keeps_base_flow(
         inputs, monkeypatch, tmp_path):
-    from genai_lab.hair_mask_refinement import HairMaskResult
-    from genai_lab.reference_regions import ReferenceRegions
-    from genai_lab.visual_reference import prepare_visual_inputs
+    from genai_lab.core.hair_mask_refinement import HairMaskResult
+    from genai_lab.core.reference_regions import ReferenceRegions
+    from genai_lab.core.visual_reference import prepare_visual_inputs
 
     masks = {
         "identity": inputs.identity_mask.copy(),
@@ -1579,11 +1579,11 @@ def test_unresolved_hair_mask_skips_tensor_condition_and_keeps_base_flow(
     }
     regions = ReferenceRegions(masks, {"mode": "reference_regions_v1"})
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions",
+        "genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *args, **kwargs: regions,
     )
     monkeypatch.setattr(
-        "genai_lab.hair_mask_refinement.refine_hair_mask",
+        "genai_lab.core.hair_mask_refinement.refine_hair_mask",
         lambda *args, **kwargs: HairMaskResult(
             "unresolved", None, "hair_mask_refinement_exhausted", (), True),
     )
@@ -1609,7 +1609,7 @@ def test_unresolved_hair_mask_skips_tensor_condition_and_keeps_base_flow(
         result.close()
 
 def test_tail_overlapping_ear_is_unresolved_without_approved_tail_tag():
-    from genai_lab.visual_reference import unresolved_cross_class_parts
+    from genai_lab.core.visual_reference import unresolved_cross_class_parts
     report = {
         "parts": {"tail": {"automatic_conditioning": True}},
         "part_overlap": {
@@ -1624,7 +1624,7 @@ def test_tail_overlapping_ear_is_unresolved_without_approved_tail_tag():
 
 
 def test_approved_tail_tag_keeps_tail_candidate_for_later_review():
-    from genai_lab.visual_reference import unresolved_cross_class_parts
+    from genai_lab.core.visual_reference import unresolved_cross_class_parts
     report = {
         "parts": {"tail": {"automatic_conditioning": True}},
         "part_overlap": {
@@ -1639,8 +1639,8 @@ def test_approved_tail_tag_keeps_tail_candidate_for_later_review():
 
 
 def test_source_revalidation_uses_character_input_scope(monkeypatch, tmp_path):
-    from genai_lab.reference_regions import ReferenceRegions
-    from genai_lab.visual_reference import detect_source_validation_regions
+    from genai_lab.core.reference_regions import ReferenceRegions
+    from genai_lab.core.visual_reference import detect_source_validation_regions
 
     seen = {}
 
@@ -1656,7 +1656,7 @@ def test_source_revalidation_uses_character_input_scope(monkeypatch, tmp_path):
         )
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions", analyze)
+        "genai_lab.core.reference_regions.analyze_reference_regions", analyze)
     with Image.new("RGB", (16, 16), "white") as image:
         regions, output = detect_source_validation_regions(
             image, {}, tmp_path, tmp_path)
@@ -1675,7 +1675,7 @@ def test_source_revalidation_uses_character_input_scope(monkeypatch, tmp_path):
 def test_a6_not_measurable_mask_quarantines_base_before_return(
         inputs, setup_batch, monkeypatch):
     import json
-    from genai_lab.reference_regions import ReferenceRegions
+    from genai_lab.core.reference_regions import ReferenceRegions
 
     pipeline, config, request, root, log, seen, _ = setup_batch
     config["clothing_reference_generation"]["candidate_count"] = 2
@@ -1721,15 +1721,15 @@ def test_a6_not_measurable_mask_quarantines_base_before_return(
         ), root / "base-validation"
 
     monkeypatch.setattr(
-        "genai_lab.visual_reference.detect_source_validation_regions",
+        "genai_lab.core.visual_reference.detect_source_validation_regions",
         source_detection,
     )
     monkeypatch.setattr(
-        "genai_lab.visual_reference.detect_output_similarity_regions",
+        "genai_lab.core.visual_reference.detect_output_similarity_regions",
         output_detection,
     )
     monkeypatch.setattr(
-        "genai_lab.visual_reference.compare_candidate",
+        "genai_lab.core.visual_reference.compare_candidate",
         lambda *args, **kwargs: {
             "character": .9,
             "hair": .9,
@@ -1765,7 +1765,7 @@ def test_a6_not_measurable_mask_quarantines_base_before_return(
 
 
 def test_unapproved_tail_is_preserved_as_diagnostic_without_conditioning():
-    from genai_lab.visual_reference import suppress_unapproved_optional_parts
+    from genai_lab.core.visual_reference import suppress_unapproved_optional_parts
     report = {
         "parts": {
             "tail": {
@@ -1817,7 +1817,7 @@ def test_unapproved_tail_target_status_is_not_relabelled_as_experimental():
 
 
 def test_approved_species_tail_remains_available_for_later_gates():
-    from genai_lab.visual_reference import suppress_unapproved_optional_parts
+    from genai_lab.core.visual_reference import suppress_unapproved_optional_parts
     report = {
         "parts": {
             "tail": {
@@ -1839,17 +1839,17 @@ def test_approved_species_tail_remains_available_for_later_gates():
 
 
 @pytest.mark.parametrize("missing_name, expected_status", [
-    ("genai_lab.reference_face_observation", "unavailable"),
+    ("genai_lab.core.reference_face_observation", "unavailable"),
     ("detector_dependency", "failed"),
 ])
 def test_optional_face_observer_import_failure_is_recorded_without_mask_changes(monkeypatch, missing_name, expected_status):
     import builtins
     from types import SimpleNamespace
-    from genai_lab.visual_reference import apply_reference_face_observation
+    from genai_lab.core.visual_reference import apply_reference_face_observation
     original_import = builtins.__import__
 
     def unavailable(name, *args, **kwargs):
-        if name == "genai_lab.reference_face_observation":
+        if name == "genai_lab.core.reference_face_observation":
             raise ModuleNotFoundError("관찰기 가져오기 실패", name=missing_name)
 
         return original_import(name, *args, **kwargs)

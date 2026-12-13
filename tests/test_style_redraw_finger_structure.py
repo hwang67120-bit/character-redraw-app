@@ -1,8 +1,8 @@
 """가변 손가락 관찰 그래프 계약 시험. 실제 이미지 자동 검출 성능 시험이 아니다."""
 import copy
 import pytest
-from genai_lab.style_redraw_finger_structure import assess_finger_structure
-from genai_lab.style_redraw_anatomy import (
+from genai_lab.core.style_redraw_finger_structure import assess_finger_structure
+from genai_lab.core.style_redraw_anatomy import (
     assess_hands, attach_arm_evidence, attach_finger_observation, candidate_anatomy, gate_correction,
 )
 
@@ -172,8 +172,8 @@ def test_disconnected_extra_wrist_is_not_accepted():
 
 def test_raw_and_composite_get_different_pixel_binding(tmp_path, monkeypatch):
     import numpy as np
-    from genai_lab import style_redraw_worker as worker
-    from genai_lab import style_redraw_arm_evidence as arm
+    from genai_lab.app.workers import style_redraw_worker as worker
+    from genai_lab.core import style_redraw_arm_evidence as arm
     monkeypatch.setattr(worker, "observe_arm_poses", lambda *args: [{}, {}])
     monkeypatch.setattr(worker, "hand_detections", lambda *args: [[], []])
     monkeypatch.setattr(arm, "assess_arm_evidence",

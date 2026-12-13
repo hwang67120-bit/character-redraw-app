@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 from PySide6.QtWidgets import QApplication
-from genai_lab import generation_cleanup as cleanup
-from genai_lab.onepass_generation import DiffusersOnePassBackend, OnePassCancelled
-from genai_lab.proportion_backend import GuardedBase, ProportionBackend
-from genai_lab.finishing_backend import FinishingBackend
-from genai_lab.finishing_offload import FinishingOffload
-from genai_lab.studio_controller import StudioTask
+from genai_lab.infra import generation_cleanup as cleanup
+from genai_lab.core.onepass_generation import DiffusersOnePassBackend, OnePassCancelled
+from genai_lab.core.proportion_backend import GuardedBase, ProportionBackend
+from genai_lab.core.finishing_backend import FinishingBackend
+from genai_lab.core.finishing_offload import FinishingOffload
+from genai_lab.ui.studio_controller import StudioTask
 
 
 class Payload:

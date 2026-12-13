@@ -10,15 +10,15 @@ from PIL import Image
 from PySide6.QtCore import QSettings, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QPushButton, QCheckBox, QFileDialog
-from genai_lab import studio_controller as ui
-from genai_lab import studio_generation as service
-from genai_lab import studio_proportion as prep
-from genai_lab import studio_proportion_worker as worker
-from genai_lab import studio_proportion_gui as gui
-from genai_lab.proportion_inputs import prepare_head_outline, sha, json_value
-from genai_lab.onepass_generation import OnePassCandidate
-from genai_lab.proportion_generation import ProportionCandidate, ProportionBatch
-from genai_lab.qwen_record_io import write_json
+from genai_lab.ui import studio_controller as ui
+from genai_lab.app import studio_generation as service
+from genai_lab.app import studio_proportion as prep
+from genai_lab.app.workers import studio_proportion_worker as worker
+from genai_lab.ui import studio_proportion_gui as gui
+from genai_lab.core.proportion_inputs import prepare_head_outline, sha, json_value
+from genai_lab.core.onepass_generation import OnePassCandidate
+from genai_lab.app.proportion_generation import ProportionCandidate, ProportionBatch
+from genai_lab.core.qwen_record_io import write_json
 from gui_main import GenAILabWindow
 from test_studio_generation import analysis_at, Tokens, wait_for
 
@@ -289,7 +289,7 @@ def test_two_pass_tampering_blocks_approval(tmp_path, target):
 
 
 def test_cpu_pose_uses_existing_normalization_and_control_pixels(tmp_path):
-    from genai_lab.onepass_pose import PoseObservation, prepare_onepass_pose
+    from genai_lab.core.onepass_pose import PoseObservation, prepare_onepass_pose
     from test_onepass_inputs import standard_joints
     source = tmp_path / "source.png"
     Image.new("RGB", (100, 240), (30, 80, 110)).save(source)
@@ -382,7 +382,7 @@ def isolated_import(name, *args, **kwargs):
         raise ImportError('GUI packages must not enter pose preparation')
     return original(name, *args, **kwargs)
 builtins.__import__ = isolated_import
-from genai_lab.studio_proportion import verify_pose
+from genai_lab.app.studio_proportion import verify_pose
 assert callable(verify_pose)
 """
     result = subprocess.run([sys.executable, '-B', '-c', code],
@@ -393,7 +393,7 @@ assert callable(verify_pose)
 def low_neck(tmp_path):
     """윤곽은 맞지만 검출 목이 너무 아래인 사례다. 2026-10-09 목 장식 사례를 재현한다."""
     analysis, pose, draft = prepared(tmp_path)
-    from genai_lab.proportion_inputs import NECK_GAP_MESSAGE
+    from genai_lab.core.proportion_inputs import NECK_GAP_MESSAGE
     pose["neck"] = [340., 300.]
     draft["head"]["neck"] = [340., 300.]
     draft["geometry_error"] = NECK_GAP_MESSAGE
@@ -401,7 +401,7 @@ def low_neck(tmp_path):
 
 
 def test_neck_gap_blocks_without_override_and_passes_only_with_user_confirmation(tmp_path):
-    from genai_lab.proportion_inputs import validate_head, NECK_GAP_MESSAGE
+    from genai_lab.core.proportion_inputs import validate_head, NECK_GAP_MESSAGE
     _, pose, draft = low_neck(tmp_path)
     head = replace(prep.restore_head(draft), confirmed=True)
     inputs = SimpleNamespace(control_sha256=pose["control_sha256"])
@@ -414,7 +414,7 @@ def test_neck_gap_blocks_without_override_and_passes_only_with_user_confirmation
 
 
 def test_override_never_bypasses_other_geometry_checks(tmp_path):
-    from genai_lab.proportion_inputs import validate_head
+    from genai_lab.core.proportion_inputs import validate_head
     _, pose, draft = prepared(tmp_path)
     head = replace(prep.restore_head(draft), confirmed=True, nose=(100., 600.), geometry_override="user_confirmed")
     with pytest.raises(ValueError, match="코 좌표가 머리 밖"):

@@ -1,4 +1,4 @@
-from genai_lab.style_redraw_anatomy import split_foot_detections
+from genai_lab.core.style_redraw_anatomy import split_foot_detections
 
 
 def pose(

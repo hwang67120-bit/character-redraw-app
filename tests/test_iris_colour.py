@@ -1,9 +1,9 @@
 """원본 홍채 측정으로 자동 눈 색 태그 바꾸기(D-261) — GPU 없이."""
 import numpy as np
 
-from genai_lab.iris_colour import colour_name, iris_rewrite, measure_iris, tag_disagrees
-from genai_lab.style_redraw_inputs import trait_rows
-from genai_lab.style_redraw_prompt import compact_flux_prompt
+from genai_lab.core.iris_colour import colour_name, iris_rewrite, measure_iris, tag_disagrees
+from genai_lab.core.style_redraw_inputs import trait_rows
+from genai_lab.core.style_redraw_prompt import compact_flux_prompt
 
 S = dict(state="measured", eyes=[[66.5, 1.8, 56], [69.0, 1.0, 0]], mean=[67.8, 1.3, 37], name="light grey")
 PANDA = dict(state="measured", eyes=[[67.8, 23.0, 304], [65.7, 24.1, 304]], mean=[66.8, 23.5, 304], name="lavender")

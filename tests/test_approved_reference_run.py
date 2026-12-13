@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 import torch
 from PIL import Image
-from genai_lab.visual_reference import VisualInputs, configure_visual_condition, generate_visual_batch
-from genai_lab.reference_experiment_approval import approve_reference_experiment
-from genai_lab.approved_reference_run import (
+from genai_lab.core.visual_reference import VisualInputs, configure_visual_condition, generate_visual_batch
+from genai_lab.core.reference_experiment_approval import approve_reference_experiment
+from genai_lab.core.approved_reference_run import (
     approve_reference_run, require_reference_run,
     seal_encoded_condition, verify_pipeline_boundary, verify_refinement_boundary,
 )
@@ -226,8 +226,8 @@ def test_batch_uses_one_encoding_and_checks_both_candidates(data, tmp_path, monk
         return [torch.ones(2, 2, 4)]
 
     pipe.prepare_ip_adapter_image_embeds = encode
-    monkeypatch.setattr("genai_lab.visual_reference.tempfile.mkdtemp", lambda **kw: str(tmp_path))
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", lambda *args: np.array([1., 0.]))
+    monkeypatch.setattr("genai_lab.core.visual_reference.tempfile.mkdtemp", lambda **kw: str(tmp_path))
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", lambda *args: np.array([1., 0.]))
 
     @dataclass
     class Candidate:
@@ -246,7 +246,7 @@ def test_batch_uses_one_encoding_and_checks_both_candidates(data, tmp_path, monk
         seeds.append(current.seed)
         return Candidate(inputs.source.copy(), current.prompt)
 
-    monkeypatch.setattr("genai_lab.generator.generate_character_candidate", generate)
+    monkeypatch.setattr("genai_lab.core.generator.generate_character_candidate", generate)
     batch = generate_visual_batch(pipe, config, request, tmp_path,
         SimpleNamespace(write_stage=lambda *args: None), inputs, lambda: False, lambda message: None)
     try:
@@ -289,7 +289,7 @@ def test_gui_only_seals_after_acceptance(data, monkeypatch):
 
 def test_reject_revokes_previous_approval(data):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.visual_reference_review import VisualInputReview
+    from genai_lab.ui.visual_reference_review import VisualInputReview
     inputs, config, request = data
     app = QApplication.instance() or QApplication([])
     dialog = VisualInputReview(inputs)
@@ -303,7 +303,7 @@ def test_reject_revokes_previous_approval(data):
 
 
 def test_color_description_changes_require_new_approval(data):
-    from genai_lab.part_color_descriptions import PartColorDescription
+    from genai_lab.core.part_color_descriptions import PartColorDescription
     inputs, config, request = data
     desc = (PartColorDescription("tail", ("blue",), "proposed", (), b"{}", "test"),)
     inputs.part_color_descriptions = desc
@@ -357,8 +357,8 @@ def test_enabled_step_schedule_is_sealed_at_pipeline_boundary(data):
     condition = configure_visual_condition(pipeline, inputs)
     config["clothing_reference_generation"][
         "encoded_reference_receipt"] = seal_encoded_condition(inputs, condition)
-    from genai_lab.reference_order import adapter_references
-    from genai_lab.reference_step_schedule import (
+    from genai_lab.core.reference_order import adapter_references
+    from genai_lab.core.reference_step_schedule import (
         build_reference_scale_schedule,
         effective_denoising_steps,
     )

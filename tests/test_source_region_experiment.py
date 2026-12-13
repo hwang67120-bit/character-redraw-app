@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.regional_reference import DetectedPart
-from genai_lab.source_region_experiment import filter_part_instances, assign_source_regions
+from genai_lab.core.regional_reference import DetectedPart
+from genai_lab.core.source_region_experiment import filter_part_instances, assign_source_regions
 
 
 def mask(box):

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from genai_lab.ai_label import read_label
+from genai_lab.infra.ai_label import read_label
 
 
 def saved_as(saved, expected):

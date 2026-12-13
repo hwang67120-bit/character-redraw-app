@@ -6,7 +6,7 @@ import pytest
 import torch
 from diffusers import Flux2KleinPipeline, FlowMatchEulerDiscreteScheduler
 
-from genai_lab.flux_prompt_delivery import build_flux_condition, plan_flux_prompt, validate_text_condition
+from genai_lab.core.flux_prompt_delivery import build_flux_condition, plan_flux_prompt, validate_text_condition
 
 
 class WordTokenizer:
@@ -165,7 +165,7 @@ def test_each_prompt_is_encoded_separately_no_stale_condition_cache():
 
 
 def test_face_img2img_supplies_built_condition_to_pipeline(monkeypatch):
-    from genai_lab import flux_img2img, flux_prompt_delivery
+    from genai_lab.core import flux_img2img, flux_prompt_delivery
     pipe = SimpleNamespace(
         _execution_device=torch.device("cpu"),
         image_processor=SimpleNamespace(preprocess=lambda *args, **kw: torch.zeros((1, 3, 16, 16))),

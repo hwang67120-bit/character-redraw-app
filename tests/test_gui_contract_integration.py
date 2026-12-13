@@ -20,16 +20,16 @@ from PySide6.QtWidgets import QApplication, QDialog
 import pytest
 
 import gui_main
-from genai_lab import legacy_gui_workflow
-from genai_lab.external_candidate import load_external_character_candidate
-from genai_lab.generation_orchestrator import GenerationPhase
-from genai_lab.native_pipeline_contract import (
+from genai_lab.ui import legacy_gui_workflow
+from genai_lab.core.external_candidate import load_external_character_candidate
+from genai_lab.app.generation_orchestrator import GenerationPhase
+from genai_lab.core.native_pipeline_contract import (
     final_refinement_enabled,
     validate_native_pipeline_config,
 )
-from genai_lab.refinement_result import RefinementExecutionResult
-from genai_lab.visual_reference import CandidateBatch
-from genai_lab.workflow import GenerationWorkflowStage
+from genai_lab.core.refinement_result import RefinementExecutionResult
+from genai_lab.core.visual_reference import CandidateBatch
+from genai_lab.app.workflow import GenerationWorkflowStage
 from gui_main import GenAILabWindow
 from run import load_yaml, validate_config
 

@@ -1,10 +1,10 @@
-"""개발용 지역 설정(genai_lab/local_paths.py): 있으면 그 경로, 없으면 지어내지 않음, 설정 파일 자리 표시 펼치기."""
+"""개발용 지역 설정(genai_lab/infra/local_paths.py): 있으면 그 경로, 없으면 지어내지 않음, 설정 파일 자리 표시 펼치기."""
 import json
 from pathlib import Path
 
 import pytest
 
-from genai_lab import local_paths
+from genai_lab.infra import local_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 

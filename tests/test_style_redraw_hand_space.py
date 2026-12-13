@@ -2,8 +2,8 @@ import copy
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
-from genai_lab.style_redraw_hand_space import inspect_hand_space
-from genai_lab.style_redraw_local_repair import build_repair_mask
+from genai_lab.core.style_redraw_hand_space import inspect_hand_space
+from genai_lab.core.style_redraw_local_repair import build_repair_mask
 
 
 def fixture():
@@ -120,7 +120,7 @@ def test_legacy_request_explicitly_records_unassessed_not_passed():
     assert hard is not None and r['hand_space']['state'] == 'not_assessed'
 
 
-from genai_lab.style_redraw_hand_space import inspect_generated_hand_space, build_hand_repair_instruction
+from genai_lab.core.style_redraw_hand_space import inspect_generated_hand_space, build_hand_repair_instruction
 
 
 def raw_record(boxes):

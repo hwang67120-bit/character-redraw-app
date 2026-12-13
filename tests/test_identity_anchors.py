@@ -1,5 +1,5 @@
 """고정 특징표(D-228): 원본 태그 → 바뀌면 안 되는 특징, 결과와 비교(유지·바뀜·사라짐·판단 불가). 모델 불필요."""
-from genai_lab.identity_anchors import anchors, compare, summary_ko
+from genai_lab.core.identity_anchors import anchors, compare, summary_ko
 
 
 def test_anchors_take_one_value_for_exclusive_groups_and_skip_unstable_style():
@@ -44,7 +44,7 @@ def test_summary_line():
 
 def test_body_part_kinds_and_ear_kind_change_is_caught():
     # D-236: 그림체 LoRA가 늘어진 개 귀를 서 있는 늑대 귀로 바꿨는데 부위 유무만 봐서 '유지'로 읽었다
-    from genai_lab.identity_anchors import body_part_kinds
+    from genai_lab.core.identity_anchors import body_part_kinds
     scores = {"animal_ears": 0.94, "dog_ears": 0.85, "wolf_ears": 0.3, "tail": 0.91, "dog_tail": 0.85, "fox_tail": 0.6}
     assert body_part_kinds(scores, ("ears", "tail")) == {"ears": "dog_ears", "tail": "dog_tail", "ears_floppy": True}
     assert body_part_kinds(scores, ("tail",)) == {"tail": "dog_tail"}                 # 없는 부위의 종류는 넣지 않는다

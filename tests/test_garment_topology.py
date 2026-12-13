@@ -1,6 +1,6 @@
 import pytest
 
-from genai_lab.garment_topology import (
+from genai_lab.core.garment_topology import (
     evaluate_topology_diagnostic,
     resolve_garment_topology,
     topology_guidance,

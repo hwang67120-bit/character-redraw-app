@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "style_
 
 import eye_band_redraw_trial as br  # noqa: E402
 import eye_impression_check as ec  # noqa: E402
-from genai_lab import lash_correction as lc  # noqa: E402
+from genai_lab.core import lash_correction as lc  # noqa: E402
 
 
 def eye_with_dark_iris_rim():
@@ -114,7 +114,7 @@ def test_trim_spikes_cuts_to_the_line_between_neighbours_not_a_flat_level():
 
 
 def test_peel_lash_removes_black_lash_from_region_top_but_keeps_purple_iris_rim():
-    from genai_lab import lash_correction as lc
+    from genai_lab.core import lash_correction as lc
     rgb = np.zeros((120, 200, 3), np.uint8)
     rgb[:] = (240, 240, 245)
     rgb[40:52, 20:180] = (15, 12, 18)                               # 검은 속눈썹(보호 구역 윗부분에 잘못 들어온 12px)
@@ -144,7 +144,7 @@ def test_fill_inside_protects_the_dark_gap_between_sclera_and_iris():
 
 def test_peel_lash_deep_removes_a_lash_swallowed_by_the_region_but_not_the_pupil():
     # 간호사 사례: 보호 구역이 그늘진 눈꺼풀(위)·검은 속눈썹(가운데)·어두운 홍채(아래)를 통째로 덮음 → 속눈썹 아랫변 위는 모두 빠져야 함
-    from genai_lab import lash_correction as lc
+    from genai_lab.core import lash_correction as lc
     rgb = np.zeros((220, 300, 3), np.uint8)
     rgb[:] = (200, 195, 215)                                        # 그늘진 눈꺼풀·흰자(회보라)
     rgb[60:80, 40:260] = (12, 10, 14)                               # 눈 너비를 가로지르는 검은 속눈썹

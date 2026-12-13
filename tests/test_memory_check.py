@@ -1,7 +1,7 @@
-"""시작 전 메모리 안내(genai_lab/memory_check.py): 예약 가능량·남은 RAM으로 판단하고, 막지 않는다."""
+"""시작 전 메모리 안내(genai_lab/infra/memory_check.py): 예약 가능량·남은 RAM으로 판단하고, 막지 않는다."""
 import sys
 
-from genai_lab import memory_check as m
+from genai_lab.infra import memory_check as m
 
 ROOMY = dict(physical_total=32.0, physical_available=20.0, commit_limit=40.0, commit_available=30.0)
 

@@ -1,8 +1,8 @@
 import copy
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_ownership import image_digest
-from genai_lab.style_redraw_hand_region_evidence import assess_hand_region_coordinates
+from genai_lab.core.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_hand_region_evidence import assess_hand_region_coordinates
 
 def fixture():
     rgb = np.zeros((40, 40, 3), dtype=np.uint8)

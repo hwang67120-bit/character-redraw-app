@@ -15,7 +15,7 @@ if hasattr(sys.stdout, "reconfigure"):          # 한글 출력을 호출자 인
     sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from genai_lab.outfit_judgement import ITEMS, JUDGES, record_judgement, summarize
+from genai_lab.core.outfit_judgement import ITEMS, JUDGES, record_judgement, summarize
 
 
 def main():

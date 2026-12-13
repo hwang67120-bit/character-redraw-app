@@ -6,11 +6,11 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.body_comparison import (
+from genai_lab.core.body_comparison import (
     CharacterBodyComparisonSettings, execute_character_body_comparison,
     refine_character_clothing_change_mask, verify_original_clothing_removal,
 )
-from genai_lab.target_masks import approve_target_masks
+from genai_lab.core.target_masks import approve_target_masks
 
 
 def test_approved_masks_are_owned_and_bound_to_source_pixels():
@@ -106,7 +106,7 @@ def test_execution_uses_selected_mask_and_keeps_auto_mask_diagnostic(tmp_path, m
         }), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    monkeypatch.setattr("genai_lab.body_comparison.subprocess.run", fake_runner)
+    monkeypatch.setattr("genai_lab.core.body_comparison.subprocess.run", fake_runner)
     settings = CharacterBodyComparisonSettings(
         tmp_path, tmp_path, tmp_path, tmp_path / "temp", tmp_path,
         256, 256, 60,

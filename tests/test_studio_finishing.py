@@ -8,15 +8,15 @@ import numpy as np
 import pytest
 from PIL import Image
 from PySide6.QtCore import QSettings
-from genai_lab import studio_finishing as finish
-from genai_lab import studio_generation as service
-from genai_lab import studio_background as bg
-from genai_lab import studio_controller as ui
-from genai_lab.finishing_prompt import quality_strings, apply_quality_format
-from genai_lab.finishing_backend import FinishingBackend
-from genai_lab.onepass_generation import OnePassBatch, OnePassCandidate, OnePassCancelled, OnePassGenerationError
-from genai_lab.qwen_record_io import write_json
-from genai_lab.proportion_inputs import sha
+from genai_lab.app import studio_finishing as finish
+from genai_lab.app import studio_generation as service
+from genai_lab.app import studio_background as bg
+from genai_lab.ui import studio_controller as ui
+from genai_lab.core.finishing_prompt import quality_strings, apply_quality_format
+from genai_lab.core.finishing_backend import FinishingBackend
+from genai_lab.core.onepass_generation import OnePassBatch, OnePassCandidate, OnePassCancelled, OnePassGenerationError
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.core.proportion_inputs import sha
 from test_onepass_generation import prompt
 from test_studio_generation import analysis_at, Tokens
 from test_studio_proportion import prepared
@@ -220,9 +220,9 @@ def test_cancel_before_finishing_loads_no_pipeline(tmp_path):
 
 
 def test_new_size_keeps_tail_coordinates_and_preview(tmp_path):
-    from genai_lab.qwen_tail_gui import screen_box_to_source
-    from genai_lab.qwen_pose_edit import product_preview
-    from genai_lab.qwen_pose_settings import output_dimensions
+    from genai_lab.ui.qwen_tail_gui import screen_box_to_source
+    from genai_lab.app.qwen_pose_edit import product_preview
+    from genai_lab.core.qwen_pose_settings import output_dimensions
 
     # 전체가 아닌 사각형도 화면 배율 50%에서 원본 픽셀로 정확히 대응해야 한다.
     assert screen_box_to_source((60, 70), (210, 320), (10, 20, 552, 924), (1104, 1848)) == (100, 100, 400, 600)

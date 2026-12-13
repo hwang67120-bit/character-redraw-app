@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab import outfit_edit
+from genai_lab.core import outfit_edit
 
 
 def test_product_prompt_has_no_garment_description_and_only_accessory_choice_differs():

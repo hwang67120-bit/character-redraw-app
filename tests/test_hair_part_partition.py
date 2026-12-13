@@ -1,11 +1,11 @@
 import numpy as np
 from PIL import Image
 
-from genai_lab.hair_part_partition import (
+from genai_lab.core.hair_part_partition import (
     partition_hair_regions,
     select_hair_correction_scope,
 )
-from genai_lab.hair_structure import resolve_hair_structure
+from genai_lab.core.hair_structure import resolve_hair_structure
 
 
 def image_mask(values):

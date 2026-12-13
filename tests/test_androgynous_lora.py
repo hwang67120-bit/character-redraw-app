@@ -5,8 +5,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from genai_lab import androgynous_batch as ab
-from genai_lab import androgynous_lora as al
+from genai_lab.experiments import androgynous_batch as ab
+from genai_lab.experiments import androgynous_lora as al
 
 CHOICES = dict(hair="a chin-length black bob", eyes="violet", skin="pale", face="f", expression="e",
                outfit="a sailor-style top and shorts",
@@ -149,7 +149,7 @@ class AndrogynousLoraDataTests(unittest.TestCase):
         self.assertEqual(calls, [(("style",), (1.0,))])
 
     def test_generalization_outfits_change_only_the_outfit(self):
-        from genai_lab.androgynous_originals import character
+        from genai_lab.experiments.androgynous_originals import character
         self.assertEqual(len(al.GENERALIZATION_OUTFITS), 5)
         self.assertNotIn("bikini", " ".join(al.GENERALIZATION_OUTFITS.values()))     # 학습 자료와 다른 옷
         base = character(6000)
@@ -161,7 +161,7 @@ class AndrogynousLoraDataTests(unittest.TestCase):
                              {k: v for k, v in base["choices"].items() if k != "outfit"})   # 같은 얼굴·머리·자세
 
     def test_restricted_swimwear_is_refused_everywhere(self):
-        from genai_lab.androgynous_originals import OUTFIT, character
+        from genai_lab.experiments.androgynous_originals import OUTFIT, character
         for bad in ("a white micro bikini", "a slingshot bikini", "a navy school swimsuit", "sukumizu"):
             with self.assertRaises(SystemExit):
                 ab.check_garment_text(bad)

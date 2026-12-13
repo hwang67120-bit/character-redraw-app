@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from genai_lab.request import (
+from genai_lab.core.request import (
     CharacterFramingType,
     CharacterGenerationInput,
     CharacterGenerationPreparationError,

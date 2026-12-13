@@ -13,12 +13,12 @@ from PySide6.QtCore import QObject, Signal, QProcess
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 
-from genai_lab import tail_complexity as complexity
-from genai_lab.qwen_preservation import file_sha, json_sha
-from genai_lab.qwen_tail_edit import make_tail_request
-from genai_lab.qwen_tail_gui import TailInputDialog
-from genai_lab.tail_complexity_gui import TailComplexityRunner
-from genai_lab.tail_complexity_worker import analyze_image
+from genai_lab.core import tail_complexity as complexity
+from genai_lab.core.qwen_preservation import file_sha, json_sha
+from genai_lab.app.qwen_tail_edit import make_tail_request
+from genai_lab.ui.qwen_tail_gui import TailInputDialog
+from genai_lab.ui.tail_complexity_gui import TailComplexityRunner
+from genai_lab.app.workers.tail_complexity_worker import analyze_image
 from test_qwen_tail import assets, spec_at, runtime
 
 
@@ -236,7 +236,7 @@ assert os.environ['HF_HUB_OFFLINE']=='1'
 time.sleep(.15)
 sha=hashlib.sha256(json.dumps(r,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 # Use the actual project hash function to retain its canonical serialization.
-from genai_lab.qwen_preservation import json_sha
+from genai_lab.core.qwen_preservation import json_sha
 (p.parent/'result.json').write_text(json.dumps({'status':'completed','request_sha256':json_sha(r),'advisory_only':True}))
 """, encoding='utf-8')
     # 임시 스크립트 직접 실행과 달리 -c 중간 실행은 저장소 가져오기 경로를 유지한다.
@@ -297,9 +297,9 @@ def test_missing_python_is_advisory_failure(tmp_path, app):
 
 def test_controller_keeps_same_request_with_or_without_advisory(tmp_path, monkeypatch, app):
     from gui_main import GenAILabWindow
-    import genai_lab.qwen_tail_gui as gui
-    import genai_lab.qwen_tail_edit as edit
-    import genai_lab.studio_controller as controller
+    import genai_lab.ui.qwen_tail_gui as gui
+    import genai_lab.app.qwen_tail_edit as edit
+    import genai_lab.ui.studio_controller as controller
     from test_qwen_tail import simple_batch
     source, _ = assets(tmp_path / 'source')
     window = GenAILabWindow()
@@ -351,7 +351,7 @@ def test_controller_keeps_same_request_with_or_without_advisory(tmp_path, monkey
 def test_missing_cached_model_fails_offline_without_download(monkeypatch):
     import os
     import huggingface_hub
-    from genai_lab.tail_complexity_worker import CpuTailSegmenter
+    from genai_lab.app.workers.tail_complexity_worker import CpuTailSegmenter
 
     def local_snapshot(model_id, **kwargs):
         assert model_id == 'facebook/sam2.1-hiera-tiny'
@@ -391,9 +391,9 @@ def test_overlay_preserves_interior_colors_and_saved_mask(tmp_path):
 
 @pytest.mark.parametrize("outcome", ["success", "failed", "cancelled"])
 def test_advisory_write_failure_preserves_edit_outcome(tmp_path, monkeypatch, caplog, outcome):
-    from genai_lab.studio_controller import StudioController
-    from genai_lab import qwen_tail_edit
-    from genai_lab.onepass_generation import OnePassCancelled
+    from genai_lab.ui.studio_controller import StudioController
+    from genai_lab.app import qwen_tail_edit
+    from genai_lab.core.onepass_generation import OnePassCancelled
     spec = spec_at(tmp_path)
     product = tmp_path / "product.png"
     Image.new("RGB", (2, 2), "blue").save(product)

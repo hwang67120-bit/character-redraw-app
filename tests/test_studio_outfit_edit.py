@@ -10,10 +10,10 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QFileDialog
 
-from genai_lab import outfit_edit_pipeline
-from genai_lab import studio_controller as ui
-from genai_lab.outfit_edit import sha
-from genai_lab.outfit_edit_results import OutfitEditResults
+from genai_lab.app import outfit_edit_pipeline
+from genai_lab.ui import studio_controller as ui
+from genai_lab.core.outfit_edit import sha
+from genai_lab.core.outfit_edit_results import OutfitEditResults
 from gui_main import GenAILabWindow
 from test_studio_generation import analysis_at, wait_for
 
@@ -83,7 +83,7 @@ def test_gui_outfit_edit_runs_pipeline_and_saves_approved_result(tmp_path, monke
     monkeypatch.setattr(ui, "load_character_body_parts", lambda source: None)
     monkeypatch.setattr(ui, "save_character_gender", lambda source, gender: saved.update({source: gender}))
     monkeypatch.setattr(ui, "save_character_body_parts", lambda source, parts: saved_parts.update({source: parts}))
-    from genai_lab import qwen_outfit_edit
+    from genai_lab.app import qwen_outfit_edit
     loaded = []
     monkeypatch.setattr(qwen_outfit_edit, "load_qwen_settings", lambda path: loaded.append(Path(path).name) or object())
     calls = []
@@ -130,7 +130,7 @@ def test_cancelled_confirmation_never_runs_qwen(tmp_path, monkeypatch):
     monkeypatch.setattr(ui, "confirm_outfit_edit", lambda *a, **k: None)
     monkeypatch.setattr(ui, "load_character_gender", lambda source: None)
     monkeypatch.setattr(ui, "load_character_body_parts", lambda source: None)
-    from genai_lab import qwen_outfit_edit
+    from genai_lab.app import qwen_outfit_edit
     monkeypatch.setattr(qwen_outfit_edit, "load_qwen_settings", lambda path: object())
     window.studio.runtime = ui.StudioRuntime()
     monkeypatch.setattr(outfit_edit_pipeline, "run_outfit_pipeline", lambda *a, **k: pytest.fail("취소했는데 실행했다"))
@@ -200,7 +200,7 @@ def test_missing_qwen_setup_is_reported_before_confirmation(tmp_path, monkeypatc
 
 
 def test_default_settings_resolve_manifest_next_to_config(tmp_path):
-    from genai_lab.qwen_pose_settings import QwenPoseSettings
+    from genai_lab.core.qwen_pose_settings import QwenPoseSettings
     config = tmp_path / "configs"
     config.mkdir()
     (config / "m.json").write_text("{}", encoding="utf-8")
@@ -333,7 +333,7 @@ def test_character_features_are_prefilled_from_tags_or_saved_and_bad_text_blocks
 
 def test_approved_edit_continues_to_staging_without_save_and_reopen(tmp_path, monkeypatch):
     # 한 줄 흐름(2026-10-22): ① 결과 승인 → ② 버튼이 그 결과(편집본, 승인 기록 포함)로 자유 생성 입력 확인을 연다
-    from genai_lab import studio_free_generation as free_ui
+    from genai_lab.ui import studio_free_generation as free_ui
     app = QApplication.instance() or QApplication([])
     analysis = analysis_at(tmp_path / "inputs")
     window = GenAILabWindow()
@@ -349,7 +349,7 @@ def test_approved_edit_continues_to_staging_without_save_and_reopen(tmp_path, mo
     for name in ("save_character_features", "save_character_gender", "save_character_body_parts"):
         monkeypatch.setattr(ui, name, lambda *a: None)
 
-    from genai_lab import qwen_outfit_edit
+    from genai_lab.app import qwen_outfit_edit
     monkeypatch.setattr(qwen_outfit_edit, "load_qwen_settings", lambda path: object())
     monkeypatch.setattr(outfit_edit_pipeline, "run_outfit_pipeline", lambda c, g, **kw: fake_outcome(kw["directory"]))
     monkeypatch.setattr(ui, "confirm_result", lambda *a: dict(character=True, garment=True, exposure=True, appendages=True,

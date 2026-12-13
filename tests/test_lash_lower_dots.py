@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "style_checks"))
 
 import lash_lower_dots as ld  # noqa: E402
-from genai_lab import lash_correction as lc  # noqa: E402
+from genai_lab.core import lash_correction as lc  # noqa: E402
 
 
 def test_dot_columns_centre_of_each_hanging_run():

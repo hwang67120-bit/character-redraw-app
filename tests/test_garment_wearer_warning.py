@@ -2,7 +2,7 @@ import json
 
 from PIL import Image
 
-from genai_lab.garment_wearer import gender_from_tags, garment_wearer_warning
+from genai_lab.core.garment_wearer import gender_from_tags, garment_wearer_warning
 
 # 2026-11-19 CPU 측정값(wd-vit-tagger-v3)
 G01_MALE_CHARACTER = {"no_humans": 0.00, "1boy": 0.96, "1girl": 0.04}
@@ -40,7 +40,7 @@ def test_gender_from_tags():
 
 
 def test_result_screen_shows_wearer_note(tmp_path):
-    from genai_lab.style_redraw_results import StyleRedrawResults
+    from genai_lab.core.style_redraw_results import StyleRedrawResults
     path = tmp_path / "result-seed42.png"
     Image.new("RGB", (8, 8)).save(path)
     (tmp_path / "generation.json").write_text(json.dumps(dict(candidates=[dict(file=path.name, seed=42, hands=2)])))

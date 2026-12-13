@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from genai_lab.character_memory import CharacterMemory, CharacterMemoryError, apply_link, image_sha256, prefill
+from genai_lab.core.character_memory import CharacterMemory, CharacterMemoryError, apply_link, image_sha256, prefill
 
 
 def features(**changes):

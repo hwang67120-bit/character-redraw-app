@@ -1,8 +1,8 @@
 """결과 검증기(2단계 ③, D-121) — GPU 없이."""
 import numpy as np
 
-from genai_lab import character_features as cf
-from genai_lab import character_verification as cv
+from genai_lab.core import character_features as cf
+from genai_lab.core import character_verification as cv
 
 
 def scene():
@@ -205,7 +205,7 @@ def test_full_bleed_background_no_longer_yields_nan_and_is_removed_from_hair():
         cleaned = cf.hair_mask_without_background(image, hair)
 
     assert not cleaned[25, 25] and cleaned[50, 50]
-    from genai_lab.outfit_edit import original_background
+    from genai_lab.core.outfit_edit import original_background
     assert not original_background(image).any()                                    # 잠근 편집 단계 동작은 그대로
 
 
@@ -215,7 +215,7 @@ _PINK = dict(lab=[57.6, 49.5, 15.0], rgb=[221, 99, 115], pixels=24, hue=16.9, ch
 
 
 def test_heterochromia_records_colours_and_sides_separately():
-    from genai_lab.character_verification import compare_eyes
+    from genai_lab.core.character_verification import compare_eyes
     ref = [_LAVENDER, _PINK]
     original = compare_eyes(ref, (), [_LAVENDER, _PINK], same_orientation=True)
     swapped = compare_eyes(ref, (), [_PINK, _LAVENDER], same_orientation=True)
@@ -229,7 +229,7 @@ def test_heterochromia_records_colours_and_sides_separately():
 
 
 def test_heterochromia_sides_unknown_without_orientation_or_one_eye():
-    from genai_lab.character_verification import compare_eyes
+    from genai_lab.core.character_verification import compare_eyes
     ref = [_LAVENDER, _PINK]
     swapped = compare_eyes(ref, (), [_PINK, _LAVENDER])
     assert swapped["heterochromia"]["sides"] == "unknown" and swapped["heterochromia"]["sides_raw"] == "swapped"

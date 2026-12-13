@@ -3,7 +3,7 @@
 사용: python scripts/replay_hair_auto_restore.py <runs 폴더> <판정 ledger.json> <출력 폴더>
 예:   python scripts/replay_hair_auto_restore.py outputs/generalization-20261012/free-r26 outputs/generalization-20261012/judgement-26/ledger.json outputs/generalization-20261012/hair-auto-replay/r26
 
-문턱은 요청 27 결과를 보고 정했다(genai_lab/hair_auto_restore.py). 요청 26으로 채점한 값이 처음 보는 자료에서의 근거다.
+문턱은 요청 27 결과를 보고 정했다(genai_lab/core/hair_auto_restore.py). 요청 26으로 채점한 값이 처음 보는 자료에서의 근거다.
 출력: replay.json(시도별 판정·측정·사용자 판정), sheet.png(자동 선택된 시도: 기준 | 원 결과 | 보정본 — 사람 확인용).
 """
 import hashlib
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from genai_lab.hair_auto_restore import decide  # noqa: E402
+from genai_lab.core.hair_auto_restore import decide  # noqa: E402
 
 HAIR_WORDS = ("머리색", "청록", "노랑", "hair_color")
 

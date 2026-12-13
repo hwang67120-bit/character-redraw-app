@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.clothing_reference import (
+from genai_lab.core.clothing_reference import (
     ClothingDesignAnalysisResult,
     ClothingDesignTagCandidate,
 )
-from genai_lab.hair_detail_analysis import (
+from genai_lab.core.hair_detail_analysis import (
     HairDetailAnalysisSettings,
     analyze_hair_details,
     hair_analysis_log_detail,
@@ -79,7 +79,7 @@ def test_multiview_reuses_session_and_returns_texture_paths(tmp_path, monkeypatc
 
     session = Session()
     monkeypatch.setattr(
-        "genai_lab.hair_detail_analysis.tempfile.mkdtemp",
+        "genai_lab.core.hair_detail_analysis.tempfile.mkdtemp",
         lambda **kwargs: str(tmp_path))
     with Image.new("RGB", (64, 64), "blue") as source:
         with image_mask(hair) as hair_image, image_mask(face) as face_image:
@@ -159,7 +159,7 @@ def test_local_view_cannot_promote_global_hair_length(tmp_path, monkeypatch):
             return SimpleNamespace(raw_general_scores=value, tag_candidates=())
 
     monkeypatch.setattr(
-        "genai_lab.hair_detail_analysis.tempfile.mkdtemp",
+        "genai_lab.core.hair_detail_analysis.tempfile.mkdtemp",
         lambda **kwargs: str(tmp_path))
     with Image.new("RGB", (64, 64), "blue") as source:
         with image_mask(hair) as hair_image, image_mask(face) as face_image:

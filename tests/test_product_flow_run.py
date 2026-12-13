@@ -5,8 +5,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from genai_lab import style_redraw_pipeline
-from genai_lab import studio_free_generation as free_ui
+from genai_lab.app import style_redraw_pipeline
+from genai_lab.ui import studio_free_generation as free_ui
 from saved_image import saved_as
 from test_studio_product import fake_flux
 
@@ -26,7 +26,7 @@ def test_runner_clicks_generate_and_saves_each_case(tmp_path, monkeypatch):
     garment = tmp_path / "garment.png"
     Image.new("RGB", (8, 8), (30, 60, 90)).save(character)
     Image.new("RGB", (8, 8), (0, 0, 200)).save(garment)
-    from genai_lab import model_check
+    from genai_lab.core import model_check
     monkeypatch.setattr(model_check, "require_flux_models", lambda *a, **k: None)
     monkeypatch.setattr(free_ui, "analyze_base", lambda source, runtime: dict(source=str(source), character_scores={},
                                                                               groups=dict(fixed=[], appearance=[], body=[])))
@@ -49,7 +49,7 @@ def test_stop_on_failure_skips_later_cases_and_reports_it(tmp_path, monkeypatch)
     monkeypatch.delenv("GENAI_STUDIO_DEVELOPER", raising=False)
     character = tmp_path / "character.png"
     Image.new("RGB", (8, 8), (30, 60, 90)).save(character)
-    from genai_lab import model_check
+    from genai_lab.core import model_check
     monkeypatch.setattr(model_check, "require_flux_models", lambda *a, **k: None)
     monkeypatch.setattr(free_ui, "analyze_base", lambda source, runtime: dict(source=str(source), character_scores={},
                                                                               groups=dict(fixed=[], appearance=[], body=[])))
@@ -87,7 +87,7 @@ def test_reserved_memory_over_the_limit_fails_the_case_and_every_case_records_pa
     monkeypatch.delenv("GENAI_STUDIO_DEVELOPER", raising=False)
     character = tmp_path / "character.png"
     Image.new("RGB", (8, 8), (30, 60, 90)).save(character)
-    from genai_lab import model_check
+    from genai_lab.core import model_check
     monkeypatch.setattr(model_check, "require_flux_models", lambda *a, **k: None)
     monkeypatch.setattr(free_ui, "analyze_base", lambda source, runtime: dict(source=str(source), character_scores={},
                                                                               groups=dict(fixed=[], appearance=[], body=[])))
@@ -124,7 +124,7 @@ def test_case_time_limit_marks_timeout_and_ends_the_run_with_124(tmp_path, monke
     monkeypatch.delenv("GENAI_STUDIO_DEVELOPER", raising=False)
     character = tmp_path / "character.png"
     Image.new("RGB", (8, 8), (30, 60, 90)).save(character)
-    from genai_lab import model_check
+    from genai_lab.core import model_check
     monkeypatch.setattr(model_check, "require_flux_models", lambda *a, **k: None)
     monkeypatch.setattr(free_ui, "analyze_base", lambda source, runtime: dict(source=str(source), character_scores={},
                                                                               groups=dict(fixed=[], appearance=[], body=[])))

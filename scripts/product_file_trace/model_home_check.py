@@ -35,13 +35,14 @@ def step(record, name, fn):
 
 def main(argv):
     out, full_sha = Path(argv[0]), "--sha" in argv
-    from genai_lab.child_env import isolate_hf_credentials
+    from genai_lab.infra.child_env import isolate_hf_credentials
     isolate_hf_credentials()          # 작업실(gui_main)과 같게(D-172)
     record = dict(model_home=os.environ.get("GENAI_MODEL_HOME"), gpu_visible=None)
     import torch
     record["gpu_visible"] = torch.cuda.is_available()
-    from genai_lab import studio_free_generation, studio_generation
-    from genai_lab.qwen_outfit_edit import load_qwen_settings
+    from genai_lab.ui import studio_free_generation
+    from genai_lab.app import studio_generation
+    from genai_lab.app.qwen_outfit_edit import load_qwen_settings
     runtime = step(record, "runtime", lambda: {k: str(v) for k, v in vars(studio_generation.StudioRuntime.from_environment()).items()
                                                if isinstance(v, Path)})
     rt = studio_generation.StudioRuntime.from_environment() if runtime["ok"] else None
@@ -61,8 +62,8 @@ def main(argv):
         )
 
     if rt is not None:          # D-172 공통 검사(사용자 화면 시작 전과 같은 함수) — 흐름별, 빠진 것 전체 목록
-        from genai_lab import model_check
-        from genai_lab.qwen_pose_settings import QwenPoseSettings
+        from genai_lab.core import model_check
+        from genai_lab.core.qwen_pose_settings import QwenPoseSettings
         for flow in ("staging", "outfit"):
             step(
                 record,

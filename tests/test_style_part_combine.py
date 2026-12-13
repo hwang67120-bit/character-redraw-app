@@ -7,8 +7,8 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab.style_part_combine import MAX_SHIFT_PX, combine_parts, head_mask
-from genai_lab.style_redraw_pipeline import run_style_part_combine
+from genai_lab.core.style_part_combine import MAX_SHIFT_PX, combine_parts, head_mask
+from genai_lab.app.style_redraw_pipeline import run_style_part_combine
 
 
 def textured(seed, shape=(120, 100)):

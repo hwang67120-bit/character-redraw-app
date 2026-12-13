@@ -55,7 +55,7 @@ def run_phase(candidate, phase, out, home, env, picture=None):
 
 def fabricate_missing_record(candidate, profile, no_wd_home, env):
     """'검증 기록은 있는데 파일이 빠진' 상황을 만들려고 WD 없는 폴더를 가리키는 시험용 기록을 직접 쓴다(가짜 사용자 폴더 안, 표시 포함)."""
-    code = ("import json,sys; from genai_lab.model_setup import manifest_fingerprint; "
+    code = ("import json,sys; from genai_lab.app.model_setup import manifest_fingerprint; "
             "print(json.dumps(manifest_fingerprint()))")
     fingerprint = json.loads(subprocess.run([str(candidate / "runtime-main/python.exe"), "-c", code], env=env, capture_output=True,
                                             text=True, encoding="utf-8", check=True).stdout)

@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw
 
-from genai_lab.candidate_structure_gate import (
+from genai_lab.core.candidate_structure_gate import (
     CandidateStructureGateSettings,
     evaluate_candidate_structure,
 )

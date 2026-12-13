@@ -6,11 +6,11 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.head_paste_rules import (
+from genai_lab.core.head_paste_rules import (
     padding_mask, split_features, blend_result, head_crop, hair_mask, TAGS, prepare_original, paste_canvas,
 )
-from genai_lab.head_paste_redraw import RestoreFrom, cleanup
-from genai_lab.proportion_inputs import sha, checked_image
+from genai_lab.core.head_paste_redraw import RestoreFrom, cleanup
+from genai_lab.core.proportion_inputs import sha, checked_image
 
 
 def png_sha(array):
@@ -105,7 +105,7 @@ def test_cleanup_error_does_not_stop_remaining_release():
 def test_memory_snapshot_writes_actual_jsonl_and_counts_gpu_parameters(tmp_path, monkeypatch):
     """GPU 없이 실제 기록을 저장·재독해한다. CPU 파라미터는 상주량에서 제외한다."""
     from types import SimpleNamespace
-    from genai_lab import head_paste_redraw
+    from genai_lab.core import head_paste_redraw
 
     stats = dict(allocated_bytes=1024, reserved_bytes=2048,
                  peak_allocated_bytes=1536, peak_reserved_bytes=4096)
@@ -237,7 +237,7 @@ def test_skin_shift_branch_changes_fill_only_not_protected_features(color, expec
 def test_redraw_load_uses_locked_local_face_and_sketch(monkeypatch):
     import torch, diffusers, transformers
     from types import SimpleNamespace
-    from genai_lab.head_paste_redraw import load_redraw_pipeline
+    from genai_lab.core.head_paste_redraw import load_redraw_pipeline
     seen = []
     adapter = object()
     encoder = object()
@@ -279,8 +279,8 @@ def test_redraw_load_uses_locked_local_face_and_sketch(monkeypatch):
 def test_redraw_call_keeps_trial_numbers_and_face(monkeypatch, tmp_path):
     from contextlib import nullcontext
     from types import SimpleNamespace
-    from genai_lab import finishing_memory
-    from genai_lab.head_paste_redraw import execute_redraw
+    from genai_lab.core import finishing_memory
+    from genai_lab.core.head_paste_redraw import execute_redraw
     Image.new("L", (1024, 1024), 0).save(tmp_path / "sketch_42.png")
     Image.new("RGB", (64, 64), "red").save(tmp_path / "face.png")
     seen = {}

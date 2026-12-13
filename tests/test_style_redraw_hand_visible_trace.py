@@ -2,8 +2,8 @@
 import copy, json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_hand_visible_trace import trace_visible_connections, mask_stack_digest
-from genai_lab.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_hand_visible_trace import trace_visible_connections, mask_stack_digest
+from genai_lab.core.style_redraw_finger_ownership import image_digest
 
 def fixture():
     rgb = np.zeros((30, 30, 3), np.uint8)

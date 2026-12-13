@@ -3,10 +3,10 @@ from types import SimpleNamespace
 import pytest
 import torch
 from diffusers import StableDiffusionXLImg2ImgPipeline
-from genai_lab import finishing_backend as backend_module
-from genai_lab.finishing_backend import FinishingBackend
-from genai_lab import finishing_memory as memory
-from genai_lab.finishing_reference import checked_reference
+from genai_lab.core import finishing_backend as backend_module
+from genai_lab.core.finishing_backend import FinishingBackend
+from genai_lab.core import finishing_memory as memory
+from genai_lab.core.finishing_reference import checked_reference
 from test_finishing_face_reference import reference_batch, fake_backend
 
 

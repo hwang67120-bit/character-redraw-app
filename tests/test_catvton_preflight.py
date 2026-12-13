@@ -3,16 +3,16 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab.catvton_preflight import (
+from genai_lab.core.catvton_preflight import (
     CatVTONPreflightError,
     create_catvton_input_snapshot,
 )
-from genai_lab.clothing import (
+from genai_lab.core.clothing import (
     CharacterAgnosticApprovedInput,
     CharacterClothingProtectionError,
     validate_character_agnostic_approved_input,
 )
-from genai_lab.image_digest import calculate_image_pixel_sha256
+from genai_lab.infra.image_digest import calculate_image_pixel_sha256
 
 
 class CatVTONInputSnapshotTest(unittest.TestCase):

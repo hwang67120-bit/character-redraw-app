@@ -6,17 +6,17 @@ from types import SimpleNamespace
 from PIL import Image
 import pytest
 
-from genai_lab.generation_orchestrator import (
+from genai_lab.app.generation_orchestrator import (
     BaseCandidateSelection,
     GenerationOrchestrationError,
     GenerationOrchestrator,
     GenerationPhase,
 )
-from genai_lab.final_candidate_review import (
+from genai_lab.core.final_candidate_review import (
     APPROVED,
     create_final_review_decision,
 )
-from genai_lab.final_result_storage import (
+from genai_lab.core.final_result_storage import (
     SAVED,
     create_storage_record,
     write_storage_record,
@@ -541,7 +541,7 @@ def test_post_refinement_failure_uses_request_failed_boundary(
         lambda *args, **kwargs: result
     )
     monkeypatch.setattr(
-        "genai_lab.person_count_diagnostic.evaluate_person_count",
+        "genai_lab.core.person_count_diagnostic.evaluate_person_count",
         lambda *args, **kwargs: (_ for _ in ()).throw(
             RuntimeError("진단 실패")
         ),
@@ -559,7 +559,7 @@ def test_post_refinement_failure_uses_request_failed_boundary(
         }
 
     monkeypatch.setattr(
-        "genai_lab.request_runtime.reset_request_runtime",
+        "genai_lab.infra.request_runtime.reset_request_runtime",
         reset_runtime,
     )
 

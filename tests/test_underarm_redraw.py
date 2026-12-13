@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from genai_lab import androgynous_batch as ab
-from genai_lab import underarm_redraw as ua
+from genai_lab.experiments import androgynous_batch as ab
+from genai_lab.experiments import underarm_redraw as ua
 
 
 def pose(right_elbow=(74, 322), left_elbow=(945, 338)):

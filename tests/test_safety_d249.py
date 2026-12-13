@@ -5,7 +5,7 @@ import json
 import pytest
 from PIL import Image
 
-from genai_lab.free_generation import (REJECTION_CODES, age_signal_clear, check_request, outfit_place_mismatches, revealing_outfits,
+from genai_lab.core.free_generation import (REJECTION_CODES, age_signal_clear, check_request, outfit_place_mismatches, revealing_outfits,
                                        safety_observation)
 
 
@@ -47,7 +47,7 @@ def test_revealing_outfit_kinds_and_clear_age_signal():
 
 
 def test_tags_alone_only_flag_for_review():
-    from genai_lab.style_redraw_worker import SAFETY_REVIEW_MESSAGE, safety_review_warning
+    from genai_lab.app.workers.style_redraw_worker import SAFETY_REVIEW_MESSAGE, safety_review_warning
     review = safety_observation({"child": 0.8})
     assert not review["blocked"] and review["review"]
     assert safety_review_warning(review) == [dict(code="safety_review", message=SAFETY_REVIEW_MESSAGE)]
@@ -64,9 +64,9 @@ def test_tags_alone_only_flag_for_review():
 @pytest.fixture
 def prepare_dir(tmp_path, monkeypatch):
     """prepare()를 모델 없이 돌린다: 태거·얼굴 상자·FLUX 준비만 가짜로 바꾼다."""
-    import genai_lab.clothing_analysis as ca
-    import genai_lab.style_redraw_inputs as si
-    import genai_lab.style_redraw_worker as worker
+    import genai_lab.core.clothing_analysis as ca
+    import genai_lab.core.style_redraw_inputs as si
+    import genai_lab.app.workers.style_redraw_worker as worker
     Image.new("RGB", (64, 64), "white").save(tmp_path / "character.png")
     (tmp_path / "pose.json").write_text(json.dumps(dict(person_count=1, joints=[], face_points=[], face_scores=[])))
     state = dict(scores={}, called=False)
@@ -118,7 +118,7 @@ def test_adult_at_the_beach_and_hard_blocks(prepare_dir):
 
 
 def test_review_screen_shows_the_human_check_flag(tmp_path):
-    from genai_lab.style_redraw_results import StyleRedrawResults
+    from genai_lab.core.style_redraw_results import StyleRedrawResults
     path = tmp_path / "result-seed42.png"
     Image.new("RGB", (8, 8)).save(path)
     (tmp_path / "generation.json").write_text(json.dumps(dict(candidates=[dict(file=path.name, seed=42, hands=2)])))

@@ -4,18 +4,18 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.part_error_correction import (
+from genai_lab.core.part_error_correction import (
     PartCorrectionContractError,
     correct_detected_parts,
     resolve_part_error_correction,
 )
-from genai_lab.part_color_descriptions import (
+from genai_lab.core.part_color_descriptions import (
     PartColorDescription,
     description_records,
 )
-from genai_lab.part_color_analysis import analyze_part_colors
-from genai_lab.regional_reference import DetectedPart
-from genai_lab.scene_reference import PartReference
+from genai_lab.core.part_color_analysis import analyze_part_colors
+from genai_lab.core.regional_reference import DetectedPart
+from genai_lab.core.scene_reference import PartReference
 
 
 REQUEST = SimpleNamespace(
@@ -131,9 +131,9 @@ def solid_evidence(color, size=(32, 32)):
 
 
 def test_only_detected_mask_is_changed_and_improved_result_is_accepted(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (32, 32), 0)
     mask.paste(255, (8, 8, 24, 24))
@@ -157,9 +157,9 @@ def test_only_detected_mask_is_changed_and_improved_result_is_accepted(monkeypat
 
 
 def test_color_prompt_is_applied_only_to_matching_part_inpaint(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (32, 32), 0)
     mask.paste(255, (8, 8, 24, 24))
@@ -184,11 +184,11 @@ def test_color_prompt_is_applied_only_to_matching_part_inpaint(monkeypatch):
 
 def test_unapproved_color_observation_is_diagnostic_only(monkeypatch):
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda pipeline, image: np.array([1., 0.]),
     )
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: pytest.fail("미승인 색상으로 보정하면 안 됩니다."),
     )
     mask = Image.new("L", (32, 32), 255)
@@ -218,10 +218,10 @@ def test_unapproved_color_observation_is_diagnostic_only(monkeypatch):
 
 def test_approved_color_missing_from_shared_prompt_is_added_only_locally(
         monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("blue")
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: inpaint)
     mask = Image.new("L", (32, 32), 255)
     source = Image.new("RGB", mask.size, "blue")
@@ -242,11 +242,11 @@ def test_approved_color_missing_from_shared_prompt_is_added_only_locally(
 
 def test_color_mismatch_triggers_correction_when_clip_similarity_passes(monkeypatch):
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda pipeline, image: np.array([1., 0.]),
     )
     inpaint = InpaintPipeline("red")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (48, 80), 255)
     source = Image.new("RGB", mask.size, "blue")
@@ -280,16 +280,16 @@ def test_color_mismatch_triggers_correction_when_clip_similarity_passes(monkeypa
 
 def test_color_correction_is_rejected_when_absolute_target_is_not_met(monkeypatch):
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda pipeline, image: np.array([1., 0.]),
     )
     distances = iter((44.5367, 42.1305))
     monkeypatch.setattr(
-        "genai_lab.part_color_analysis.color_distribution_distance",
+        "genai_lab.core.part_color_analysis.color_distribution_distance",
         lambda source, target: next(distances),
     )
     inpaint = InpaintPipeline("brown")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (48, 80), 255)
     source = Image.new("RGB", mask.size, "blue")
@@ -320,7 +320,7 @@ def test_color_correction_is_rejected_when_absolute_target_is_not_met(monkeypatc
 
 def test_excessive_output_mask_growth_skips_unsafe_correction(monkeypatch):
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: pytest.fail("과대 검출 마스크로 보정하면 안 됩니다."))
     source_mask = Image.new("L", (32, 32), 0)
     source_mask.paste(255, (8, 8, 24, 24))
@@ -346,17 +346,17 @@ def test_excessive_output_mask_growth_skips_unsafe_correction(monkeypatch):
 
 
 def test_latent_empty_output_mask_is_unresolved_without_aborting_batch(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red")
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: inpaint)
 
     def reject_empty_latent_mask(*args, **kwargs):
         raise ValueError("결과 보정 마스크가 잠재 해상도에서 비어 있습니다")
 
     monkeypatch.setattr(
-        "genai_lab.part_error_correction.run_isolated_inpaint",
+        "genai_lab.core.part_error_correction.run_isolated_inpaint",
         reject_empty_latent_mask)
     mask = Image.new("L", (32, 32), 0)
     mask.paste(255, (8, 8, 24, 24))
@@ -379,9 +379,9 @@ def test_latent_empty_output_mask_is_unresolved_without_aborting_batch(monkeypat
 
 
 def test_wrong_inpaint_output_size_is_recorded_and_original_is_kept(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red", output_size=(1024, 1024))
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (48, 80), 255)
     source = Image.new("RGB", mask.size, "blue")
@@ -402,9 +402,9 @@ def test_wrong_inpaint_output_size_is_recorded_and_original_is_kept(monkeypatch)
 
 
 def test_unresolved_color_does_not_change_local_prompt(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     unresolved = PartColorDescription(
         "tail", (), "unresolved", ("ambiguous",), b"{}", "test")
@@ -425,9 +425,9 @@ def test_unresolved_color_does_not_change_local_prompt(monkeypatch):
 
 
 def test_non_improving_correction_is_rejected(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("blue")
-    monkeypatch.setattr("genai_lab.part_error_correction._inpaint_pipeline_from",
+    monkeypatch.setattr("genai_lab.core.part_error_correction._inpaint_pipeline_from",
                         lambda pipeline: inpaint)
     mask = Image.new("L", (32, 32), 0)
     mask.paste(255, (8, 8, 24, 24))
@@ -449,7 +449,7 @@ def test_non_improving_correction_is_rejected(monkeypatch):
 
 def test_undetected_part_is_unresolved_and_never_inpainted(monkeypatch):
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: pytest.fail("미검출 부위를 임의 보정하면 안 됩니다."))
     mask = Image.new("L", (32, 32), 255)
     source = Image.new("RGB", (32, 32), "blue")
@@ -473,10 +473,10 @@ def test_human_ears_cannot_be_enabled_as_independent_correction_target():
 
 
 def test_animal_ears_and_tail_run_as_independent_sequential_passes(monkeypatch):
-    monkeypatch.setattr("genai_lab.visual_reference.image_feature", feature)
+    monkeypatch.setattr("genai_lab.core.visual_reference.image_feature", feature)
     inpaint = InpaintPipeline("red")
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: inpaint,
     )
     ears = Image.new("L", (32, 32), 0)
@@ -545,7 +545,7 @@ def test_invalid_settings_are_rejected(change):
 
 def test_inpaint_wrapper_is_cached_and_cpu_offloaded(monkeypatch):
     import sys
-    from genai_lab.part_error_correction import _inpaint_pipeline_from
+    from genai_lab.core.part_error_correction import _inpaint_pipeline_from
     calls = []
     converted = SimpleNamespace(
         enable_model_cpu_offload=lambda: calls.append("offload"))
@@ -561,7 +561,7 @@ def test_inpaint_wrapper_is_cached_and_cpu_offloaded(monkeypatch):
 
 
 def test_generation_adapter_scales_are_restored_in_approved_order():
-    from genai_lab.part_error_correction import _restore_generation_scales
+    from genai_lab.core.part_error_correction import _restore_generation_scales
     calls = []
     pipeline = SimpleNamespace(set_ip_adapter_scale=lambda value: calls.append(value))
     identity = Image.new("RGB", (8, 8))
@@ -600,7 +600,7 @@ def test_generation_adapter_scales_are_restored_in_approved_order():
 def isolate_model_dependencies(monkeypatch):
     # 합성 후보로 채택 결정을 검사한다. 실제 제어 입력 규칙은
     # 별도의 test_output_coordinate_control에서 검사한다.
-    monkeypatch.setattr('genai_lab.part_error_correction.run_isolated_inpaint',
+    monkeypatch.setattr('genai_lab.core.part_error_correction.run_isolated_inpaint',
                         lambda pipe, control_report, **kwargs: pipe(**kwargs))
-    monkeypatch.setattr('genai_lab.part_error_correction.isolate_output_mask',
+    monkeypatch.setattr('genai_lab.core.part_error_correction.isolate_output_mask',
                         lambda image, mask, config, **kwargs: mask.copy())

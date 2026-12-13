@@ -1,7 +1,7 @@
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
-from genai_lab.character_preferences import load_character_gender, save_character_gender
-from genai_lab.clothing_reference_generation_review import ClothingReferenceGenerationDialog
+from genai_lab.core.character_preferences import load_character_gender, save_character_gender
+from genai_lab.ui.clothing_reference_generation_review import ClothingReferenceGenerationDialog
 
 
 def test_gender_persists_per_source_without_cross_character_leak(tmp_path):
@@ -35,7 +35,7 @@ def test_new_dialog_requires_choice_and_restores_explicit_choice():
 
 
 def test_character_features_persist_per_source_and_reject_bad_shapes(tmp_path):
-    from genai_lab.character_preferences import load_character_features, save_character_features
+    from genai_lab.core.character_preferences import load_character_features, save_character_features
     import pytest
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     a, b = tmp_path / "a.png", tmp_path / "b.png"
@@ -50,7 +50,7 @@ def test_character_features_persist_per_source_and_reject_bad_shapes(tmp_path):
 
 
 def test_character_features_keep_unknown_apart_from_none(tmp_path):
-    from genai_lab.character_preferences import load_character_features, save_character_features
+    from genai_lab.core.character_preferences import load_character_features, save_character_features
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     items = dict(
         hair_length=None,

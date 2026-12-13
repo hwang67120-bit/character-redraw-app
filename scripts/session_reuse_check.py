@@ -201,7 +201,7 @@ def main(argv):
         app = QApplication.instance() or QApplication([])
         import product_flow_run as flow
         from gui_main import GenAILabWindow
-        from genai_lab.scene_composer import compose_scene
+        from genai_lab.core.scene_composer import compose_scene
         case = next(c for c in json.loads(cases_path.read_text(encoding="utf-8")) if c["case"] == case_name)
         if (
             sha(case["character"]) != case["character_sha256"]

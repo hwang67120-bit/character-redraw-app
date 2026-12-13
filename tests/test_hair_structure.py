@@ -1,4 +1,4 @@
-from genai_lab.hair_structure import (
+from genai_lab.core.hair_structure import (
     evaluate_hair_structure_diagnostic,
     hair_structure_guidance,
     resolve_hair_structure,

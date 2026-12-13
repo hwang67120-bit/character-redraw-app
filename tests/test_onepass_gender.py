@@ -3,13 +3,13 @@ from dataclasses import dataclass
 import pytest
 from PySide6.QtCore import QSettings
 
-from genai_lab.character_preferences import (
+from genai_lab.core.character_preferences import (
     load_character_gender, preference_key, save_character_gender,
 )
-from genai_lab.clothing_reference_generation import prepare_design_reference_request
-from genai_lab.gender_prompt import prepare_gender_negative_terms
-from genai_lab.onepass_gender import prepare_onepass_gender
-from genai_lab.request import CharacterFramingType
+from genai_lab.core.clothing_reference_generation import prepare_design_reference_request
+from genai_lab.core.gender_prompt import prepare_gender_negative_terms
+from genai_lab.core.onepass_gender import prepare_onepass_gender
+from genai_lab.core.request import CharacterFramingType
 
 
 @dataclass

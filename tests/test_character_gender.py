@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 import pytest
 from PIL import Image
-from genai_lab.request import CharacterFramingType
-from genai_lab.reference_tag_policy import resolve_character_gender
-from genai_lab.clothing_reference_generation import prepare_design_reference_request
+from genai_lab.core.request import CharacterFramingType
+from genai_lab.core.reference_tag_policy import resolve_character_gender
+from genai_lab.core.clothing_reference_generation import prepare_design_reference_request
 
 
 @dataclass
@@ -96,7 +96,7 @@ def test_only_garment_body_gender_tags_cannot_generate():
 
 
 def test_automatic_garment_summary_excludes_body_but_keeps_skirt():
-    from genai_lab.reference_features import automatic_feature_selection
+    from genai_lab.core.reference_features import automatic_feature_selection
     candidates = [SimpleNamespace(tag_name=name, score=.9)
                   for name in ('large_breasts', 'female_focus', 'muscular', 'skirt', 'high_heels')]
     summary = automatic_feature_selection(candidates, 'garment')
@@ -114,8 +114,8 @@ def test_gender_only_is_valid_without_detected_character_tags():
 
 def test_gender_ui_and_detector_checkbox_priority():
     from PySide6.QtWidgets import QApplication
-    from genai_lab.clothing_reference_generation_review import ClothingReferenceGenerationDialog
-    from genai_lab.character_tag_review import CharacterTagReview
+    from genai_lab.ui.clothing_reference_generation_review import ClothingReferenceGenerationDialog
+    from genai_lab.ui.character_tag_review import CharacterTagReview
     app = QApplication.instance() or QApplication([])
     settings = ClothingReferenceGenerationDialog((768, 1344), ("jacket",))
     assert settings.character_gender is None

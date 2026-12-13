@@ -2,8 +2,8 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.mask_layers import synthesize_mask_layers
-from genai_lab.target_masks import accumulate_mask, approve_target_masks
+from genai_lab.core.mask_layers import synthesize_mask_layers
+from genai_lab.core.target_masks import accumulate_mask, approve_target_masks
 
 
 def test_accumulation_preserves_existing_and_soft_alpha():
@@ -184,7 +184,7 @@ def test_layered_preprocessing_retains_priority_through_neutralization(tmp_path,
     import json
     import subprocess
     from pathlib import Path
-    from genai_lab.body_comparison import CharacterBodyComparisonSettings, execute_character_body_comparison
+    from genai_lab.core.body_comparison import CharacterBodyComparisonSettings, execute_character_body_comparison
 
     def runner(command, **kwargs):
         assert "--layered-target-masks" in command
@@ -209,7 +209,7 @@ def test_layered_preprocessing_retains_priority_through_neutralization(tmp_path,
         }), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    monkeypatch.setattr("genai_lab.body_comparison.subprocess.run", runner)
+    monkeypatch.setattr("genai_lab.core.body_comparison.subprocess.run", runner)
     settings = CharacterBodyComparisonSettings(
         tmp_path, tmp_path, tmp_path, tmp_path / "temp", tmp_path, 256, 256, 60)
     with Image.new("RGB", (64, 64), "red") as source, Image.new("L", source.size, 0) as add, \

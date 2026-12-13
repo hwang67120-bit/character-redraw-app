@@ -1,8 +1,8 @@
-"""원본 편집형 의상 교체 공통 모듈(genai_lab.outfit_edit)의 정렬·합성·검사·메모리 기록(GPU 없이).
+"""원본 편집형 의상 교체 공통 모듈(genai_lab.core.outfit_edit)의 정렬·합성·검사·메모리 기록(GPU 없이).
 시험 08~13에서 쓰던 실행기(scripts/preserve_qwen_edit.py)는 정리했고, 같은 함수를 제품 모듈에서 검사한다."""
 import numpy as np
 
-from genai_lab import outfit_edit as script
+from genai_lab.core import outfit_edit as script
 
 
 def textured(seed=0):

@@ -2,7 +2,7 @@
 
 import unittest
 
-from genai_lab.guardrails import (
+from genai_lab.core.guardrails import (
     GuardResult,
     GuardSeverity,
     create_human_agnostic_guard_decision,

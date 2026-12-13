@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.body_comparison import (
+from genai_lab.core.body_comparison import (
     CharacterBodyComparisonError,
     calculate_mask_expansion_radius,
     create_human_agnostic_image_candidate,

@@ -2,12 +2,12 @@ from dataclasses import replace
 
 from PIL import Image
 
-from genai_lab.body_morphology import (
+from genai_lab.core.body_morphology import (
     BodyMorphologyVector,
     COMPONENT_NAMES,
     freeze_body_morphology,
 )
-from genai_lab.request import (
+from genai_lab.core.request import (
     CharacterFramingType,
     CharacterGenerationRequest,
 )

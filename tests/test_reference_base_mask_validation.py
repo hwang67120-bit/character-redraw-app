@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw
 
-from genai_lab.reference_base_mask_validation import (
+from genai_lab.core.reference_base_mask_validation import (
     validate_reference_base_masks,
 )
 

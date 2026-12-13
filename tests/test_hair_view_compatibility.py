@@ -1,4 +1,4 @@
-from genai_lab.hair_view_compatibility import (
+from genai_lab.core.hair_view_compatibility import (
     HairViewGateSettings,
     classify_hair_view,
     compare_hair_views,

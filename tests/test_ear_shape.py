@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from genai_lab import ear_shape as es
-from genai_lab import style_redraw_worker as worker
+from genai_lab.core import ear_shape as es
+from genai_lab.app.workers import style_redraw_worker as worker
 
 CX, CY, R = 512, 600, 170          # 머리통(원)
 
@@ -160,7 +160,7 @@ def test_shape_words_only_for_round_ears_that_are_fully_measured():
 
 
 def test_prompt_carries_the_shape_words_but_floppy_ears_keep_their_own_word():
-    from genai_lab.style_redraw_prompt import compact_parts
+    from genai_lab.core.style_redraw_prompt import compact_parts
     assert compact_parts(["ears", "tail"], {}) == "Keep original animal ears, tail (shape/count/colour/position). No wings."
     assert compact_parts(["ears", "tail"], {"ears_shape": "small rounded"}) == "Keep original small rounded animal ears, tail (shape/count/colour/position). No wings."
     assert "rounded cat ears" in compact_parts(["ears"], {"ears": "cat_ears", "ears_shape": "rounded"})

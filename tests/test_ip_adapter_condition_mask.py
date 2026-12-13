@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.output_coordinate_control import run_isolated_inpaint
-from genai_lab.garment_edit_plan import project_target_garment_coverage
+from genai_lab.core.output_coordinate_control import run_isolated_inpaint
+from genai_lab.core.garment_edit_plan import project_target_garment_coverage
 
 @pytest.fixture
 def pipeline(monkeypatch):

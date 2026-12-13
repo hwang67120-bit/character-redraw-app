@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from genai_lab.generation_run_context import (
+from genai_lab.infra.generation_run_context import (
     GenerationRunContext,
     GenerationRunContextError,
     sha256_file,

@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import pytest
 from PIL import Image
 
-from genai_lab.selected_garment_correction import (
+from genai_lab.core.selected_garment_correction import (
     GarmentCorrectionContractError,
     correct_selected_garment,
 )
@@ -24,9 +24,9 @@ from genai_lab.selected_garment_correction import (
 def test_garment_contract_guards_stop_before_inpaint_and_release_resources(
     monkeypatch, tmp_path, coverage_status, metrics, expected_error
 ):
-    import genai_lab.selected_garment_correction as correction
-    import genai_lab.garment_edit_plan as edit_plan
-    import genai_lab.output_coordinate_control as control
+    import genai_lab.core.selected_garment_correction as correction
+    import genai_lab.core.garment_edit_plan as edit_plan
+    import genai_lab.core.output_coordinate_control as control
 
     with Image.new('RGB', (16, 16), 'white') as image, Image.new('L', (16, 16), 255) as mask:
         regions = SimpleNamespace(masks={'garment': mask, 'foreground': mask}, close=Mock())
@@ -45,7 +45,7 @@ def test_garment_contract_guards_stop_before_inpaint_and_release_resources(
         build = Mock(return_value=plan)
         inpaint = Mock(side_effect=AssertionError('인페인트까지 가면 안 됨'))
         monkeypatch.setattr(correction, '_load_or_redetect_regions', Mock(return_value=regions))
-        monkeypatch.setattr('genai_lab.part_error_correction._expanded_mask', Mock(return_value=source_mask))
+        monkeypatch.setattr('genai_lab.core.part_error_correction._expanded_mask', Mock(return_value=source_mask))
         monkeypatch.setattr(edit_plan, 'project_target_garment_coverage', projection)
         monkeypatch.setattr(control, 'analyze_output_protection_masks', analyze)
         monkeypatch.setattr(edit_plan, 'build_garment_edit_plan', build)

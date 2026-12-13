@@ -4,11 +4,11 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw
 
-from genai_lab.hair_error_correction import (
+from genai_lab.core.hair_error_correction import (
     correct_selected_hair,
     resolve_hair_error_correction,
 )
-from genai_lab.regional_reference import DetectedPart
+from genai_lab.core.regional_reference import DetectedPart
 
 
 def mask(box):
@@ -18,7 +18,7 @@ def mask(box):
 
 
 def test_guard_and_feature_gate_are_connected_to_hair_correction(monkeypatch):
-    monkeypatch.setattr('genai_lab.hair_error_correction.run_isolated_inpaint',
+    monkeypatch.setattr('genai_lab.core.hair_error_correction.run_isolated_inpaint',
                         lambda pipe, control_report, **kwargs: pipe(**kwargs))
     config = {
         "reference_analysis": {
@@ -85,10 +85,10 @@ def test_guard_and_feature_gate_are_connected_to_hair_correction(monkeypatch):
     pipeline = SimpleNamespace(set_ip_adapter_scale=lambda value: None)
     scores = iter((.4, .7))
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda *args: np.array([1.0]))
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._similarity",
+        "genai_lab.core.part_error_correction._similarity",
         lambda *args: next(scores))
     request = SimpleNamespace(
         prompt="approved hair prompt", negative_prompt="negative", seed=42)

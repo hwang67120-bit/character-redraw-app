@@ -3,10 +3,10 @@ from dataclasses import replace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab import shoulder_control as shoulder
-from genai_lab.proportion_inputs import ProportionOptions, sha
+from genai_lab.core import shoulder_control as shoulder
+from genai_lab.core.proportion_inputs import ProportionOptions, sha
 from test_proportion_generation import case, factories
-from genai_lab.proportion_generation import generate_proportion_batch
+from genai_lab.app.proportion_generation import generate_proportion_batch
 
 
 def skeleton():

@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.live_illustration.prepare import full_frame_layout, to_canvas
+from genai_lab.app.live_illustration.prepare import full_frame_layout, to_canvas
 
 
 @pytest.mark.parametrize("size", [(1024, 1360), (1360, 1024), (512, 512), (700, 400), (400, 2000)])
@@ -25,7 +25,7 @@ def test_layout_preserves_whole_image_and_aspect(size):
 @pytest.mark.parametrize("size", [(64, 96), (96, 64)])
 @pytest.mark.parametrize("moving", [False, True])
 def test_render_keeps_edges_feet_and_ignores_stale_closed_image(tmp_path, monkeypatch, size, moving):
-    from genai_lab.live_illustration import render as module, constants as C
+    from genai_lab.app.live_illustration import render as module, constants as C
     w, h = size
     yy, xx = np.mgrid[:h, :w]
     rgb = np.stack([xx * 2, yy * 2, np.full_like(xx, 100)], axis=-1).astype(np.uint8)

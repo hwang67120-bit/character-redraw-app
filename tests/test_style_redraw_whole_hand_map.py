@@ -1,6 +1,6 @@
 import copy
 import pytest
-from genai_lab.style_redraw_whole_hand_map import build_whole_hand_map
+from genai_lab.core.style_redraw_whole_hand_map import build_whole_hand_map
 
 SHA = "a" * 64
 

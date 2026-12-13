@@ -4,14 +4,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.clothing import ClothingCategory
-from genai_lab.garment_component_matching import (
+from genai_lab.core.clothing import ClothingCategory
+from genai_lab.core.garment_component_matching import (
     GarmentComponentMatchingError,
     GarmentComponentMatchingSettings,
     GarmentTargetSlot,
     propose_garment_component_matches,
 )
-from genai_lab.garment_landmarks import extract_garment_mask_landmarks
+from genai_lab.core.garment_landmarks import extract_garment_mask_landmarks
 
 
 def extract_rectangles(

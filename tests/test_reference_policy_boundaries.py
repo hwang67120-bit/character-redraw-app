@@ -6,15 +6,15 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.extra_parts_analysis import AdditionalPartsAnalyzer, validate_part_queries
-from genai_lab.part_candidate_policy import measure_candidate_overlap
-from genai_lab.regional_reference import DetectedPart, valid_part_name
-from genai_lab.source_region_experiment import assign_source_regions, filter_part_instances
-from genai_lab.reference_experiment_approval import (
+from genai_lab.core.extra_parts_analysis import AdditionalPartsAnalyzer, validate_part_queries
+from genai_lab.core.part_candidate_policy import measure_candidate_overlap
+from genai_lab.core.regional_reference import DetectedPart, valid_part_name
+from genai_lab.core.source_region_experiment import assign_source_regions, filter_part_instances
+from genai_lab.core.reference_experiment_approval import (
     approve_reference_experiment, require_reference_experiment_approval,
 )
-from genai_lab.scene_reference import PartReference
-from genai_lab.visual_reference import VisualInputs, configure_visual_condition
+from genai_lab.core.scene_reference import PartReference
+from genai_lab.core.visual_reference import VisualInputs, configure_visual_condition
 
 
 def mask(box):
@@ -144,7 +144,7 @@ def test_approved_inputs_cannot_change_silently(inputs, change):
 
 def test_ui_approval_records_input_permission_not_semantic_truth(inputs):
     from PySide6.QtWidgets import QApplication, QLabel
-    from genai_lab.visual_reference_review import VisualInputReview
+    from genai_lab.ui.visual_reference_review import VisualInputReview
     app = QApplication.instance() or QApplication([])
     dialog = VisualInputReview(inputs)
     try:

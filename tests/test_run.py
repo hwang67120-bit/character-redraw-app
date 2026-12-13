@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 import run
-from genai_lab.generator import generate_images
-from genai_lab.result import initial_result
+from genai_lab.core.generator import generate_images
+from genai_lab.core.result import initial_result
 
 
 def valid_config(tmp_path: Path) -> dict:
@@ -268,7 +268,7 @@ def test_three_requests_are_generated_sequentially_and_resume_skips(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setitem(sys.modules, "torch", fake_torch_module())
-    monkeypatch.setattr("genai_lab.generator.load_reference_image", lambda *_: None)
+    monkeypatch.setattr("genai_lab.core.generator.load_reference_image", lambda *_: None)
     config = generation_config(tmp_path, 3)
     prompts = prompt_items(3)
     run_directory = tmp_path / "outputs" / "run-3"
@@ -291,7 +291,7 @@ def test_memory_error_keeps_completed_image_and_korean_record(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setitem(sys.modules, "torch", fake_torch_module())
-    monkeypatch.setattr("genai_lab.generator.load_reference_image", lambda *_: None)
+    monkeypatch.setattr("genai_lab.core.generator.load_reference_image", lambda *_: None)
     config = generation_config(tmp_path, 2)
     prompts = prompt_items(2)
     run_directory = tmp_path / "outputs" / "memory-error"

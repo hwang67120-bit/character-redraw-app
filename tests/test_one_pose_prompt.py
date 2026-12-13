@@ -9,8 +9,8 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from genai_lab.style_redraw_flux import COWBOY_FRAMING, FULL_BODY_FRAMING, UPPER_FRAMING
-from genai_lab.style_redraw_prompt import (
+from genai_lab.core.style_redraw_flux import COWBOY_FRAMING, FULL_BODY_FRAMING, UPPER_FRAMING
+from genai_lab.core.style_redraw_prompt import (
     GARMENT_POSE_FREE, GARMENT_POSE_LEGACY, compact_flux_prompt, scene_arm_instruction
 )
 
@@ -52,7 +52,7 @@ def test_garment_section_ignores_mannequin_pose_and_legacy_is_kept_for_fallback(
 
 
 def prepare_with_delivery(delivery):
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
     scores = {t: .9 for t in ("shirt", "collared_shirt", "shorts", "loafers", "shoes")}
     kinds = {t: {"kind": "outfit", "outfit": 1.0} for t in scores}
 
@@ -75,10 +75,10 @@ def prepare_with_delivery(delivery):
         image.save(directory / "garment.png")
         image.save(directory / "character.png")
         masks = {key: np.zeros((32, 32), bool) for key in ("skin", "hair", "upper", "lower")}
-        with patch("genai_lab.clothing_analysis.WdTagSession", Tagger), \
+        with patch("genai_lab.core.clothing_analysis.WdTagSession", Tagger), \
              patch.object(worker, "person_and_parts", return_value=({}, masks)), \
-             patch("genai_lab.character_features.extract_features", return_value={}), \
-             patch("genai_lab.identity_autofix.kinds_table", return_value=kinds), \
+             patch("genai_lab.core.character_features.extract_features", return_value={}), \
+             patch("genai_lab.core.identity_autofix.kinds_table", return_value=kinds), \
              patch.object(worker, "count_hands", return_value=[2]), \
              patch.object(worker, "support_warnings", return_value=[]), \
              patch.object(worker, "prompt_delivery", side_effect=delivery):

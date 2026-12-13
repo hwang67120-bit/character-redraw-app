@@ -1,6 +1,6 @@
 import pytest
 from PIL import Image
-from genai_lab.style_redraw_contour_guard import inspect_contour_presence, source_pixel_sha256
+from genai_lab.core.style_redraw_contour_guard import inspect_contour_presence, source_pixel_sha256
 
 
 def setup():

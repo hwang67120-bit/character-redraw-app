@@ -7,11 +7,11 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab import onepass_generation as one
-from genai_lab import proportion_inputs as contract
-from genai_lab import proportion_generation as flow
-from genai_lab.proportion_backend import ProportionBackend, StepGuard
-from genai_lab.onepass_generation_settings import OnePassGenerationSettings
+from genai_lab.core import onepass_generation as one
+from genai_lab.core import proportion_inputs as contract
+from genai_lab.app import proportion_generation as flow
+from genai_lab.core.proportion_backend import ProportionBackend, StepGuard
+from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings
 from test_onepass_generation import prompt, backend, FakePipeline, FakeTorch, FakeScheduler
 
 

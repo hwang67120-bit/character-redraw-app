@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from genai_lab.qwen_outfit_edit import (MEMORY_POLICY, OUTFIT_SEED, OutfitEditWorkflow, make_outfit_request,
+from genai_lab.app.qwen_outfit_edit import (MEMORY_POLICY, OUTFIT_SEED, OutfitEditWorkflow, make_outfit_request,
                                         prepare_outfit_spec, validate_outfit_request)
-from genai_lab.qwen_pose_settings import QwenPoseSettings
-from genai_lab.qwen_pose_worker import validate_request
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+from genai_lab.app.workers.qwen_pose_worker import validate_request
 
 
 def settings(tmp_path):
