@@ -602,26 +602,14 @@ def generate_onepass_image(
 
 def generate_onepass_request(
     request, directory, *, on_image: Callable[[OnePassCandidate], None] = lambda _image: None,
-    cancelled=lambda: False, backend_factory=DiffusersOnePassBackend, proportion=None,
+    cancelled=lambda: False, backend_factory=DiffusersOnePassBackend,
     on_directory_created=lambda _directory: None,
 ):
-    """재시도 없이 네 seed를 생성한다. 기능이 꺼지면 원본 후보의 OnePassBatch를 반환한다. proportion.enabled를 명시하면 원본·제품
-    참조를 구분한 ProportionBatch를 반환한다. 검토 연결을 승인하기 전에는 화면에서 이 설정을 사용하지 않는다.
+    """재시도 없이 네 seed를 생성해 원본 후보의 OnePassBatch를 반환한다. 비율 2단계와 고르는 일은 흐름 계층의 입구
+    (genai_lab.app.studio_generation.generate_onepass_request)가 한다.
     """
     if not isinstance(request, OnePassRequest):
         raise TypeError("명시적 OnePassRequest가 필요합니다.")
-
-    if proportion is not None:
-        from genai_lab.core.proportion_inputs import ProportionOptions
-        if not isinstance(proportion, ProportionOptions):
-            raise TypeError("명시적 ProportionOptions가 필요합니다.")
-
-        if proportion.enabled:
-            from genai_lab.app.proportion_generation import generate_proportion_batch
-            return generate_proportion_batch(
-                request.inputs, request.seeds, directory, settings=request.settings, options=proportion,
-                cancelled=cancelled, on_image=on_image, base_factory=backend_factory,
-                on_directory_created=on_directory_created)
 
     if cancelled():
         raise OnePassCancelled("요청 시작 전에 취소됐습니다.")

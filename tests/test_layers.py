@@ -12,15 +12,6 @@ PACKAGE = Path(__file__).resolve().parents[1] / "genai_lab"
 RANK = {"infra": 0, "core": 1, "app": 2, "ui": 3}
 LAYERS = (*RANK, "experiments")
 
-# 아직 남은 역방향 불러오기(모두 함수 안). 순환을 피하려고 늦게 가져오는 것이며, 정리하면 여기서 지운다.
-KNOWN_UPWARD = {
-    ("genai_lab.core.model_check", "genai_lab.app.style_redraw_pipeline"):
-        "모드 B 모델 경로 기본값(LEGACY)을 작업 스크립트와 같은 값으로 검사한다",
-    ("genai_lab.core.onepass_generation", "genai_lab.app.proportion_generation"):
-        "비율 2단계를 켠 요청을 1회 생성 입구에서 넘겨준다",
-    ("genai_lab.core.tail_complexity", "genai_lab.app.qwen_tail_edit"):
-        "꼬리 영역 좌표 검사(validate_box)를 꼬리 보정과 같은 규칙으로 쓴다",
-}
 # 화면 계층 밖에서 Qt를 쓰는 곳: 저장소를 열 때만 QSettings를 가져온다(test_logic_gui_direction).
 QT_OUTSIDE_UI = {"genai_lab.core.character_preferences"}
 
@@ -62,7 +53,7 @@ MODULES = {module_name(p) for p in FILES}
 
 
 def owning_module(name):
-    """'genai_lab.app.x.LEGACY' → 'genai_lab.app.x'(가져온 이름이 함수·값이면 그 모듈로 센다)."""
+    """'genai_lab.app.x.run' → 'genai_lab.app.x'(가져온 이름이 함수·값이면 그 모듈로 센다)."""
     while name not in MODULES and "." in name:
         name = name.rsplit(".", 1)[0]
 
@@ -81,15 +72,8 @@ def test_every_module_sits_in_a_layer():
 
 def test_lower_layers_do_not_import_upper_layers():
     upward = sorted((source, target) for source, target in EDGES
-                    if layer(source) in RANK and layer(target) in RANK and RANK[layer(target)] > RANK[layer(source)]
-                    and (source, target) not in KNOWN_UPWARD)
+                    if layer(source) in RANK and layer(target) in RANK and RANK[layer(target)] > RANK[layer(source)])
     assert upward == []
-
-
-def test_known_upward_imports_still_exist():
-    """정리한 예외는 목록에서도 지운다(목록이 실제 코드보다 오래 남지 않게)."""
-    gone = sorted(pair for pair in KNOWN_UPWARD if pair not in EDGES)
-    assert gone == []
 
 
 def test_app_layers_do_not_import_experiments():

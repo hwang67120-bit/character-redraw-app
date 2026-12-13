@@ -12,8 +12,9 @@ import subprocess
 import sys
 import time
 
-from genai_lab.core.onepass_generation import (OnePassRequest, OnePassCancelled,
-    prepare_onepass_inputs, generate_onepass_request)
+from genai_lab.core import onepass_generation
+from genai_lab.core.onepass_generation import (OnePassRequest, OnePassCancelled, DiffusersOnePassBackend,
+    prepare_onepass_inputs)
 from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings
 from genai_lab.core.onepass_prompt_settings import OnePassPromptSettings
 from genai_lab.core.onepass_prompt import CharacterTagGroups, AppearanceOverrides
@@ -299,6 +300,36 @@ def build_request(analysis, garment_tags, gender, *, confirmed, runtime, prefere
         **({"quality_format": "diagnostic_2b", "quality_default_decision": "pending"}
            if runtime.quality_tags and proportion_pose is None else {})})
     return request
+
+
+
+def generate_onepass_request(
+    request, directory, *, on_image=lambda _image: None, cancelled=lambda: False,
+    backend_factory=DiffusersOnePassBackend, proportion=None, on_directory_created=lambda _directory: None,
+):
+    """작업실의 생성 입구. 기능이 꺼지면 1회 생성(core)의 원본 후보 OnePassBatch를 반환한다. proportion.enabled를 명시하면
+    원본·제품 참조를 구분한 ProportionBatch를 반환한다. 검토 연결을 승인하기 전에는 화면에서 이 설정을 사용하지 않는다.
+    둘 중 고르는 일을 여기(흐름 계층)서 해서, 계산 계층의 1회 생성이 2단계 흐름을 부르지 않게 한다.
+    입력: request — OnePassRequest, directory — 새로 만들 결과 폴더, proportion — ProportionOptions 또는 None.
+    반환: OnePassBatch 또는 ProportionBatch."""
+    if not isinstance(request, OnePassRequest):
+        raise TypeError("명시적 OnePassRequest가 필요합니다.")
+
+    if proportion is not None:
+        from genai_lab.core.proportion_inputs import ProportionOptions
+        if not isinstance(proportion, ProportionOptions):
+            raise TypeError("명시적 ProportionOptions가 필요합니다.")
+
+        if proportion.enabled:
+            from genai_lab.app.proportion_generation import generate_proportion_batch
+            return generate_proportion_batch(
+                request.inputs, request.seeds, directory, settings=request.settings, options=proportion,
+                cancelled=cancelled, on_image=on_image, base_factory=backend_factory,
+                on_directory_created=on_directory_created)
+
+    return onepass_generation.generate_onepass_request(
+        request, directory, on_image=on_image, cancelled=cancelled, backend_factory=backend_factory,
+        on_directory_created=on_directory_created)
 
 
 def long_hair_notice(summary):

@@ -10,6 +10,7 @@ import pytest
 from genai_lab.core import onepass_generation as one
 from genai_lab.core import proportion_inputs as contract
 from genai_lab.app import proportion_generation as flow
+from genai_lab.app import studio_generation as studio
 from genai_lab.core.proportion_backend import ProportionBackend, StepGuard
 from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings
 from test_onepass_generation import prompt, backend, FakePipeline, FakeTorch, FakeScheduler
@@ -127,8 +128,8 @@ def test_disabled_uses_original_single_adapter_and_raw_bytes(case, tmp_path, mon
     monkeypatch.setattr(flow, "generate_proportion_batch", forbidden)
     request = one.OnePassRequest(inputs, (1, 2, 3, 4), settings)
     first = one.generate_onepass_request(request, tmp_path / "legacy", backend_factory=backend)
-    second = one.generate_onepass_request(request, tmp_path / "off", backend_factory=backend,
-                                          proportion=contract.ProportionOptions())
+    second = studio.generate_onepass_request(request, tmp_path / "off", backend_factory=backend,
+                                             proportion=contract.ProportionOptions())
     assert [c.path.read_bytes() for c in first.candidates] == [c.path.read_bytes() for c in second.candidates]
     assert (first.directory / "request.json").read_bytes() == (second.directory / "request.json").read_bytes()
     assert not (second.directory / "preflight.json").exists()
@@ -144,7 +145,7 @@ def test_product_entry_dispatches_only_explicit_enabled_options(case, tmp_path, 
 
     monkeypatch.setattr(flow, "generate_proportion_batch", run)
     request = one.OnePassRequest(inputs, (1, 2, 3, 4), settings)
-    assert one.generate_onepass_request(request, tmp_path / "run", proportion=options) == "two-pass"
+    assert studio.generate_onepass_request(request, tmp_path / "run", proportion=options) == "two-pass"
     assert captured[0][0][0] is inputs and captured[0][1]["options"] is options
 
 

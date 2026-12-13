@@ -284,7 +284,7 @@ def test_generate_button_releases_backend_before_cpu_background_and_records_warn
     monkeypatch.setattr(ui, "confirm_inputs", lambda *a: (
         "male", ("pants", "skirt", "side-tie panties"), ui.AppearanceOverrides()))
     from test_studio_generation import Tokens
-    from genai_lab.core.onepass_generation import generate_onepass_request
+    from genai_lab.app.studio_generation import generate_onepass_request
     build = service.build_request
 
     def build_cpu(a, tags, gender, **kw):

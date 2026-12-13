@@ -71,7 +71,7 @@ def analyze_image(segmenter, source, expected_sha, box, directory):
     import numpy as np
     from PIL import Image
     from genai_lab.core.tail_complexity import measure_tail, save_overlay
-    from genai_lab.app.qwen_tail_edit import validate_box
+    from genai_lab.core.tail_complexity import validate_box
     started = time.monotonic()
     data = Path(source).read_bytes()
     if hashlib.sha256(data).hexdigest() != expected_sha:

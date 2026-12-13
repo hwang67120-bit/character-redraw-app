@@ -12,6 +12,7 @@ from genai_lab.core.qwen_preservation import file_sha, json_sha, require_sha
 from genai_lab.core.qwen_pose_settings import QwenPoseSettings, output_dimensions
 from genai_lab.core.reference_tag_policy import excluded_appendage_tag
 from genai_lab.core.onepass_garment_vocabulary import GARMENT_VOCABULARY
+from genai_lab.core.tail_complexity import validate_box
 
 TAIL_SEED = 209212001
 
@@ -62,18 +63,6 @@ def assemble_tail_prompt(pattern, tip="", recognition=None):
     positive = PREFIX + match + (tip + " " if tip else "") + details + SUFFIX
     return {"positive": positive, "negative": " ",
             "positive_sha256": hashlib.sha256(positive.encode("utf-8")).hexdigest()}
-
-
-def validate_box(box, size):
-    if not isinstance(box, (tuple, list)) or len(box) != 4 or any(type(x) is not int for x in box):
-        raise ValueError("꼬리 영역은 원본 좌표 정수 4개가 필요합니다.")
-
-    x0, y0, x1, y1 = box
-    w, h = size
-    if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
-        raise ValueError("꼬리 영역이 비어 있거나 이미지 밖입니다.")
-    if tuple(box) == (0, 0, w, h):
-        raise ValueError("원본 전체 대신 꼬리만 감싸 주세요.")
 
 
 def crop_bytes(source, box, expected_sha):

@@ -7,6 +7,8 @@ GENAI_MODEL_HOME을 정하면 제품 경로의 모델 파일을 그 아래 정�
 import os
 from pathlib import Path
 
+from genai_lab.infra.local_paths import dev_str
+
 ENV = "GENAI_MODEL_HOME"
 L2D_SAM_SNAPSHOT = "models--24yearsold--l2d_sam_iter2/snapshots/0b0608310fb7a89e32ecd7397147a249540cf1e7/checkpoint-18000.pt"
 
@@ -26,6 +28,17 @@ LAYOUT = {
     "flux_style_lora": "flux/style-lora-gnlbq4-s65-c1000/pytorch_lora_weights.safetensors",   # D-250 그림체 LoRA(S65 +1000, 500단계에서 이어 학습)
     "hand_cache": "head-detection/hub",                      # deepghs anime_hand_detection(머리 검출과 같은 캐시 구조)
 }
+
+
+
+def style_redraw_dev_paths():
+    """모드 B 모델의 개발 PC 경로 — 모델 폴더(GENAI_MODEL_HOME)가 없을 때 model_path에 넘기는 기존 경로.
+    작업 스크립트에 넘기는 경로(style_redraw_pipeline.request_paths)와 필수 모델 검사(model_check)가 같은 값을 쓴다.
+    입력: 없음(부를 때 개발용 지역 설정 local.dev.json을 읽는다). 반환: {LAYOUT 키: Path}."""
+    return {"flux_model": Path(dev_str("genai_cache", "models/FLUX.2-klein-4B-e7b7dc27")),
+            "flux_model_nf4": Path(dev_str("genai_cache", "models/FLUX.2-klein-4B-nf4")),     # 미리 줄여 저장한 본체(있으면 이것을 쓴다)
+            "flux_style_lora": Path(dev_str("genai_cache", "models/flux-style-lora-gnlbq4-s65-c1000/pytorch_lora_weights.safetensors")),
+            "hand_cache": Path(dev_str("genai_cache", "huggingface"))}
 
 
 def model_home():

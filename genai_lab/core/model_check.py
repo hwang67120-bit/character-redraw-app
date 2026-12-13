@@ -64,9 +64,8 @@ def component_location(key, folder, runtime):
     if key == "hand_detection":
         cache = getattr(runtime, "hand_cache", None)     # 준비 화면이 고른 모델 폴더(model_setup.runtime_for_home)
         if cache is None:                                 # 실행 설정: 작업 스크립트에 넘기는 것과 같은 규칙(style_redraw_pipeline)
-            from genai_lab.infra.model_home import model_path
-            from genai_lab.app.style_redraw_pipeline import LEGACY
-            cache = model_path("hand_cache", LEGACY["hand_cache"])
+            from genai_lab.infra.model_home import model_path, style_redraw_dev_paths
+            cache = model_path("hand_cache", style_redraw_dev_paths()["hand_cache"])
 
         return Path(cache) / Path(folder).name
 
@@ -176,15 +175,15 @@ def _check_flux(locations, root=None, manifest_path=FLUX_MANIFEST, lora=None, de
     저장본 폴더(saved_copy, 미리 4비트로 줄인 본체)가 있으면 그것을 검사한다 — 앱이 쓰는 것과 같은 규칙(flux_model_format.choose_flux_model).
     저장본은 목록(configs/flux_nf4_model_files.json)의 크기, deep이면 SHA까지. 깨진 저장본은 문제로 알리고 원본으로 넘어가지 않는다."""
     from genai_lab.infra.flux_model_format import ModelFolderError, choose_flux_model
-    from genai_lab.infra.model_home import model_path
-    from genai_lab.app.style_redraw_pipeline import LEGACY
+    from genai_lab.infra.model_home import model_path, style_redraw_dev_paths
+    dev = style_redraw_dev_paths()
     if root is None:
-        root = model_path("flux_model", LEGACY["flux_model"])
+        root = model_path("flux_model", dev["flux_model"])
         if saved_copy is None:
-            saved_copy = model_path("flux_model_nf4", LEGACY["flux_model_nf4"])
+            saved_copy = model_path("flux_model_nf4", dev["flux_model_nf4"])
 
     if lora is None:
-        lora = model_path("flux_style_lora", LEGACY["flux_style_lora"])
+        lora = model_path("flux_style_lora", dev["flux_style_lora"])
 
     lora = Path(lora)
     problems = []

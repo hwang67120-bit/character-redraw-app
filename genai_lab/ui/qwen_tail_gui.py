@@ -8,8 +8,8 @@ from PySide6.QtCore import Qt, QRectF, Signal, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QWidget,
     QPushButton, QComboBox, QLineEdit, QCheckBox, QMessageBox, QFileDialog, QScrollArea)
-from genai_lab.app.qwen_tail_edit import (LIMITATIONS, SPIRAL_EXAMPLE, assemble_tail_prompt,
-    crop_bytes, validate_box)
+from genai_lab.app.qwen_tail_edit import LIMITATIONS, SPIRAL_EXAMPLE, assemble_tail_prompt, crop_bytes
+from genai_lab.core.tail_complexity import validate_box
 from genai_lab.core.qwen_pose_settings import QwenPoseSettings
 
 

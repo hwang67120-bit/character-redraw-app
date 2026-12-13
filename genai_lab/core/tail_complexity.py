@@ -148,10 +148,23 @@ def profile(rgb, mask, C, t):
     return prof, det, valleys, pr['prominences']
 
 
+def validate_box(box, size):
+    """꼬리 영역 좌표 검사(꼬리 측정·꼬리 보정·선택 화면이 같은 규칙). 입력: box — 원본 좌표 정수 (x0, y0, x1, y1),
+    size — 원본 (너비, 높이). 반환: 없음. 정수 4개가 아니거나 비었거나 이미지 밖이거나 원본 전체면 ValueError."""
+    if not isinstance(box, (tuple, list)) or len(box) != 4 or any(type(x) is not int for x in box):
+        raise ValueError("꼬리 영역은 원본 좌표 정수 4개가 필요합니다.")
+
+    x0, y0, x1, y1 = box
+    w, h = size
+    if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
+        raise ValueError("꼬리 영역이 비어 있거나 이미지 밖입니다.")
+    if tuple(box) == (0, 0, w, h):
+        raise ValueError("원본 전체 대신 꼬리만 감싸 주세요.")
+
+
 def measure_tail(rgb, segmentation, box):
     """마스크를 제한하고 3차 수치를 측정한 뒤 표시용 판단 보류 규칙을 적용한다."""
     import numpy as np
-    from genai_lab.app.qwen_tail_edit import validate_box
     validate_box(box, (rgb.shape[1], rgb.shape[0]))
     mask = np.asarray(segmentation, dtype=bool).copy()
     if mask.shape != rgb.shape[:2]:

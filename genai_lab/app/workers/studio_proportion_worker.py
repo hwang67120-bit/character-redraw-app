@@ -97,7 +97,7 @@ def save_head(request, directory, segmenter, point_segment=point_mask):
     반환: 머리 윤곽 준비 결과(JSON으로 바꾼 값). 얼굴 중심점이 범위 밖이면 오류.
     """
     from genai_lab.app.studio_proportion import verify_pose
-    from genai_lab.app.qwen_tail_edit import validate_box
+    from genai_lab.core.tail_complexity import validate_box
     pose = request["pose"]
     verify_pose(pose)
     box, point = tuple(request["box"]), tuple(request["face_point"])

@@ -4,7 +4,6 @@
 단계: 캔버스(768x1024) → 관절(제품 관절 분석, 별도 Python) → 준비(CPU 작업 프로세스) → 생성(GPU, FLUX.2-klein-4B).
 후보를 받은 뒤: 부위별 고르기(run_style_part_combine, CPU).
 """
-from genai_lab.infra.local_paths import dev_str
 import json
 import subprocess
 import time
@@ -13,11 +12,6 @@ from pathlib import Path
 from PIL import Image
 from genai_lab.core.style_redraw_anatomy import candidate_anatomy, require_reviewable
 
-# 모델 폴더(GENAI_MODEL_HOME)가 없을 때의 개발 PC 경로.
-LEGACY = {"flux_model": Path(dev_str("genai_cache", "models/FLUX.2-klein-4B-e7b7dc27")),
-          "flux_model_nf4": Path(dev_str("genai_cache", "models/FLUX.2-klein-4B-nf4")),          # 미리 줄여 저장한 본체(있으면 이것을 쓴다)
-          "flux_style_lora": Path(dev_str("genai_cache", "models/flux-style-lora-gnlbq4-s65-c1000/pytorch_lora_weights.safetensors")),
-          "hand_cache": Path(dev_str("genai_cache", "huggingface"))}
 TIMEOUTS = {"pose": 600.0, "prepare": 900.0, "generate": 1800.0, "combine": 600.0}
 
 
@@ -76,8 +70,8 @@ def _save(path, value):
 
 def request_paths(runtime, overrides=None):
     """작업 프로세스에 넘길 모델·참조 경로. 모델 폴더가 정해졌으면 그 배치, 아니면 개발 PC 경로."""
-    from genai_lab.infra.model_home import model_path
-    paths = {key: str(model_path(key, legacy)) for key, legacy in LEGACY.items()}
+    from genai_lab.infra.model_home import model_path, style_redraw_dev_paths
+    paths = {key: str(model_path(key, legacy)) for key, legacy in style_redraw_dev_paths().items()}
     saved_copy = paths.pop("flux_model_nf4")
     paths.update(model_cache=str(runtime.model_cache), head_semantic_repo=str(runtime.head_semantic_repo),
                  head_semantic_checkpoint=str(runtime.head_semantic_checkpoint))
