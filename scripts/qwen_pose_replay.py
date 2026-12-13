@@ -5,10 +5,10 @@ import argparse
 from pathlib import Path, PureWindowsPath
 import json
 
-from genai_lab.qwen_preservation import PreservationItem, PreservationSpec, file_sha
-from genai_lab.qwen_pose_prompt import PoseEditInstructions, assemble_pose_edit_prompt
-from genai_lab.qwen_pose_settings import QwenPoseSettings
-from genai_lab.qwen_pose_edit import PoseEditWorkflow, make_request, run_pose_edit, write_json
+from genai_lab.core.qwen_preservation import PreservationItem, PreservationSpec, file_sha
+from genai_lab.core.qwen_pose_prompt import PoseEditInstructions, assemble_pose_edit_prompt
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+from genai_lab.app.qwen_pose_edit import PoseEditWorkflow, make_request, run_pose_edit, write_json
 
 HANDS = "Both arms hang down at the sides of the body, and each hand rests lightly beside the hip, next to the side seam of the shorts."
 

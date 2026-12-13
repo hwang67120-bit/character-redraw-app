@@ -7,13 +7,13 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.reference_conditions import (
+from genai_lab.core.reference_conditions import (
     ReferenceCondition, ReferenceConditions, plan_source_regions, source_part_conditions, SOURCE_LAYOUT, DISJOINT_LAYOUT,
 )
-from genai_lab.regional_reference import DetectedPart
-from genai_lab.reference_experiment_approval import approve_reference_experiment, require_reference_experiment_approval
-from genai_lab.reference_contract import validate_visual_inputs
-from genai_lab.visual_reference import VisualInputs, prepare_visual_inputs, configure_visual_condition
+from genai_lab.core.regional_reference import DetectedPart
+from genai_lab.core.reference_experiment_approval import approve_reference_experiment, require_reference_experiment_approval
+from genai_lab.core.reference_contract import validate_visual_inputs
+from genai_lab.core.visual_reference import VisualInputs, prepare_visual_inputs, configure_visual_condition
 
 
 def mask(box, size=(32, 48)):
@@ -187,15 +187,15 @@ def test_disjoint_layout_never_silently_changes_overlapping_conditions(bundle):
 
 
 def test_real_preparation_path_separates_parts_before_layout(monkeypatch, tmp_path):
-    from genai_lab.reference_regions import ReferenceRegions
+    from genai_lab.core.reference_regions import ReferenceRegions
     regions = ReferenceRegions({
         "identity": mask((8, 0, 24, 12)), "garment": mask((8, 12, 24, 44)),
         "hair": mask((8, 0, 24, 12)), "face": Image.new("L", (32, 48)),
         "foreground": mask((0, 0, 32, 48)),
     }, {})
     original_garment = regions.masks["garment"].tobytes()
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions", lambda *a, **k: regions)
-    monkeypatch.setattr("genai_lab.visual_reference.prepare_garment_board", lambda image: (image.copy(), {}))
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions", lambda *a, **k: regions)
+    monkeypatch.setattr("genai_lab.core.visual_reference.prepare_garment_board", lambda image: (image.copy(), {}))
 
     class Analyzer:
         preview_only = True
@@ -230,7 +230,7 @@ def test_real_preparation_path_separates_parts_before_layout(monkeypatch, tmp_pa
 
 def test_returned_hair_mask_recalculates_ear_generation_region(
         monkeypatch, tmp_path):
-    from genai_lab.reference_regions import ReferenceRegions
+    from genai_lab.core.reference_regions import ReferenceRegions
     regions = ReferenceRegions({
         "identity": mask((8, 0, 24, 20)),
         "garment": mask((8, 20, 24, 44)),
@@ -239,10 +239,10 @@ def test_returned_hair_mask_recalculates_ear_generation_region(
         "foreground": mask((0, 0, 32, 48)),
     }, {})
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions",
+        "genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *a, **k: regions)
     monkeypatch.setattr(
-        "genai_lab.visual_reference.prepare_garment_board",
+        "genai_lab.core.visual_reference.prepare_garment_board",
         lambda image: (image.copy(), {}))
 
     class Analyzer:
@@ -277,7 +277,7 @@ def test_returned_hair_mask_recalculates_ear_generation_region(
         }
 
     monkeypatch.setattr(
-        "genai_lab.generation_region_strengthening."
+        "genai_lab.core.generation_region_strengthening."
         "strengthen_generation_region", fake_strengthen)
     config = {"reference_analysis": {
         "color_analysis_enabled": False,

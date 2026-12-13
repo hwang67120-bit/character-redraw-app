@@ -2,8 +2,8 @@
 import copy, json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_microgeometry import section_profile, _sample_shape, refine_finger_details
-from genai_lab.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_finger_microgeometry import section_profile, _sample_shape, refine_finger_details
+from genai_lab.core.style_redraw_finger_ownership import image_digest
 
 def fixture():
     mask = np.zeros((90, 90), bool)

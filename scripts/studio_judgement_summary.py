@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if hasattr(sys.stdout, "reconfigure"):          # 한글 출력을 호출자 인코딩과 무관하게 utf-8로
     sys.stdout.reconfigure(encoding="utf-8")
-from genai_lab.outfit_judgement import ITEMS, summarize  # noqa: E402
+from genai_lab.core.outfit_judgement import ITEMS, summarize  # noqa: E402
 
 FAILING = {"same_character": ("no",), "outfit": ("different",), "original_garment_remaining": ("some",),
            "body_parts": ("changed", "missing", "added"), "pose": ("changed",), "severe_defect": ("present",),

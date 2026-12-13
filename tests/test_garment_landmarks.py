@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.garment_landmarks import (
+from genai_lab.core.garment_landmarks import (
     LANDMARK_ROLES,
     GarmentMaskLandmarkError,
     GarmentMaskLandmarkSettings,

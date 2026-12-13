@@ -1,4 +1,4 @@
-from genai_lab.hair_transfer_contract import (
+from genai_lab.core.hair_transfer_contract import (
     build_hair_observed_evidence,
     build_hair_transfer_contract,
     build_target_hair_plan,

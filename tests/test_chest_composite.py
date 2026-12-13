@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from genai_lab import chest_composite as cc
+from genai_lab.experiments import chest_composite as cc
 
 
 def pose(shoulder_r, shoulder_l, hip_r=(442, 800), hip_l=(582, 800)):

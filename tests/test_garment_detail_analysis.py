@@ -6,9 +6,9 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.clothing_analysis import ClothingDesignAnalysisSettings, analyze_clothing_design
-from genai_lab.clothing_reference import ClothingDesignAnalysisResult, ClothingDesignTagCandidate
-from genai_lab.garment_detail_analysis import (
+from genai_lab.core.clothing_analysis import ClothingDesignAnalysisSettings, analyze_clothing_design
+from genai_lab.core.clothing_reference import ClothingDesignAnalysisResult, ClothingDesignTagCandidate
+from genai_lab.core.garment_detail_analysis import (
     analyze_garment_details, detail_view_boxes, detail_group, measured_palette,
 )
 
@@ -55,7 +55,7 @@ def release_sessions():
 
 
 def test_actual_entrypoint_reuses_session_and_retains_uncertainty(monkeypatch):
-    import genai_lab.clothing_analysis as module
+    import genai_lab.core.clothing_analysis as module
     monkeypatch.setattr(module, "WdTagSession", Session)
     with Image.new("RGBA", (100, 180), "blue") as image:
         before = image.tobytes()
@@ -152,7 +152,7 @@ def test_cancellation_releases_session_before_next_inference():
 
 
 def test_timeout_after_first_call_closes_session(monkeypatch):
-    import genai_lab.garment_detail_analysis as module
+    import genai_lab.core.garment_detail_analysis as module
     monkeypatch.setattr(module, "perf_counter",
         lambda: 200. if Session.instances and Session.instances[0].calls else 0.)
     with Image.new("RGB", (100, 180), "blue") as image, pytest.raises(TimeoutError):
@@ -170,7 +170,7 @@ def test_invalid_timeout(seconds):
 
 
 def test_gui_approval_splits_core_from_optional(monkeypatch):
-    from genai_lab import legacy_gui_dialogs
+    from genai_lab.ui import legacy_gui_dialogs
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     with Image.new("RGB", (100, 180), "blue") as image:

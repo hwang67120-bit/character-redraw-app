@@ -1,4 +1,4 @@
-from genai_lab.candidate_pipeline import (
+from genai_lab.core.candidate_pipeline import (
     CandidateAction,
     candidate_rank_key,
     final_candidate_decision,
@@ -312,7 +312,7 @@ def test_needs_refinement_status_is_returned_for_review():
 
 
 def test_failure_summary_separates_reference_measurement_failure():
-    from genai_lab.candidate_pipeline import (
+    from genai_lab.core.candidate_pipeline import (
         resolve_candidate_pipeline,
         summarize_candidate_failures,
     )

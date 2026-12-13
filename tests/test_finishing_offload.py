@@ -6,12 +6,12 @@ import torch
 from diffusers import UNet2DConditionModel, DiffusionPipeline
 from diffusers.models.attention_processor import IPAdapterAttnProcessor2_0, AttnProcessor2_0
 from diffusers.models.embeddings import ImageProjection, MultiIPAdapterImageProjection
-from genai_lab.finishing_offload import configure_offload, group_inventory
-from genai_lab import finishing_backend as backend_module
-from genai_lab.finishing_backend import FinishingBackend
-from genai_lab import studio_finishing as finishing
+from genai_lab.core.finishing_offload import configure_offload, group_inventory
+from genai_lab.core import finishing_backend as backend_module
+from genai_lab.core.finishing_backend import FinishingBackend
+from genai_lab.app import studio_finishing as finishing
 from test_finishing_face_reference import reference_batch, fake_backend
-from genai_lab.finishing_reference import checked_reference
+from genai_lab.core.finishing_reference import checked_reference
 from test_onepass_generation import prompt
 
 

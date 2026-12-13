@@ -3,8 +3,8 @@ import copy
 import json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_hand_binding import observe_binding_evidence, assess_with_binding_evidence
-from genai_lab.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_hand_binding import observe_binding_evidence, assess_with_binding_evidence
+from genai_lab.core.style_redraw_finger_ownership import image_digest
 
 
 def pose(slot, wrist, palm, score=1.):

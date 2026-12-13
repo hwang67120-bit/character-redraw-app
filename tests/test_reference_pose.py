@@ -4,9 +4,9 @@ import hashlib
 import io
 import pytest
 from PIL import Image, ImageDraw
-from genai_lab.reference_pose import ReferencePoseOptions, observe_reference_pose
-from genai_lab.reference_contract import validate_reference_mode
-from genai_lab.pose_estimation import (
+from genai_lab.core.reference_pose import ReferencePoseOptions, observe_reference_pose
+from genai_lab.core.reference_contract import validate_reference_mode
+from genai_lab.core.pose_estimation import (
     PoseEstimationApprovedInput, PoseJointCoordinateCandidate, prepare_pose_control_input,
 )
 from test_clothing_reference_generation import Tokenizer, request_data
@@ -42,10 +42,10 @@ def test_invalid_strength_fails_before_model_load(pose, strength):
 @pytest.mark.parametrize("strength", [.35, .65, 1.0])
 def test_visual_path_preserves_condition_and_passes_projected_pose(pose, request_data, monkeypatch, tmp_path, strength):
     import torch
-    from genai_lab.generator import generate_character_candidate
-    from genai_lab.visual_reference import VisualInputs
-    from genai_lab.approved_reference_run import approve_reference_run, seal_encoded_condition
-    from genai_lab.clothing_reference_generation import prepare_design_reference_request
+    from genai_lab.core.generator import generate_character_candidate
+    from genai_lab.core.visual_reference import VisualInputs
+    from genai_lab.core.approved_reference_run import approve_reference_run, seal_encoded_condition
+    from genai_lab.core.clothing_reference_generation import prepare_design_reference_request
     monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda: None)
     monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 0)
     monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
@@ -107,7 +107,7 @@ def test_visual_path_preserves_condition_and_passes_projected_pose(pose, request
 
 def test_provenance_hashes_actual_projected_map(pose, monkeypatch):
     r = SimpleNamespace(loaded={}, flush=lambda:None)
-    monkeypatch.setattr("genai_lab.provenance.recorder", lambda config:r)
+    monkeypatch.setattr("genai_lab.infra.provenance.recorder", lambda config:r)
     prepared = prepare_pose_control_input(pose, 256, 448)
     try:
         observe_reference_pose({}, ReferencePoseOptions(pose, .65), prepared, .65)

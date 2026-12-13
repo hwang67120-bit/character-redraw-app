@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from genai_lab.reference_hair_observation import ReferenceHairObserver
+from genai_lab.core.reference_hair_observation import ReferenceHairObserver
 
 
 def _mask(box=None, size=(100, 100)):

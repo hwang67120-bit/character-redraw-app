@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import pytest
-import genai_lab.style_redraw_repair_model as m
+import genai_lab.core.style_redraw_repair_model as m
 
 
 def test_contract_matches_current_app_configuration():
@@ -13,7 +13,7 @@ def test_contract_matches_current_app_configuration():
     assert (m.CURRENT_STYLE_SHA256, m.CURRENT_STYLE_BYTES, m.CURRENT_STYLE_WEIGHT) == (
         spec["sha256"], spec["size"], spec["weight"]
     )
-    from genai_lab.style_redraw_flux import STYLE_LORA_WEIGHT
+    from genai_lab.core.style_redraw_flux import STYLE_LORA_WEIGHT
     assert m.CURRENT_STYLE_WEIGHT == STYLE_LORA_WEIGHT
 
 

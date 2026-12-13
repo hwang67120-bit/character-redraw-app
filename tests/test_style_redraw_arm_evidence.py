@@ -2,8 +2,8 @@
 import math
 import numpy as np
 import pytest
-from genai_lab.style_redraw_arm_evidence import assess_arm_evidence
-from genai_lab.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy, gate_correction
+from genai_lab.core.style_redraw_arm_evidence import assess_arm_evidence
+from genai_lab.core.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy, gate_correction
 
 
 def pose():
@@ -98,7 +98,7 @@ def test_legacy_hand_count_alone_no_longer_authorizes_automatic_replacement():
 
 
 def test_product_inspector_records_environment_failure_and_keeps_review(tmp_path, monkeypatch):
-    from genai_lab import style_redraw_worker as w
+    from genai_lab.app.workers import style_redraw_worker as w
     monkeypatch.setattr(w, "hand_detections", lambda images, req: [[((5, 5, 10, 10), "hand", 0.9)]])
     a = w.inspect_anatomy(tmp_path, [np.zeros((100, 100, 3), dtype=np.uint8)], {}, "test")[0]
     assert a["eligible_for_review"] and not a["automatic_correction_eligible"]
@@ -109,7 +109,7 @@ def test_product_inspector_records_environment_failure_and_keeps_review(tmp_path
 def test_ui_preserves_review_warning_and_requires_user_approval(tmp_path):
     import json
     from PIL import Image
-    from genai_lab.style_redraw_results import StyleRedrawResults
+    from genai_lab.core.style_redraw_results import StyleRedrawResults
     a = merged(pose(), [])
     path = tmp_path / "result-seed42.png"
     Image.new("RGB", (100, 100)).save(path)
@@ -147,7 +147,7 @@ def test_in_frame_hands_only_report_no_boundary_evidence():
 
 @pytest.mark.parametrize("phase", ["initial", "autofix", "face-seed44", "colour-seed44"])
 def test_user_anatomy_rejection_cannot_be_cleared_by_two_detected_hands(tmp_path, monkeypatch, phase):
-    from genai_lab import style_redraw_worker as w
+    from genai_lab.app.workers import style_redraw_worker as w
     monkeypatch.setattr(w, "hand_detections", lambda images, req: [[(b, "hand", .9) for b in hands()]])
     monkeypatch.setattr(w, "observe_arm_poses", lambda *args: [pose()])
     req = dict(user_rejection=dict(decision="user_rejected", reason="팔·손 중복과 잘림"))
@@ -160,6 +160,6 @@ def test_user_anatomy_rejection_cannot_be_cleared_by_two_detected_hands(tmp_path
 
 
 def test_other_feedback_does_not_disable_existing_correction():
-    from genai_lab.style_redraw_arm_evidence import apply_rejection_review_guard
+    from genai_lab.core.style_redraw_arm_evidence import apply_rejection_review_guard
     evidence = assess_arm_evidence(pose(), hands(), 100, 100)
     assert apply_rejection_review_guard(evidence, dict(decision="user_rejected", reason="의상 불일치")) == evidence

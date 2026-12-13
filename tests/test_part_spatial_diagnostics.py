@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from genai_lab.part_spatial_diagnostics import (
+from genai_lab.core.part_spatial_diagnostics import (
     PartSpatialDiagnosticPolicy,
     diagnose_part_spatial_consistency,
 )

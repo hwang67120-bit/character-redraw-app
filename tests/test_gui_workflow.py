@@ -7,11 +7,11 @@ from PIL import Image, ImageDraw
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 
-from genai_lab.pose_estimation import (
+from genai_lab.core.pose_estimation import (
     PoseEstimationReviewCandidate,
     PoseJointCoordinateCandidate,
 )
-from genai_lab.workflow import (
+from genai_lab.app.workflow import (
     GenerationWorkflowContext,
     GenerationWorkflowStage,
 )
@@ -281,7 +281,7 @@ def test_approval_dialog_blocks_duplicate_resume_until_closed(monkeypatch) -> No
 
 def test_stale_synthesis_candidate_never_routes_to_restoration(monkeypatch):
     monkeypatch.setattr('gui_main.CLOTHING_REFERENCE_GENERATION_MODE', False)
-    monkeypatch.setattr('genai_lab.legacy_gui_workflow.CLOTHING_REFERENCE_GENERATION_MODE', False)
+    monkeypatch.setattr('genai_lab.ui.legacy_gui_workflow.CLOTHING_REFERENCE_GENERATION_MODE', False)
     application, window = create_window()
     started, paused = [], []
     window.approved_reference_image = object()

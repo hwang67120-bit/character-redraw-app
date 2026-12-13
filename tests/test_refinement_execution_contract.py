@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from genai_lab.native_pipeline_contract import (
+from genai_lab.core.native_pipeline_contract import (
     SDXL_LOCAL_REFINEMENT,
     NativePipelineConfigurationError,
     resolve_refinement_mode,

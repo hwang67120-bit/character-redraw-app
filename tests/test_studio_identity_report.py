@@ -2,9 +2,9 @@ import json
 from types import SimpleNamespace
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
-from genai_lab.studio_generation import StudioResults, digest
-from genai_lab.identity_report import compare_measurements
-from genai_lab import studio_identity_report as gui
+from genai_lab.app.studio_generation import StudioResults, digest
+from genai_lab.core.identity_report import compare_measurements
+from genai_lab.ui import studio_identity_report as gui
 from test_studio_generation import batch_at, analysis_at
 from gui_main import GenAILabWindow
 

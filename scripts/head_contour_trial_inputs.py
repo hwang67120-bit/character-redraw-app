@@ -5,10 +5,10 @@ import importlib.metadata
 import json
 from pathlib import Path
 
-from genai_lab.onepass_generation import OnePassInputs, read_inputs, validate_local_models
-from genai_lab.onepass_generation_settings import OnePassGenerationSettings
-from genai_lab.onepass_pose import InputDecision
-from genai_lab.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
+from genai_lab.core.onepass_generation import OnePassInputs, read_inputs, validate_local_models
+from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings
+from genai_lab.core.onepass_pose import InputDecision
+from genai_lab.core.onepass_prompt import OnePassPrompt, EncoderChunkPlan, PromptChunk
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "outputs/head-contour-adapter-design-20261007"
@@ -221,7 +221,7 @@ def preflight():
     protected = [BASE_DIR / "plan.json", DESIGN / "sha256_inputs.txt", DESIGN / "download.json",
                  DESIGN / "codex_runner_request.md", POSE_DIR / "observations.json", Path(__file__),
                  ROOT / "scripts/head_contour_adapter_trial.py"]
-    protected += sorted((ROOT / "genai_lab").glob("*.py"))
+    protected += sorted((ROOT / "genai_lab").rglob("*.py"))
     distribution = importlib.metadata.distribution("diffusers")
     protected += [Path(distribution.locate_file(name)) for name in (
         "diffusers/models/adapter.py",

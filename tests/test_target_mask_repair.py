@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.target_mask_repair import (
+from genai_lab.core.target_mask_repair import (
     create_region_mask,
     merge_approved_mask_repair,
     propose_local_mask_repair,

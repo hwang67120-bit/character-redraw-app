@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.part_color_analysis import (
+from genai_lab.core.part_color_analysis import (
     analyze_part_colors, color_distribution_distance, save_color_evidence,
 )
 

@@ -9,16 +9,16 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from genai_lab.finishing_prompt import quality_strings
-from genai_lab.onepass_generation import OnePassBatch, OnePassCandidate
-from genai_lab.onepass_generation_settings import scheduler_config
-from genai_lab.onepass_prompt import OnePassPrompt, plan_prompt_chunks
-from genai_lab.onepass_prompt_tokenizers import load_onepass_tokenizers
-from genai_lab.proportion_inputs import json_value, require, sha
-from genai_lab.qwen_record_io import write_json
-from genai_lab.studio_generation import StudioRuntime
-from genai_lab.studio_finishing import finish_batch, read_finishing
-from genai_lab.studio_background import prepare_backgrounds, read_background
+from genai_lab.core.finishing_prompt import quality_strings
+from genai_lab.core.onepass_generation import OnePassBatch, OnePassCandidate
+from genai_lab.core.onepass_generation_settings import scheduler_config
+from genai_lab.core.onepass_prompt import OnePassPrompt, plan_prompt_chunks
+from genai_lab.core.onepass_prompt_tokenizers import load_onepass_tokenizers
+from genai_lab.core.proportion_inputs import json_value, require, sha
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.app.studio_generation import StudioRuntime
+from genai_lab.app.studio_finishing import finish_batch, read_finishing
+from genai_lab.app.studio_background import prepare_backgrounds, read_background
 
 PLAN = "outputs/model-ceiling-diag-20261008/plan.json"
 LOG = "outputs/finishing-test-20261008/gen_log.json"

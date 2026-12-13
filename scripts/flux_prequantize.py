@@ -1,7 +1,7 @@
 """FLUX.2-klein-4B를 미리 4비트(NF4)로 줄여 저장하고, 그 저장본이 지금 방식과 같은 그림을 내는지 비교한다(메모리 단계 시험 도구).
 
 지금 앱은 실행할 때마다 원래 크기 가중치(transformer 7.3GB + 문장 인코더 7.5GB)를 읽어 4비트로 줄인다
-(genai_lab/style_redraw_worker.py generate). 이 도구는 앱 코드를 고치지 않고 그 바깥에서 두 방식을 견준다.
+(genai_lab/app/workers/style_redraw_worker.py generate). 이 도구는 앱 코드를 고치지 않고 그 바깥에서 두 방식을 견준다.
 
 사용(GPU 필요 — bitsandbytes 4비트는 CUDA에서만 된다):
   python scripts/flux_prequantize.py convert <원본 FLUX 폴더> <저장 폴더>
@@ -33,11 +33,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from genai_lab.flux_model_format import (MARKER, MODES, QUANTIZED, ModelFolderError, folder_state, is_original,  # noqa: E402,F401
+from genai_lab.infra.flux_model_format import (MARKER, MODES, QUANTIZED, ModelFolderError, folder_state, is_original,  # noqa: E402,F401
                                          is_prequantized, looks_prequantized, require_mode)
 
 COPIED = ("vae", "tokenizer", "scheduler", "model_index.json", "LICENSE.md")
-# 앱과 같은 값(genai_lab/style_redraw_worker.py, genai_lab/style_redraw_flux.py). 바꾸면 비교가 무의미해진다.
+# 앱과 같은 값(genai_lab/app/workers/style_redraw_worker.py, genai_lab/core/style_redraw_flux.py). 바꾸면 비교가 무의미해진다.
 QUANT_KWARGS = dict(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True)
 MEMORY_CAP_GIB = 6.5
 OUTPUT_SIZE = (1024, 1360)

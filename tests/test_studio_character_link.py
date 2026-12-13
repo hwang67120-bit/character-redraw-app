@@ -5,9 +5,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QPlainTextEdit, QPushButton
 
-from genai_lab import studio_controller as ui, studio_free_generation as free_ui
-from genai_lab.character_memory import CharacterMemory, image_sha256
-from genai_lab.character_features import parse_features_text
+from genai_lab.ui import studio_controller as ui, studio_free_generation as free_ui
+from genai_lab.core.character_memory import CharacterMemory, image_sha256
+from genai_lab.core.character_features import parse_features_text
 
 
 def features(**changes):
@@ -173,7 +173,7 @@ def test_edit_dialog_link_row_changes_identity_only(tmp_path, monkeypatch):
 
     other = tmp_path / "other.png"
     other.write_bytes(b"other")
-    from genai_lab.character_memory import prefill
+    from genai_lab.core.character_memory import prefill
     info = prefill(memory, other)
     analysis = dict(directory=str(directory), character_scores={}, groups=dict(fixed=[], appearance=[], body=[]))
     seen = {}

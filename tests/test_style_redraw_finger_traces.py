@@ -4,8 +4,8 @@ import json
 import cv2
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_candidates import observe_finger_candidates
-from genai_lab.style_redraw_finger_traces import observe_visible_connections, trace_visible_edge
+from genai_lab.core.style_redraw_finger_candidates import observe_finger_candidates
+from genai_lab.core.style_redraw_finger_traces import observe_visible_connections, trace_visible_edge
 
 
 def test_gap_is_not_bridged():
@@ -145,6 +145,6 @@ def test_input_evidence_is_checked(bad):
 
 
 def test_short_returning_contour_is_unknown_not_execution_failure():
-    from genai_lab.style_redraw_finger_traces import _initial_direction
+    from genai_lab.core.style_redraw_finger_traces import _initial_direction
     assert _initial_direction(np.array([[4, 4], [5, 4], [4, 4], [5, 4], [4, 4]], float)) is None
     assert np.array_equal(_initial_direction(np.array([[4, 4], [5, 4], [4, 4], [5, 4], [6, 4]], float)), [2, 0])

@@ -22,9 +22,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from genai_lab.generator import generate_images
-from genai_lab.model import prepare_pipeline
-from genai_lab.result import (
+from genai_lab.core.generator import generate_images
+from genai_lab.core.model import prepare_pipeline
+from genai_lab.core.result import (
     create_new_run_directory,
     initial_result,
     load_existing_result,
@@ -130,9 +130,9 @@ def load_yaml(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise AppError("설정 파일의 최상위 값은 항목 묶음이어야 합니다.")
 
-    from genai_lab.local_paths import expand
-    data = expand(data)   # ${genai_cache} 같은 자리 표시 → 개발용 지역 설정 경로(genai_lab/local_paths.py)
-    from genai_lab.provenance import track_config
+    from genai_lab.infra.local_paths import expand
+    data = expand(data)   # ${genai_cache} 같은 자리 표시 → 개발용 지역 설정 경로(genai_lab/infra/local_paths.py)
+    from genai_lab.infra.provenance import track_config
     data = track_config(data, path=path)
     return data
 
@@ -347,7 +347,7 @@ def validate_config(config: dict[str, Any]) -> None:
     require_value(paths, "prompts_file", "paths")
     require_value(paths, "output_dir", "paths")
 
-    from genai_lab.native_pipeline_contract import (
+    from genai_lab.core.native_pipeline_contract import (
         NativePipelineConfigurationError,
         validate_native_pipeline_config,
     )

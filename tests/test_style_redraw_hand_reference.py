@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from genai_lab import style_redraw_worker as worker
-from genai_lab.free_generation import safety_observation
-from genai_lab.style_redraw_hand_reference import (
+from genai_lab.app.workers import style_redraw_worker as worker
+from genai_lab.core.free_generation import safety_observation
+from genai_lab.core.style_redraw_hand_reference import (
     FILENAME, reviewed_hand_reference, freeze_hand_reference, validate_hand_reference,
     attach_hand_reference_prompt, validate_prepared_hand_reference, generation_reference_paths)
-from genai_lab.style_redraw_pipeline import run_style_redraw, retry_rejected_candidate, REJECTION_INSTRUCTIONS
-from genai_lab.style_redraw_prompt import corrected_rejection_prompt
-from genai_lab.style_redraw_results import StyleRedrawResults
+from genai_lab.app.style_redraw_pipeline import run_style_redraw, retry_rejected_candidate, REJECTION_INSTRUCTIONS
+from genai_lab.core.style_redraw_prompt import corrected_rejection_prompt
+from genai_lab.core.style_redraw_results import StyleRedrawResults
 from test_style_redraw_pipeline import RUNTIME, fake_run
 from test_studio_product import product_window, start
 

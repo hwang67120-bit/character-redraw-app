@@ -48,9 +48,9 @@ def check_interpreter(python, code):
 
 
 def main(full_sha=False):
-    from genai_lab.qwen_accelerators import check_file
-    from genai_lab.qwen_pose_settings import QwenPoseSettings, validate_model_files
-    from genai_lab.studio_generation import StudioRuntime
+    from genai_lab.infra.qwen_accelerators import check_file
+    from genai_lab.core.qwen_pose_settings import QwenPoseSettings, validate_model_files
+    from genai_lab.app.studio_generation import StudioRuntime
     runtime = StudioRuntime.from_environment()
     settings = QwenPoseSettings.load(ROOT / "configs/qwen_edit_settings.json")
     rows = []

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_ownership import image_digest
-from genai_lab.style_redraw_hand_segmentation_links import (
+from genai_lab.core.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_hand_segmentation_links import (
     validate_prompt_points, compare_mask_and_links, measure_probe_support,
 )
 

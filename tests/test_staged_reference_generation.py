@@ -1,8 +1,8 @@
-from genai_lab.candidate_semantic_gate import (
+from genai_lab.core.candidate_semantic_gate import (
     CandidateSemanticGateSettings,
     evaluate_candidate_semantics,
 )
-from genai_lab.selected_garment_correction import (
+from genai_lab.core.selected_garment_correction import (
     resolve_selected_garment_correction,
 )
 
@@ -64,15 +64,15 @@ def test_staged_garment_settings_are_resolved():
 def test_garment_similarity_imports_the_actual_crop_function(monkeypatch):
     import numpy as np
     from PIL import Image
-    from genai_lab.selected_garment_correction import _similarity
-    monkeypatch.setattr('genai_lab.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
+    from genai_lab.core.selected_garment_correction import _similarity
+    monkeypatch.setattr('genai_lab.core.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
     with Image.new('RGB', (16, 16), 'blue') as image, Image.new('L', (16, 16), 255) as mask:
         assert _similarity(None, image, mask, np.array([1., 0.])) == 1.0
 
 
 def test_local_garment_prompt_adds_only_confirmed_topology_guidance():
-    from genai_lab.garment_topology import resolve_garment_topology
-    from genai_lab.selected_garment_correction import (
+    from genai_lab.core.garment_topology import resolve_garment_topology
+    from genai_lab.core.selected_garment_correction import (
         build_garment_refinement_prompt,
     )
 
@@ -99,9 +99,9 @@ def test_selected_garment_correction_uses_soft_mask_without_hard_paste(
     from types import SimpleNamespace
     import numpy as np
     from PIL import Image
-    from genai_lab.output_coordinate_control import OutputProtectionAnalysis
-    from genai_lab.reference_regions import ReferenceRegions
-    from genai_lab.selected_garment_correction import correct_selected_garment
+    from genai_lab.core.output_coordinate_control import OutputProtectionAnalysis
+    from genai_lab.core.reference_regions import ReferenceRegions
+    from genai_lab.core.selected_garment_correction import correct_selected_garment
 
     size = (64, 64)
     generated = Image.new("RGB", size, "white")
@@ -160,27 +160,27 @@ def test_selected_garment_correction_uses_soft_mask_without_hard_paste(
         set_ip_adapter_scale=lambda scale: captured.setdefault("scale", scale)
     )
     monkeypatch.setattr(
-        "genai_lab.reference_regions.load_reference_regions", load_regions)
+        "genai_lab.core.reference_regions.load_reference_regions", load_regions)
     monkeypatch.setattr(
-        "genai_lab.output_coordinate_control.analyze_output_protection_masks",
+        "genai_lab.core.output_coordinate_control.analyze_output_protection_masks",
         protection,
     )
     monkeypatch.setattr(
-        "genai_lab.selected_garment_correction.run_isolated_inpaint", isolated)
+        "genai_lab.core.selected_garment_correction.run_isolated_inpaint", isolated)
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._inpaint_pipeline_from",
+        "genai_lab.core.part_error_correction._inpaint_pipeline_from",
         lambda pipeline: fake_inpaint,
     )
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._restore_generation_scales",
+        "genai_lab.core.part_error_correction._restore_generation_scales",
         lambda *args: {"status": "restored"},
     )
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda *args: np.array([1.0, 0.0]),
     )
     monkeypatch.setattr(
-        "genai_lab.selected_garment_correction._similarity",
+        "genai_lab.core.selected_garment_correction._similarity",
         lambda *args: 0.75,
     )
 
@@ -253,7 +253,7 @@ def test_selected_garment_correction_uses_soft_mask_without_hard_paste(
 
 def test_invalid_saved_output_regions_are_redetected(monkeypatch, tmp_path):
     from PIL import Image
-    from genai_lab.selected_garment_correction import _load_or_redetect_regions
+    from genai_lab.core.selected_garment_correction import _load_or_redetect_regions
 
     image = Image.new("RGB", (32, 48), "white")
     sentinel = object()
@@ -267,10 +267,10 @@ def test_invalid_saved_output_regions_are_redetected(monkeypatch, tmp_path):
         return sentinel
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.load_reference_regions", reject_saved
+        "genai_lab.core.reference_regions.load_reference_regions", reject_saved
     )
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions", redetect
+        "genai_lab.core.reference_regions.analyze_reference_regions", redetect
     )
     report = {}
     try:

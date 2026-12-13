@@ -6,21 +6,21 @@ import json
 import pytest
 from PIL import Image, ImageDraw
 
-from genai_lab.onepass_input_settings import (
+from genai_lab.core.onepass_input_settings import (
     OnePassInputSettings, InputPolicies, PoseCheckSettings, PoseNormalizationSettings,
 )
-from genai_lab.onepass_pose import (
+from genai_lab.core.onepass_pose import (
     Finding, PoseObservation, PoseInputError, assess_pose, apply_input_policy, joints_from_records,
     normalize_pose_image, prepare_onepass_control, prepare_onepass_pose,
 )
-from genai_lab.onepass_character import (
+from genai_lab.core.onepass_character import (
     HeadDetection, prepare_c6_crop, prepare_manual_face_crop, measure_slimness,
     select_character_tags, select_pose_tags,
 )
-from genai_lab.onepass_input_backends import (
+from genai_lab.core.onepass_input_backends import (
     InputBackendUnavailable, DwPoseInputBackend, HeadInputBackend, WdInputTagger, ForegroundInputBackend,
 )
-from genai_lab.pose_estimation import PoseJointCoordinateCandidate as Joint
+from genai_lab.core.pose_estimation import PoseJointCoordinateCandidate as Joint
 
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures/onepass_input_e2e.json').read_text(encoding='utf-8'))
 
@@ -452,8 +452,8 @@ def test_normalized_zero_joints_is_reviewable_k2():
 
 
 def test_other_control_estimation_error_propagates_unchanged(monkeypatch):
-    import genai_lab.onepass_pose as module
-    from genai_lab.pose_estimation import PoseReferenceEstimationError
+    import genai_lab.core.onepass_pose as module
+    from genai_lab.core.pose_estimation import PoseReferenceEstimationError
     failure = PoseReferenceEstimationError('실행 실패: 출력 없음')
 
     def failed(*args):
@@ -472,7 +472,7 @@ def test_other_control_estimation_error_propagates_unchanged(monkeypatch):
 
 
 def test_normalization_failure_keeps_original_evidence_only_even_with_warn_policy():
-    from genai_lab.onepass_pose import summarize_hands
+    from genai_lab.core.onepass_pose import summarize_hands
     hands = summarize_hands((.3,) * 21, (.2,) * 21)
 
     def estimate(image):
@@ -496,7 +496,7 @@ def test_normalization_failure_keeps_original_evidence_only_even_with_warn_polic
 
 
 def test_display_evidence_does_not_change_control_or_decision():
-    from genai_lab.onepass_pose import summarize_hands
+    from genai_lab.core.onepass_pose import summarize_hands
     first_hands = summarize_hands((.29,) * 20 + (.3,), (.9,) * 21)
     second_hands = summarize_hands((.8,) * 21, (.1,) * 21)
 
@@ -530,7 +530,7 @@ def test_display_evidence_does_not_change_control_or_decision():
 @pytest.mark.parametrize('x,y,hint', [(1, 100, 'out_of_frame_likely'), (-4, 100, 'out_of_frame_likely'),
                                    (50, 209, 'out_of_frame_likely'), (50, 100, 'low_confidence')])
 def test_k2_display_hint_uses_original_coordinates_only(x, y, hint):
-    from genai_lab.onepass_pose import missing_joint_hints
+    from genai_lab.core.onepass_pose import missing_joint_hints
     original = change(standard_joints(), 'left_ankle', x=x, y=y, confidence_score=.1, detected=False)
     normalized = change(standard_joints(), 'left_ankle', x=50, y=100, confidence_score=.1, detected=False)
     facts = assess_pose(normalized, 1, {'looking_at_viewer': 1})
@@ -574,7 +574,7 @@ def test_dwpose_hand_scores_from_selected_person_are_display_only():
 
 
 def test_qwen_control_is_before_reversal_and_existing_control_unchanged():
-    from genai_lab.onepass_pose import prepare_qwen_control
+    from genai_lab.core.onepass_pose import prepare_qwen_control
     import numpy as np
     source = Image.new('RGB', (736, 1232), (12, 70, 190))
     qwen = prepare_qwen_control(source, standard_joints())

@@ -4,14 +4,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.reference_order import (
+from genai_lab.core.reference_order import (
     adapter_references,
     adapter_references_for_stage,
     adapter_reference_names,
 )
-from genai_lab.scene_reference import PartReference
-from genai_lab.visual_reference import VisualInputs, configure_visual_condition
-from genai_lab.reference_experiment_approval import approve_reference_experiment, require_reference_experiment_approval
+from genai_lab.core.scene_reference import PartReference
+from genai_lab.core.visual_reference import VisualInputs, configure_visual_condition
+from genai_lab.core.reference_experiment_approval import approve_reference_experiment, require_reference_experiment_approval
 
 
 def mask(x):
@@ -154,7 +154,7 @@ def test_hair_reference_change_after_approval_requires_review(inputs):
 def test_changed_transmission_order_requires_new_approval(inputs, monkeypatch):
     approve_reference_experiment(inputs)
     original = adapter_references(inputs)
-    monkeypatch.setattr("genai_lab.reference_order.adapter_references",
+    monkeypatch.setattr("genai_lab.core.reference_order.adapter_references",
                         lambda *args: tuple(reversed(original)))
     with pytest.raises(ValueError, match="승인 이후"):
         require_reference_experiment_approval(inputs)
@@ -166,5 +166,5 @@ def test_scene_specific_order_is_not_changed_by_this_experiment(inputs, monkeypa
         PartReference("garment", inputs.garment, inputs.garment_mask, .45),
         inputs.extra_references[0]])
     borrowed = SimpleNamespace(scene_condition=scene)
-    monkeypatch.setattr("genai_lab.scene_generation.reference_scales", lambda *a: [.7, .45, .31])
+    monkeypatch.setattr("genai_lab.core.scene_generation.reference_scales", lambda *a: [.7, .45, .31])
     assert adapter_reference_names(borrowed) == ["identity", "garment", "tail"]

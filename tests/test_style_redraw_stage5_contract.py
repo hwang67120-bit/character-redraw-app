@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import numpy as np
 from PIL import Image
-from genai_lab.style_redraw_quality import build_contract, garment_instruction_words
-from genai_lab.style_redraw_flux import colour_match
-from genai_lab.style_redraw_prompt import compact_flux_prompt
+from genai_lab.core.style_redraw_quality import build_contract, garment_instruction_words
+from genai_lab.core.style_redraw_flux import colour_match
+from genai_lab.core.style_redraw_prompt import compact_flux_prompt
 
 
 def outfit_fixture():
@@ -35,7 +35,7 @@ def test_contract_preserves_all_visible_details_and_excludes_unseen_legs():
 
 
 def test_actual_prepare_writes_same_garment_contract_as_prompt():
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
     scores, kinds = outfit_fixture()
 
     class Tagger:
@@ -57,10 +57,10 @@ def test_actual_prepare_writes_same_garment_contract_as_prompt():
         image.save(directory / "garment.png")
         image.save(directory / "character.png")
         masks = {key: np.zeros((32, 32), bool) for key in ("skin", "hair", "upper", "lower")}
-        with patch("genai_lab.clothing_analysis.WdTagSession", Tagger), \
+        with patch("genai_lab.core.clothing_analysis.WdTagSession", Tagger), \
              patch.object(worker, "person_and_parts", return_value=({}, masks)), \
-             patch("genai_lab.character_features.extract_features", return_value={}), \
-             patch("genai_lab.identity_autofix.kinds_table", return_value=kinds), \
+             patch("genai_lab.core.character_features.extract_features", return_value={}), \
+             patch("genai_lab.core.identity_autofix.kinds_table", return_value=kinds), \
              patch.object(worker, "count_hands", return_value=[2]), \
              patch.object(worker, "support_warnings", return_value=[]), \
              patch.object(worker, "prompt_delivery", return_value=dict(state="ready", token_count=400, limit=512, truncated=False)):
@@ -110,7 +110,7 @@ def test_insufficient_statistics_does_not_fall_back_to_contaminated_mask():
 
 
 def test_face_sample_excludes_tail_hair_and_mouth():
-    from genai_lab.style_redraw_worker import face_colour_sample
+    from genai_lab.app.workers.style_redraw_worker import face_colour_sample
     skin = np.ones((40, 40), bool)
     face = np.zeros_like(skin)
     face[:20] = True
@@ -123,7 +123,7 @@ def test_face_sample_excludes_tail_hair_and_mouth():
 
 
 def test_app_colour_route_and_old_prepare_fallback():
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
     source, result, masks, sample = colour_fixture()
     masks["hair"] = np.zeros_like(sample)
     with TemporaryDirectory() as temp:
@@ -139,7 +139,7 @@ def test_app_colour_route_and_old_prepare_fallback():
 
 def test_saved_statistics_rejects_changed_source_and_tampering():
     import pytest
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
     source, _, masks, sample = colour_fixture()
     with TemporaryDirectory() as temp:
         d = Path(temp)

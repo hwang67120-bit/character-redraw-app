@@ -4,13 +4,13 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.garment_lineart import (
+from genai_lab.core.garment_lineart import (
     GarmentLineartError,
     GarmentLineartSettings,
     approve_garment_lineart_review,
     create_garment_lineart_review,
 )
-from genai_lab.garment_warp_review import GarmentWarpApprovedInput
+from genai_lab.core.garment_warp_review import GarmentWarpApprovedInput
 
 
 def _approved_warp(size: tuple[int, int] = (48, 48)) -> GarmentWarpApprovedInput:

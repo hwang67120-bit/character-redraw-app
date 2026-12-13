@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from genai_lab.garment_fragment_board import build_fragment_board, candidate_patches, select_patches
+from genai_lab.experiments.garment_fragment_board import build_fragment_board, candidate_patches, select_patches
 
 SKIN = (205, 143, 79)       # 사진 마네킹 황갈색(G03에서 잰 값 근처)
 

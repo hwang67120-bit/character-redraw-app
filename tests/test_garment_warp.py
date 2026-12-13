@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.garment_warp import (
+from genai_lab.core.garment_warp import (
     GarmentTpsWarpError,
     GarmentTpsWarpRequest,
     warp_garment_rgba_tps,

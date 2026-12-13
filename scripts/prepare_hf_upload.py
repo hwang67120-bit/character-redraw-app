@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from genai_lab.model_download_manifest import public_marker, safe_relative
-from genai_lab.model_home import LAYOUT
-from genai_lab.flux_model_format import require_mode
+from genai_lab.app.model_download_manifest import public_marker, safe_relative
+from genai_lab.infra.model_home import LAYOUT
+from genai_lab.infra.flux_model_format import require_mode
 
 
 def sha256(path):

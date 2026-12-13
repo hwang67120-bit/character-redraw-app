@@ -3,7 +3,7 @@ import pytest
 import torch
 from PIL import Image
 
-from genai_lab.generated_image_integrity import (
+from genai_lab.core.generated_image_integrity import (
     GeneratedImageIntegritySettings,
     GeneratedOutputIntegrityError,
     analyze_generated_image_integrity,

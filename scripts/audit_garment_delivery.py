@@ -9,9 +9,9 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from genai_lab.studio_garment_warnings import garment_warnings, contains_term
-from genai_lab.onepass_garment_vocabulary import uncovered_parts
-from genai_lab.onepass_prompt import plan_prompt_chunks
+from genai_lab.core.studio_garment_warnings import garment_warnings, contains_term
+from genai_lab.core.onepass_garment_vocabulary import uncovered_parts
+from genai_lab.core.onepass_prompt import plan_prompt_chunks
 
 RUNS = (
     'c3b8d1dfff3c499191f63b73e3225e7d', '6086444053af43b3858e6f7619a9f68d',
@@ -129,7 +129,7 @@ def main():
             parser.error('실행 폴더 이름만 지정해야 합니다.')
 
     args.output.mkdir(parents=True, exist_ok=False)
-    from genai_lab.onepass_prompt_tokenizers import load_onepass_tokenizers
+    from genai_lab.core.onepass_prompt_tokenizers import load_onepass_tokenizers
     started = time.perf_counter()
     tokenizers = load_onepass_tokenizers()
     runs = [audit_run(ROOT / 'outputs/studio-runs' / name, tokenizers) for name in args.runs]

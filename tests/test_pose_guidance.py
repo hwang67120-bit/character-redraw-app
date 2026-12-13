@@ -10,12 +10,12 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab import pose_guidance as pg
+from genai_lab.core import pose_guidance as pg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_free_generation import features, fake_models, settings  # noqa: E402,F401
-from genai_lab import free_generation_pipeline as pipeline  # noqa: E402
-from genai_lab.qwen_pose_worker import validate_request  # noqa: E402
+from genai_lab.app import free_generation_pipeline as pipeline  # noqa: E402
+from genai_lab.app.workers.qwen_pose_worker import validate_request  # noqa: E402
 
 
 def standing_joints(scale=1.0):

@@ -96,8 +96,8 @@ def substantive_evidence(new_npz, dev_npz, canvas, work):
     """배열이 다를 때: 보호 영역(머리·얼굴·장식)과 부위별 차이 수치 + 겹쳐 본 그림(초록 둘 다, 빨강 개발에만, 파랑 후보에만)."""
     import numpy as np
     from PIL import Image
-    from genai_lab.outfit_edit import HEAD_ACCESSORIES, HEAD_KEEP
-    from genai_lab.outfit_edit_worker import FACE_PARTS
+    from genai_lab.core.outfit_edit import HEAD_ACCESSORIES, HEAD_KEEP
+    from genai_lab.app.workers.outfit_edit_worker import FACE_PARTS
     new, dev = np.load(new_npz), np.load(dev_npz)
     shared = sorted(set(new.files) & set(dev.files))
 
@@ -156,8 +156,8 @@ def refusal_site(log_path):
 
 def p4(out, home, repo, dry):
     os.environ["GENAI_MODEL_HOME"] = str(home)
-    from genai_lab.outfit_edit_pipeline import segment_canvas
-    from genai_lab.studio_generation import StudioRuntime
+    from genai_lab.app.outfit_edit_pipeline import segment_canvas
+    from genai_lab.app.studio_generation import StudioRuntime
     runtime = StudioRuntime.from_environment()
     candidate = Path(os.environ["GENAI_APP_HOME"])
     report = dict(stage="p4", dry=dry, executable=sys.executable, analysis_python=str(runtime.analysis_python),
@@ -277,13 +277,13 @@ def p4_verdict(rows, dry):
 
 
 def p5(out, cases_path, dry):
-    from genai_lab.child_env import isolate_hf_credentials
+    from genai_lab.infra.child_env import isolate_hf_credentials
     isolate_hf_credentials()
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
-    from genai_lab import model_setup
-    from genai_lab.app_home import app_home
-    from genai_lab.scene_composer import compose_scene
+    from genai_lab.app import model_setup
+    from genai_lab.infra.app_home import app_home
+    from genai_lab.core.scene_composer import compose_scene
     decision, value = model_setup.startup_decision(quick_check=None, packaged=app_home() is not None)
     report = dict(
         stage="p5", dry=dry, executable=sys.executable, decision=decision, decision_value=str(value), cases={}
@@ -297,10 +297,10 @@ def p5(out, cases_path, dry):
     import product_flow_run as flow                  # 배포 후보 안의 사용자 화면 실행기(요청 34와 같은 것)
     window = gui_main.open_studio(value)
     app.processEvents()
-    from genai_lab import model_check
-    from genai_lab.qwen_pose_settings import QwenPoseSettings
+    from genai_lab.core import model_check
+    from genai_lab.core.qwen_pose_settings import QwenPoseSettings
     runtime = window.studio.runtime if hasattr(window.studio, "runtime") else None
-    from genai_lab.studio_generation import StudioRuntime
+    from genai_lab.app.studio_generation import StudioRuntime
     runtime = runtime or StudioRuntime.from_environment()
     settings = QwenPoseSettings.load(runtime.qwen_settings)
     report["runtime"] = dict(analysis_python=str(runtime.analysis_python), pose_python=str(runtime.pose_python),

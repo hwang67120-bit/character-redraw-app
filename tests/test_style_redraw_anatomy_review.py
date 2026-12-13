@@ -1,7 +1,7 @@
 """판정 설명의 과신·원근 오판을 막는 CPU 회귀. 실제 손가락 형상 분류 시험은 아니다."""
 import copy
 import pytest
-from genai_lab.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy, anatomy_review_evidence
+from genai_lab.core.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy, anatomy_review_evidence
 
 
 def evidence(issues=()):
@@ -89,7 +89,7 @@ def test_missing_count_cannot_trigger_anatomy_repair(count):
 def test_ui_explains_projection_uncertainty_without_quality_approval(tmp_path):
     import json
     from PIL import Image
-    from genai_lab.style_redraw_results import StyleRedrawResults
+    from genai_lab.core.style_redraw_results import StyleRedrawResults
 
     record = attach_arm_evidence(assess_hands(2), evidence(["collapsed_arm_chain"]))
     path = tmp_path / "result-seed42.png"

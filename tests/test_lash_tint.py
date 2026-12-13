@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from genai_lab import lash_tint as lt
-from genai_lab import style_redraw_worker as worker
+from genai_lab.core import lash_tint as lt
+from genai_lab.app.workers import style_redraw_worker as worker
 
 SKIN, WHITE, IRIS, HAIR, BLACK = (232, 200, 182), (242, 242, 244), (120, 80, 200), (120, 150, 215), (14, 13, 16)
 VIOLET = [97, 89, 136]                    # 원본 속눈썹 색(예: #615988)

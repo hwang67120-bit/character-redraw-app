@@ -3,7 +3,7 @@ def item(**kw):
 
 
 def test_conflicts_are_recorded_but_classification_keeps_confirmed_items_as_conditions():
-    from genai_lab.feature_selection import select_features
+    from genai_lab.core.feature_selection import select_features
     features = dict(items=dict(
         hair_length=item(value="long_hair"), hair_style=dict(state="unknown"),
         hair_color=item(tags=["blue_hair"], palette=[dict(fraction=0.6, lab=[50, 4, -22]), dict(fraction=0.4, lab=[40, 4, -19])]),
@@ -21,7 +21,7 @@ def test_conflicts_are_recorded_but_classification_keeps_confirmed_items_as_cond
 
 
 def test_multi_colour_hair_is_not_a_conflict_when_one_cluster_matches():
-    from genai_lab.feature_selection import color_conflicts
+    from genai_lab.core.feature_selection import color_conflicts
     dreads = dict(palette=[dict(fraction=0.5, lab=[85, 1, 2]), dict(fraction=0.5, lab=[15, 1, 1])])     # 흰 드레드 + 검은 뿌리
     assert color_conflicts("hair_color", ["white_hair", "black_hair"], dreads) == []
     grey = dict(palette=[dict(fraction=1.0, lab=[60, 1, 1])])

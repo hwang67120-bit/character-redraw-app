@@ -3,10 +3,10 @@ from dataclasses import FrozenInstanceError
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.part_detection_candidates import detect_part_candidates
-from genai_lab.part_cross_review import PartCrossReviewer
-from genai_lab.part_candidate_policy import OverlapProposalPolicy
-from genai_lab.reference_conditions import plan_source_regions
+from genai_lab.core.part_detection_candidates import detect_part_candidates
+from genai_lab.core.part_cross_review import PartCrossReviewer
+from genai_lab.core.part_candidate_policy import OverlapProposalPolicy
+from genai_lab.core.reference_conditions import plan_source_regions
 
 
 class Backend:

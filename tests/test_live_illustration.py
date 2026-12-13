@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from genai_lab.live_illustration import constants as C
-from genai_lab.live_illustration.eyes import evaluate, match_lid_tone, seam_blend
-from genai_lab.live_illustration.prepare import output_scale, plan_crop
-from genai_lab.live_illustration.render import blink_starts, is_closed, loop_seconds
+from genai_lab.app.live_illustration import constants as C
+from genai_lab.app.live_illustration.eyes import evaluate, match_lid_tone, seam_blend
+from genai_lab.app.live_illustration.prepare import output_scale, plan_crop
+from genai_lab.app.live_illustration.render import blink_starts, is_closed, loop_seconds
 
 
 @pytest.mark.parametrize("asked, got", [(3, 5), (5, 5), (7, 5), (8, 10), (10, 10), (15, 15)])
@@ -111,8 +111,8 @@ def fake_stages(monkeypatch, tmp_path, *, fail_stage=None, write_video=True, nee
     """작업 프로세스 대신 단계별 결과 파일만 쓴다. render는 실제 render.py처럼 파일 '이름'만 기록한다."""
     import json
     from pathlib import Path
-    from genai_lab.live_illustration import pipeline
-    from genai_lab import style_redraw_pipeline
+    from genai_lab.app.live_illustration import pipeline
+    from genai_lab.app import style_redraw_pipeline
     monkeypatch.setattr(pipeline, "build_request", lambda image, runtime, seconds, weight: dict(
         image=str(image), seconds=seconds, style_lora_weight=weight, analysis_python="python"))
     ran = []
@@ -188,7 +188,7 @@ def test_command_line_exit_code_tells_success_from_failure(tmp_path, monkeypatch
 
 def test_blink_is_off_by_default_and_can_be_turned_back_on(tmp_path, monkeypatch):
     """11/13 사용자 결정: 감은 눈을 붙이면 눈 주위에 밝은 경계선이 보여 깜빡임을 기본에서 뺐다. 코드는 남아 있어 설정 하나로 다시 켠다."""
-    from genai_lab.live_illustration import constants as C
+    from genai_lab.app.live_illustration import constants as C
     assert C.CLOSED_EYES is False
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     pipeline, ran = fake_stages(monkeypatch, tmp_path)
@@ -201,7 +201,7 @@ def test_blink_is_off_by_default_and_can_be_turned_back_on(tmp_path, monkeypatch
 
 
 def test_needs_review_only_comes_from_the_closed_eye_check(tmp_path, monkeypatch):
-    from genai_lab.live_illustration import constants as C
+    from genai_lab.app.live_illustration import constants as C
     pipeline, _ = fake_stages(monkeypatch, tmp_path, needs_review=True)
     assert pipeline.run_live_illustration(tmp_path / "saved.png", tmp_path / "off")["state"] == "done"     # 끈 상태에서는 검사 자체가 없다
     monkeypatch.setattr(C, "CLOSED_EYES", True)
@@ -211,9 +211,9 @@ def test_needs_review_only_comes_from_the_closed_eye_check(tmp_path, monkeypatch
 
 def test_build_request_needs_flux_only_with_blink(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from genai_lab import style_redraw_pipeline
-    from genai_lab.live_illustration import constants as C
-    from genai_lab.live_illustration import pipeline
+    from genai_lab.app import style_redraw_pipeline
+    from genai_lab.app.live_illustration import constants as C
+    from genai_lab.app.live_illustration import pipeline
     present = {
         key: tmp_path / key
         for key in ("model_cache", "head_semantic_repo", "head_semantic_checkpoint", "pose_python", "pose_models")
@@ -232,7 +232,7 @@ def test_build_request_needs_flux_only_with_blink(tmp_path, monkeypatch):
 
 
 def test_render_ignores_a_leftover_closed_eye_picture_when_blink_is_off():
-    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "live_illustration" / "render.py").read_text(
+    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "app" / "live_illustration" / "render.py").read_text(
         encoding="utf-8"
     )
     assert "use_closed = C.CLOSED_EYES and closed_path.exists()" in source and "if use_closed else None" in source

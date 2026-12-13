@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.selected_garment_correction import _diagnostic_inputs
+from genai_lab.core.selected_garment_correction import _diagnostic_inputs
 
 
 def assets():

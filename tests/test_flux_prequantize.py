@@ -108,11 +108,11 @@ def test_loading_a_broken_saved_copy_stops_before_any_model_is_read(tmp_path, mo
 
 def test_settings_match_the_app():
     """앱과 값이 다르면 비교가 무의미하다 — 앱 상수와 맞는지 본다."""
-    from genai_lab import style_redraw_flux as flux
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.core import style_redraw_flux as flux
+    from genai_lab.app.workers import style_redraw_worker as worker
     assert tool["MEMORY_CAP_GIB"] == worker.MEMORY_CAP_GIB and tuple(tool["OUTPUT_SIZE"]) == tuple(flux.OUTPUT_SIZE)
     assert tool["STEPS"] == flux.STEPS and tool["GUIDANCE"] == flux.GUIDANCE and tool["MAX_SEQUENCE_LENGTH"] == flux.MAX_SEQUENCE_LENGTH
-    source = (ROOT / "genai_lab" / "style_redraw_worker.py").read_text(encoding="utf-8")
+    source = (ROOT / "genai_lab" / "app" / "workers" / "style_redraw_worker.py").read_text(encoding="utf-8")
     for text in ('"load_in_4bit": True', '"bnb_4bit_quant_type": "nf4"', '"bnb_4bit_use_double_quant": True',
                  '"bnb_4bit_compute_dtype": torch.bfloat16', 'components_to_quantize=["transformer", "text_encoder"]'):
         assert text in source, text
@@ -311,5 +311,5 @@ def test_compare_runs_never_passes_an_incomplete_pair(tmp_path):
 
 
 def test_app_seeds_match_the_app():
-    from genai_lab import style_redraw_flux as flux
+    from genai_lab.core import style_redraw_flux as flux
     assert tuple(tool["APP_SEEDS"]) == tuple(flux.SEEDS) == (42, 43, 44)

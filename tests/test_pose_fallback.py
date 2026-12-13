@@ -4,11 +4,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import pytest
 
-from genai_lab.pose_estimation import (
+from genai_lab.core.pose_estimation import (
     PoseEstimationApprovedInput,
     PoseJointCoordinateCandidate,
 )
-from genai_lab.pose_fallback import (
+from genai_lab.core.pose_fallback import (
     PoseFallbackError,
     PoseFallbackSettings,
     evaluate_pose_quality,

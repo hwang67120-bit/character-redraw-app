@@ -3,7 +3,7 @@ import logging
 
 import pytest
 
-from genai_lab.run_log import create_generation_run_log
+from genai_lab.infra.run_log import create_generation_run_log
 
 
 def test_generation_logs_are_unique_and_close_is_explicit(tmp_path: Path) -> None:

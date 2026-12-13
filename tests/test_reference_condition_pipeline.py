@@ -2,13 +2,13 @@ from dataclasses import dataclass
 
 from PIL import Image
 
-from genai_lab.clothing_reference_generation import prepare_design_reference_request
-from genai_lab.generated_condition_audit import build_generated_condition_audit
-from genai_lab.part_color_descriptions import PartColorDescription
-from genai_lab.reference_condition_snapshot import build_reference_condition_snapshot
-from genai_lab.sdxl_long_prompt import plan_phrase_chunks
-from genai_lab.visual_reference import VisualInputs
-from genai_lab.request import CharacterFramingType
+from genai_lab.core.clothing_reference_generation import prepare_design_reference_request
+from genai_lab.core.generated_condition_audit import build_generated_condition_audit
+from genai_lab.core.part_color_descriptions import PartColorDescription
+from genai_lab.core.reference_condition_snapshot import build_reference_condition_snapshot
+from genai_lab.core.sdxl_long_prompt import plan_phrase_chunks
+from genai_lab.core.visual_reference import VisualInputs
+from genai_lab.core.request import CharacterFramingType
 
 
 class Tokenizer:

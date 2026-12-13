@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from genai_lab.reference_step_schedule import (
+from genai_lab.core.reference_step_schedule import (
     build_reference_scale_schedule,
     effective_denoising_steps,
 )

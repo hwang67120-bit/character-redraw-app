@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab import chest_flatten as cf
+from genai_lab.experiments import chest_flatten as cf
 
 W, H = 1024, 1360
 

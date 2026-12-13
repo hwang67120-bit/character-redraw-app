@@ -69,8 +69,8 @@ class FakePipe:
 
 
 def run_worker(tmp_path, monkeypatch, negative, distilled=False):
-    from genai_lab import flux_prompt_delivery
-    from genai_lab import style_redraw_worker as w
+    from genai_lab.core import flux_prompt_delivery
+    from genai_lab.app.workers import style_redraw_worker as w
     (tmp_path / "request.json").write_text(json.dumps(dict(flux_model="x")), encoding="utf-8")
     (tmp_path / "prepare.json").write_text(json.dumps(dict(prompt="p")), encoding="utf-8")
     pipe = FakePipe()

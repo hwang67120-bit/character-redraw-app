@@ -8,11 +8,11 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPlainTextEdit, QCheckBox, QPushButton, QFileDialog
 from PySide6.QtCore import QPoint, QSettings
-from genai_lab import studio_background as bg
-from genai_lab import studio_controller as ui
-from genai_lab import studio_generation as service
-from genai_lab.studio_garment_warnings import GarmentWarningSettings, garment_warnings
-from genai_lab.onepass_prompt_settings import NEGATIVE_TEMPLATE
+from genai_lab.app import studio_background as bg
+from genai_lab.ui import studio_controller as ui
+from genai_lab.app import studio_generation as service
+from genai_lab.core.studio_garment_warnings import GarmentWarningSettings, garment_warnings
+from genai_lab.core.onepass_prompt_settings import NEGATIVE_TEMPLATE
 from gui_main import GenAILabWindow
 from test_studio_generation import batch_at, analysis_at, request_at, Backend, wait_for
 
@@ -284,7 +284,7 @@ def test_generate_button_releases_backend_before_cpu_background_and_records_warn
     monkeypatch.setattr(ui, "confirm_inputs", lambda *a: (
         "male", ("pants", "skirt", "side-tie panties"), ui.AppearanceOverrides()))
     from test_studio_generation import Tokens
-    from genai_lab.onepass_generation import generate_onepass_request
+    from genai_lab.app.studio_generation import generate_onepass_request
     build = service.build_request
 
     def build_cpu(a, tags, gender, **kw):

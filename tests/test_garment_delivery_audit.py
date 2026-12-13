@@ -4,7 +4,7 @@ import json
 from types import SimpleNamespace
 import pytest
 from scripts.audit_garment_delivery import check_prompt_delivery, generation_records, audit_run
-from genai_lab.onepass_prompt import plan_prompt_chunks
+from genai_lab.core.onepass_prompt import plan_prompt_chunks
 
 
 class Tokenizer:

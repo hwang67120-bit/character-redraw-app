@@ -7,12 +7,12 @@ import json
 import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
-from genai_lab import studio_head_paste as service
-from genai_lab import studio_head_paste_gui as gui
-from genai_lab.studio_generation import StudioRuntime, StudioResults
-from genai_lab.onepass_generation import OnePassCancelled
-from genai_lab.proportion_inputs import sha
-from genai_lab.qwen_record_io import write_json
+from genai_lab.app import studio_head_paste as service
+from genai_lab.ui import studio_head_paste_gui as gui
+from genai_lab.app.studio_generation import StudioRuntime, StudioResults
+from genai_lab.core.onepass_generation import OnePassCancelled
+from genai_lab.core.proportion_inputs import sha
+from genai_lab.core.qwen_record_io import write_json
 from gui_main import GenAILabWindow
 from test_studio_proportion import two_pass_batch
 from test_studio_generation import wait_for, batch_at
@@ -215,7 +215,7 @@ def test_normal_generation_does_not_expose_head_feature(tmp_path):
 
 @pytest.mark.parametrize("layout", ["common/modules", "modules"])
 def test_semantic_tool_matches_existing_cache_layout(tmp_path, layout):
-    from genai_lab.head_paste_semantics import semantic_source_file
+    from genai_lab.core.head_paste_semantics import semantic_source_file
     source = tmp_path / layout / "semanticsam.py"
     source.parent.mkdir(parents=True)
     source.write_bytes(b"")
@@ -223,6 +223,6 @@ def test_semantic_tool_matches_existing_cache_layout(tmp_path, layout):
 
 
 def test_missing_semantic_tool_fails_without_download(tmp_path):
-    from genai_lab.head_paste_semantics import semantic_source_file
+    from genai_lab.core.head_paste_semantics import semantic_source_file
     with pytest.raises(ValueError, match="로컬"):
         semantic_source_file(tmp_path)

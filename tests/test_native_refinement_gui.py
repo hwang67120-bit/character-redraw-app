@@ -9,9 +9,9 @@ from PIL import Image
 from PySide6.QtWidgets import QApplication, QDialog
 
 import gui_main
-from genai_lab import legacy_gui_workflow
-from genai_lab.external_candidate import load_external_character_candidate
-from genai_lab.visual_reference import CandidateBatch
+from genai_lab.ui import legacy_gui_workflow
+from genai_lab.core.external_candidate import load_external_character_candidate
+from genai_lab.core.visual_reference import CandidateBatch
 from gui_main import GenAILabWindow
 
 

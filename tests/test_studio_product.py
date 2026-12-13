@@ -8,9 +8,9 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit
 
-from genai_lab import style_redraw_pipeline
-from genai_lab import studio_controller as ui, studio_free_generation as free_ui
-from genai_lab.style_redraw_results import StyleRedrawResults
+from genai_lab.app import style_redraw_pipeline
+from genai_lab.ui import studio_controller as ui, studio_free_generation as free_ui
+from genai_lab.core.style_redraw_results import StyleRedrawResults
 from test_studio_generation import wait_for
 
 
@@ -21,9 +21,9 @@ def product_window(monkeypatch, tmp_path):
     from gui_main import GenAILabWindow
     window = GenAILabWindow()
     window.studio.output_root = tmp_path / "runs"
-    from genai_lab import model_check
+    from genai_lab.core import model_check
     monkeypatch.setattr(model_check, "require_flux_models", lambda *a, **k: None)   # 모델 검사는 test_model_check에서
-    from genai_lab import garment_wearer
+    from genai_lab.core import garment_wearer
     monkeypatch.setattr(garment_wearer, "check_garment_file", lambda *a, **k: [])    # 진짜 태그 분석기를 뒤에서 돌리지 않음
     for name in ("confirm_outfit_edit", "confirm_inputs", "confirm_result"):
         monkeypatch.setattr(ui, name, lambda *a, **k: pytest.fail("사용자 화면은 확인 창을 띄우지 않는다"))
@@ -43,7 +43,7 @@ def fake_flux(calls, flags=None):
         directory = Path(directory)
         directory.mkdir(parents=True)
         files, rows = [], []
-        from genai_lab.style_redraw_flux import candidate_seeds
+        from genai_lab.core.style_redraw_flux import candidate_seeds
         for i, seed in enumerate(candidate_seeds(kw.get("candidate_count"))):
             path = directory / f"result-seed{seed}.png"
             Image.new("RGB", (8, 8), (seed, i, 0)).save(path)
@@ -142,7 +142,7 @@ def test_user_types_more_candidates(product_window, tmp_path, monkeypatch):
 def test_gender_choices_and_androgynous_writes_no_gender(product_window, tmp_path, monkeypatch):
     """원본 성별(11/25 사용자 "남성 중성 여성"): 목록에 글자가 보이게 별도 목록 창, 중성은 문장에 성별 없음(None)·다음에 미리 채움."""
     from PySide6.QtWidgets import QComboBox, QListView
-    from genai_lab import character_preferences as prefs
+    from genai_lab.core import character_preferences as prefs
     store = {}
     monkeypatch.setattr(
         prefs, "load_character_androgynous", lambda path, settings=None: store.get(("andro", str(path)), False)
@@ -383,7 +383,7 @@ def test_composed_weak_action_shows_a_caution_and_never_attaches_a_hand_referenc
     product_window, tmp_path, monkeypatch
 ):
     """인체 단계 종료(2026-11-10): 자동 장면이 가리키기면 후보 확인 알림만 띄운다. 손 참조는 사용자가 고를 때만 쓴다."""
-    from genai_lab import scene_composer
+    from genai_lab.core import scene_composer
     w = product_window
     book = next(
         s for s in map(scene_composer.compose_scene, range(500)) if s["parts"]["action"] == scene_composer.ACTIONS[12]
@@ -423,7 +423,7 @@ def test_typed_scene_with_a_removed_action_shows_a_note_but_still_starts(product
 def test_memory_note_appears_only_when_memory_looks_short_and_never_blocks(product_window, tmp_path, monkeypatch):
     """메모리 단계(2026-11-11): 예약 가능량이나 남은 RAM이 모자라 보이면 안내만 띄운다. 생성은 시작되고 시작 직전 상태가 기록된다."""
     from PySide6.QtWidgets import QLabel
-    from genai_lab import memory_check
+    from genai_lab.infra import memory_check
     w = product_window
     note = w.findChild(QLabel, "product_memory_note")
     card = w.studio.product.memory_card
@@ -486,10 +486,10 @@ def fake_live(calls, state="done", message=None):
 
 
 def run_live(w, monkeypatch, calls, **kwargs):
-    from genai_lab.live_illustration import pipeline
+    from genai_lab.app.live_illustration import pipeline
     monkeypatch.setattr(pipeline, "run_live_illustration", fake_live(calls, **kwargs))
     boxes = []
-    from genai_lab import studio_product
+    from genai_lab.ui import studio_product
     monkeypatch.setattr(studio_product.QMessageBox, "exec", lambda self: boxes.append(self.text()) or 0)
     w.studio.product.live_button.click()
     wait_for(QApplication.instance(), lambda: w.studio.task is None)
@@ -559,7 +559,7 @@ def test_live_illustration_failure_or_cancel_keeps_the_saved_picture_and_says_so
 
 def test_live_illustration_reads_the_same_model_folder_rule_as_generation():
     """감은 눈을 그리는 쪽도 저장본(미리 4비트) 폴더를 그대로 읽는다 — 앱 생성과 같은 규칙(코드 확인, 실제 읽기는 GPU 확인에서)."""
-    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "live_illustration" / "eyes.py").read_text(
+    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "app" / "live_illustration" / "eyes.py").read_text(
         encoding="utf-8"
     )
     body = source[source.index("def load_pipe(req):"):]
@@ -574,8 +574,9 @@ def test_live_illustration_reads_the_same_model_folder_rule_as_generation():
 def test_live_illustration_screen_finds_the_files_of_a_real_pipeline_outcome(product_window, tmp_path, monkeypatch):
     """코덱스 사전검토(11/11): 가짜 결과에 전체 경로를 넣은 시험은 경로 오류를 놓쳤다. 여기서는 실제 run_live_illustration을 돌리고
     작업 프로세스만 대신한다 — render가 파일 이름만 기록해도 화면의 미리보기와 저장이 파일을 찾아야 한다."""
-    from genai_lab import style_redraw_pipeline, studio_product
-    from genai_lab.live_illustration import pipeline
+    from genai_lab.app import style_redraw_pipeline
+    from genai_lab.ui import studio_product
+    from genai_lab.app.live_illustration import pipeline
     w = product_window
     flow = w.studio.product
     picture = saved_picture(w, tmp_path, monkeypatch)
@@ -654,9 +655,9 @@ def test_live_illustration_without_blink_needs_no_flux_check_and_says_it_is_quic
     product_window, tmp_path, monkeypatch
 ):
     """11/13: 깜빡임을 빼면 GPU 단계가 없다 — FLUX 모델 검사 없이 시작하고, 안내 시간도 짧다. 다시 켜면 검사를 한다."""
-    from genai_lab import model_check
-    from genai_lab.live_illustration import constants as live_constants
-    from genai_lab import studio_product
+    from genai_lab.core import model_check
+    from genai_lab.app.live_illustration import constants as live_constants
+    from genai_lab.ui import studio_product
     w = product_window
     flow = w.studio.product
     saved_picture(w, tmp_path, monkeypatch)
@@ -675,7 +676,7 @@ def test_live_illustration_without_blink_needs_no_flux_check_and_says_it_is_quic
 def test_body_selection_is_hidden_and_never_sent(product_window, tmp_path, monkeypatch):
     """체형 선택 칸은 사용자 화면에서 숨긴다(11/25 사용자 "숨기기"). 칸 값이 바뀌어 있어도 생성에는 미지정(None)으로 넘긴다."""
     from PySide6.QtWidgets import QComboBox
-    from genai_lab import studio_product
+    from genai_lab.ui import studio_product
     assert studio_product.BODY_BUILD_CHOICE_SHOWN is False
     w = product_window
     character = tmp_path / "body-source.png"
@@ -700,7 +701,7 @@ def test_body_selection_is_hidden_and_never_sent(product_window, tmp_path, monke
 
 def test_garment_wearer_note_appears_on_selection(product_window, tmp_path, monkeypatch):
     """의상을 고르는 즉시(백그라운드 검사) 캐릭터와 반대 성별 착용자일 때만 안내가 뜬다. 캐릭터가 바뀌면 다시 검사한다."""
-    from genai_lab import garment_wearer
+    from genai_lab.core import garment_wearer
     w = product_window
     male, female = tmp_path / "male.png", tmp_path / "female.png"
     worn, flat = tmp_path / "worn.png", tmp_path / "flat.png"
@@ -744,7 +745,7 @@ def test_garment_wearer_note_appears_on_selection(product_window, tmp_path, monk
 def test_gender_confirmation_prefills_saves_and_reaches_request(product_window, tmp_path, monkeypatch):
     """원본 성별 확인 칸: 저장값으로 미리 채우고, 고르면 저장하고, 생성 요청과 의상 경고 판단에 그 값을 쓴다."""
     from PySide6.QtWidgets import QComboBox
-    from genai_lab import character_preferences, garment_wearer
+    from genai_lab.core import character_preferences, garment_wearer
     w = product_window
     flow = w.studio.product
     a, b = tmp_path / "a.png", tmp_path / "b.png"

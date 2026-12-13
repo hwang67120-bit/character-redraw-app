@@ -5,10 +5,10 @@ from dataclasses import replace
 import numpy as np
 import pytest
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QComboBox, QLabel
-from genai_lab.skin_tone import (SkinToneChoice, replace_skin_tags, default_skin_choice, measure_cheeks,
+from genai_lab.core.skin_tone import (SkinToneChoice, replace_skin_tags, default_skin_choice, measure_cheeks,
     SkinRecommendationSettings, observe_skin_tone)
-from genai_lab.onepass_prompt import AppearanceOverrides
-from genai_lab.studio_skin_tone import skin_tone_field
+from genai_lab.core.onepass_prompt import AppearanceOverrides
+from genai_lab.ui.studio_skin_tone import skin_tone_field
 from test_studio_generation import analysis_at, request_at
 
 
@@ -79,7 +79,7 @@ def test_gui_hidden_without_tags_and_default_dark_despite_recommendation(tmp_pat
     assert not w.findChildren(QComboBox) and getter().value is None
     a['groups']['appearance'] += ['dark_skin']
     monkeypatch.setattr(
-        'genai_lab.studio_skin_tone.observe_skin_tone',
+        'genai_lab.ui.studio_skin_tone.observe_skin_tone',
         lambda *args:{'status': 'measured', 'rgb': [220, 150, 110], 'recommend_tan': True}
     )
     getter = skin_tone_field(layout, a, SkinRecommendationSettings())
@@ -93,7 +93,7 @@ def test_gui_hidden_without_tags_and_default_dark_despite_recommendation(tmp_pat
 
 def test_confirmed_choice_is_saved_per_character_and_preselected(tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
-    from genai_lab.character_preferences import load_character_skin_tone, save_character_skin_tone
+    from genai_lab.core.character_preferences import load_character_skin_tone, save_character_skin_tone
     a = analysis_at(tmp_path / 'inputs')
     a['groups']['appearance'] += ['dark_skin', 'dark-skinned_male']
     store = QSettings(str(tmp_path / 'test-only.ini'), QSettings.Format.IniFormat)
@@ -111,7 +111,7 @@ def test_confirmed_choice_is_saved_per_character_and_preselected(tmp_path, monke
 
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(
-        'genai_lab.studio_skin_tone.observe_skin_tone',
+        'genai_lab.ui.studio_skin_tone.observe_skin_tone',
         lambda *args:{'status': 'measured', 'rgb': [220, 150, 110], 'recommend_tan': False}
     )
     w = QWidget()
@@ -130,7 +130,7 @@ def test_confirmed_choice_is_saved_per_character_and_preselected(tmp_path, monke
 
 def test_saved_skin_tone_does_not_affect_characters_without_skin_tags(tmp_path):
     from PySide6.QtCore import QSettings
-    from genai_lab.character_preferences import save_character_skin_tone
+    from genai_lab.core.character_preferences import save_character_skin_tone
     a = analysis_at(tmp_path / 'inputs')
     save_character_skin_tone(a['source'], 'tan', QSettings(str(tmp_path / 'test-only.ini'), QSettings.Format.IniFormat))
     base = request_at(tmp_path, a)
@@ -198,13 +198,13 @@ def test_gui_shows_field_without_tags_only_for_measured_tan(tmp_path, monkeypatc
     a = analysis_at(tmp_path / 'inputs')
     store = QSettings(str(tmp_path / 'gui.ini'), QSettings.Format.IniFormat)
     monkeypatch.setattr(
-        'genai_lab.studio_skin_tone.observe_skin_tone', lambda *args:{**MEASURED, 'recommend_tan': False}
+        'genai_lab.ui.studio_skin_tone.observe_skin_tone', lambda *args:{**MEASURED, 'recommend_tan': False}
     )
     w = QWidget()
     layout = QVBoxLayout(w)
     getter = skin_tone_field(layout, a, SkinRecommendationSettings(), preferences=store)
     assert not w.findChildren(QComboBox) and getter().value is None
-    monkeypatch.setattr('genai_lab.studio_skin_tone.observe_skin_tone', lambda *args:dict(MEASURED))
+    monkeypatch.setattr('genai_lab.ui.studio_skin_tone.observe_skin_tone', lambda *args:dict(MEASURED))
     getter = skin_tone_field(layout, a, SkinRecommendationSettings(), preferences=store)
     combo = w.findChild(QComboBox, 'skin_tone_choice')
     assert combo.currentData() == 'unspecified'

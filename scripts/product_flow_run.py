@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-import genai_lab.studio_controller as controller  # noqa: E402
+import genai_lab.ui.studio_controller as controller  # noqa: E402
 
 OUT = None
 status = dict(state="running", started=time.strftime("%Y-%m-%d %H:%M:%S"), cases={})

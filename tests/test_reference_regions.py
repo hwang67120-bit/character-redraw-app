@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.reference_regions import (
+from genai_lab.core.reference_regions import (
     load_reference_regions, analyze_reference_regions, run_reference_process,
 )
 from scripts.body_comparison_runner import (
@@ -131,7 +131,7 @@ def test_reference_parent_calls_only_reference_runner_and_ignores_removal_settin
         seen.append(command)
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
-    monkeypatch.setattr("genai_lab.reference_regions.run_reference_process", run)
+    monkeypatch.setattr("genai_lab.core.reference_regions.run_reference_process", run)
     cfg = {"character_body_comparison": {
         "python_executable": sys.executable, "runner_path": __file__,
         "repository_path": str(tmp_path), "temporary_root": str(tmp_path),
@@ -163,7 +163,7 @@ def test_generated_output_analysis_enables_parser_foreground_fallback(
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.run_reference_process", run)
+        "genai_lab.core.reference_regions.run_reference_process", run)
     cfg = {"character_body_comparison": {
         "python_executable": sys.executable, "runner_path": __file__,
         "repository_path": str(tmp_path), "temporary_root": str(tmp_path),
@@ -197,7 +197,7 @@ def test_base_output_scope_ignores_target_garment_tags_and_allows_empty_garment(
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.run_reference_process", run)
+        "genai_lab.core.reference_regions.run_reference_process", run)
     cfg = {"character_body_comparison": {
         "python_executable": sys.executable, "runner_path": __file__,
         "repository_path": str(tmp_path), "temporary_root": str(tmp_path),
@@ -230,7 +230,7 @@ def test_final_output_scope_applies_target_garment_tags(tmp_path, monkeypatch):
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(
-        "genai_lab.reference_regions.run_reference_process", run)
+        "genai_lab.core.reference_regions.run_reference_process", run)
     cfg = {"character_body_comparison": {
         "python_executable": sys.executable, "runner_path": __file__,
         "repository_path": str(tmp_path), "temporary_root": str(tmp_path),
@@ -253,7 +253,7 @@ def test_final_output_scope_applies_target_garment_tags(tmp_path, monkeypatch):
 
 
 def test_cancel_prevents_process_start(tmp_path, monkeypatch):
-    monkeypatch.setattr("genai_lab.reference_regions.subprocess.Popen",
+    monkeypatch.setattr("genai_lab.core.reference_regions.subprocess.Popen",
                         lambda *a, **k: pytest.fail("취소 후 실행하면 안 됩니다."))
     with pytest.raises(InterruptedError):
         run_reference_process(["unused"], tmp_path, 10, lambda: True)

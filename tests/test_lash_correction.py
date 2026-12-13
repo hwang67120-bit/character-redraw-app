@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from genai_lab import lash_correction as lc
-from genai_lab import style_redraw_worker as worker
+from genai_lab.core import lash_correction as lc
+from genai_lab.app.workers import style_redraw_worker as worker
 
 SKIN, WHITE, IRIS, HAIR = (230, 200, 180), (240, 240, 240), (60, 90, 200), (110, 70, 40)
 EYES = ((60, 100), (200, 100))           # 왼쪽 위 모서리 (x, y), 눈 40×16

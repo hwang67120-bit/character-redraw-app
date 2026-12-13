@@ -1,7 +1,7 @@
 """색 공간 도우미 시험: Lab 왕복과 피부처럼 보이는 픽셀(모델 불필요)."""
 import numpy as np
 
-from genai_lab.style_reference_colors import lab_to_rgb, rgb_to_lab, skin_like
+from genai_lab.core.style_reference_colors import lab_to_rgb, rgb_to_lab, skin_like
 
 
 def test_lab_round_trip():

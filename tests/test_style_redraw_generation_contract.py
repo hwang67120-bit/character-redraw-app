@@ -1,5 +1,5 @@
 import unittest
-from genai_lab.style_redraw_generation_contract import build_original_pose_prompt, review_generation
+from genai_lab.core.style_redraw_generation_contract import build_original_pose_prompt, review_generation
 
 class GenerationContractTests(unittest.TestCase):
     def test_original_instruction_preserved_and_idempotent(self):

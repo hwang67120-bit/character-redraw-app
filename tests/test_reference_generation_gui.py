@@ -5,8 +5,8 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from gui_main import GenAILabWindow
-from genai_lab.workflow import GenerationWorkflowContext, GenerationWorkflowStage
-from genai_lab.clothing_reference_generation_review import ClothingReferenceGenerationDialog
+from genai_lab.app.workflow import GenerationWorkflowContext, GenerationWorkflowStage
+from genai_lab.ui.clothing_reference_generation_review import ClothingReferenceGenerationDialog
 
 
 def test_reference_result_goes_directly_to_review(monkeypatch):
@@ -57,8 +57,8 @@ def test_reference_dialog_resolution_strength_and_no_body_instruction():
 
 def test_character_tag_review_is_editable_and_does_not_auto_select_gender():
     from PIL import Image
-    from genai_lab.character_tag_review import CharacterTagReview
-    from genai_lab.clothing_reference import ClothingDesignTagCandidate
+    from genai_lab.ui.character_tag_review import CharacterTagReview
+    from genai_lab.core.clothing_reference import ClothingDesignTagCandidate
     app = QApplication.instance() or QApplication([])
     image = Image.new('RGB', (64, 96), 'white')
     result = SimpleNamespace(tag_candidates=tuple(ClothingDesignTagCandidate(tag, tag, .9)
@@ -153,7 +153,7 @@ def test_framing_changes_cannot_bypass_busy_or_missing_inputs(blocked):
 
 def test_legacy_mode_cannot_restore_category_selector_or_guess_a_category(monkeypatch):
     import gui_main
-    from genai_lab import legacy_gui_workflow
+    from genai_lab.ui import legacy_gui_workflow
     monkeypatch.setattr(gui_main, 'CLOTHING_REFERENCE_GENERATION_MODE', False)
     monkeypatch.setattr(legacy_gui_workflow, 'CLOTHING_REFERENCE_GENERATION_MODE', False)
     app = QApplication.instance() or QApplication([])
@@ -189,7 +189,7 @@ def test_visual_request_setup_reaches_worker_without_local_torch(monkeypatch, tm
     failures, started, cache_calls = [], [], []
     log = SimpleNamespace(write_stage=lambda *a: None, write_failure=lambda *a: failures.append(a),
                           close=lambda: None, file_path=tmp_path / 'run.log')
-    from genai_lab import legacy_gui_workflow
+    from genai_lab.ui import legacy_gui_workflow
     monkeypatch.setattr(legacy_gui_workflow, 'create_generation_run_log', lambda *a: log)
 
     def approve(dialog):
@@ -254,7 +254,7 @@ def test_visual_request_setup_reaches_worker_without_local_torch(monkeypatch, tm
 def test_gui_methods_do_not_shadow_global_torch():
     import ast
     import gui_main
-    from genai_lab import legacy_gui_dialogs, legacy_gui_workflow
+    from genai_lab.ui import legacy_gui_dialogs, legacy_gui_workflow
     local_bindings = []
     functions = [node for module in (gui_main, legacy_gui_dialogs, legacy_gui_workflow)
                  for node in ast.walk(ast.parse(Path(module.__file__).read_text(encoding='utf-8')))]
@@ -275,7 +275,7 @@ def test_gui_methods_do_not_shadow_global_torch():
 def test_prompt_approval_and_generation_use_same_garment_policy():
     """승인 빌더에서 생성 단계의 의상 정책 전달이 빠지는 회귀를 막는다."""
     import ast
-    from genai_lab import legacy_gui_workflow
+    from genai_lab.ui import legacy_gui_workflow
 
     tree = ast.parse(Path(legacy_gui_workflow.__file__).read_text(encoding='utf-8'))
     review_method = next(

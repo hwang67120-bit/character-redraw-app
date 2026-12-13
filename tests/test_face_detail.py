@@ -1,7 +1,7 @@
 """얼굴 다듬기(D-243): 자를 정사각형·붙이기(위상상관 맞춤, 크게 어긋나면 안 붙임). 모델 불필요."""
 import numpy as np
 
-from genai_lab.face_detail import MAX_SHIFT, paste, square
+from genai_lab.core.face_detail import MAX_SHIFT, paste, square
 
 
 def test_square_is_inside_the_picture():
@@ -68,7 +68,7 @@ def _pose_record(face_box, score=0.9):
 
 def test_face_points_box_reads_the_face_landmarks_of_a_pose_record():
     """인체 검사가 이미 재 둔 자세 추정 기록에서 얼굴 68점의 상자를 읽는다. 관찰 실패·점수 낮은 점은 믿지 않는다."""
-    from genai_lab.face_detail import face_points_box
+    from genai_lab.core.face_detail import face_points_box
     assert face_points_box(_pose_record([300, 400, 600, 700])) == [300.0, 400.0, 600.0, 700.0]
     assert face_points_box(_pose_record([300, 400, 600, 700], score=0.1)) is None        # 점수 낮음
     assert face_points_box(dict(state="unassessed", error="관절 검사 환경 경로가 없습니다.")) is None
@@ -77,7 +77,7 @@ def test_face_points_box_reads_the_face_landmarks_of_a_pose_record():
 
 def test_face_square_uses_face_points_and_falls_back_to_the_head_box():
     """얼굴만 좁게(12/03): 얼굴 점 상자 긴 변의 1.7배 정사각형(중심은 0.15배 위), 점을 못 쓰면 머리 상자 긴 변의 0.9배(중심은 0.14배 아래). 짝수 변, 그림 안."""
-    from genai_lab.face_detail import FACE_DROP, FACE_INNER, FACE_POINTS_LIFT, FACE_POINTS_SCALE, face_square
+    from genai_lab.core.face_detail import FACE_DROP, FACE_INNER, FACE_POINTS_LIFT, FACE_POINTS_SCALE, face_square
     box = [200, 100, 800, 700]
     left, top, side, source = face_square(box, 1024, 1360, [380, 380, 640, 620])
     assert source == "points" and side == int(FACE_POINTS_SCALE * 260) and side % 2 == 0
@@ -96,7 +96,7 @@ def test_face_square_uses_face_points_and_falls_back_to_the_head_box():
 
 def test_review_block_keeps_hands_and_unenlarged_faces_untouched():
     """검토 필요 후보(12/03): 붙이는 타원에 손이 걸치거나 확대가 없으면 다듬지 않는다."""
-    from genai_lab.face_detail import FACE_SIZE, review_block, touches
+    from genai_lab.core.face_detail import FACE_SIZE, review_block, touches
     crop = [300, 100, 400]                                   # 타원 가운데 (500, 300), 반지름 200
     assert review_block(crop, []) is None
     assert review_block(crop, [[100, 900, 200, 1000]]) is None           # 멀리 떨어진 손
@@ -109,7 +109,7 @@ def test_review_block_keeps_hands_and_unenlarged_faces_untouched():
 
 def test_detail_region_matches_the_crop_detail_face_uses(monkeypatch):
     """미리 잰 자리 = detail_face가 자르는 자리(같은 검출·같은 규칙). 머리가 없거나 너무 작으면 None."""
-    import genai_lab.face_detail as fd
+    import genai_lab.core.face_detail as fd
     rgb = np.zeros((1360, 1024, 3), np.uint8)
     monkeypatch.setattr(fd, "head_box", lambda image, cache: ([400, 200, 600, 420], 0.9))
     region = fd.detail_region(rgb, "cache")
@@ -132,8 +132,8 @@ def test_detail_region_matches_the_crop_detail_face_uses(monkeypatch):
 def test_detail_face_narrows_to_the_face_when_the_head_would_not_be_enlarged(monkeypatch):
     """머리 둘레로는 확대가 없으면 얼굴만 좁게 잘라 다듬고(12/03 사용자 '네, 연결'), 그 자리마저 1024 이상이면 다시 그리지 않는다
     ('네, 건너뜀') — 작은 얼굴은 전과 같이 머리 둘레를 다시 그린다."""
-    import genai_lab.face_detail as fd
-    import genai_lab.flux_img2img as img2img
+    import genai_lab.core.face_detail as fd
+    import genai_lab.core.flux_img2img as img2img
     rgb = np.random.default_rng(0).integers(0, 255, (1360, 1024, 3)).astype(np.uint8)      # 무늬가 있어야 붙일 때 자리 맞춤이 됨
     calls = []
 

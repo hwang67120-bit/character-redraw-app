@@ -22,7 +22,7 @@ def test_lists_are_fully_pinned_and_keep_the_observed_versions(env, required):
 
 
 def test_qwen_version_contract_matches_the_main_list():
-    from genai_lab.qwen_pose_settings import EXPECTED_VERSIONS
+    from genai_lab.core.qwen_pose_settings import EXPECTED_VERSIONS
     pins = check_product_packages.read_requirements(ROOT / "packaging/requirements-main.txt")
     assert all(pins[name] == version for name, version in EXPECTED_VERSIONS.items())
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from genai_lab import androgynous_batch as ab
+from genai_lab.experiments import androgynous_batch as ab
 
 
 def person(cx=512, sw=300, torso=420, top=400, elbow_out=0.6, wrist_y=None):
@@ -316,7 +316,7 @@ class AndrogynousBatchTests(unittest.TestCase):
             self.assertEqual(ab.result_names(folder, dict(redraw={"050-7": {}})), ["C", "patch", "redraw-050-7"])
 
     def test_original_character_prompt_is_seeded_and_complete(self):
-        from genai_lab import androgynous_originals as ao
+        from genai_lab.experiments import androgynous_originals as ao
         a, b = ao.character(5000), ao.character(5000)
         self.assertEqual(a, b)                                            # 같은 seed = 같은 조합
         self.assertNotEqual(ao.character(5000)["choices"], ao.character(5003)["choices"])

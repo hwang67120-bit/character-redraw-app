@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-import genai_lab.studio_controller as controller  # noqa: E402
-import genai_lab.studio_free_generation as free_ui  # noqa: E402
+import genai_lab.ui.studio_controller as controller  # noqa: E402
+import genai_lab.ui.studio_free_generation as free_ui  # noqa: E402
 
 OUT, CHARACTER, GARMENT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 FLOWS = sys.argv[4:] or ["edit", "free", "preview"]

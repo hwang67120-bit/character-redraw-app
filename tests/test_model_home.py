@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab import model_home
-from genai_lab.qwen_pose_settings import QwenPoseSettings
-from genai_lab.studio_generation import StudioRuntime
+from genai_lab.infra import model_home
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+from genai_lab.app.studio_generation import StudioRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
 

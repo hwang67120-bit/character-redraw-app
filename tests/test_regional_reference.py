@@ -3,10 +3,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.regional_reference import DetectedPart, prepare_extra_references, crop_reference
-from genai_lab.visual_reference import VisualInputs, configure_visual_condition, prepare_visual_inputs
-from genai_lab.reference_regions import ReferenceRegions
-from genai_lab.scene_generation import reference_scales
+from genai_lab.core.regional_reference import DetectedPart, prepare_extra_references, crop_reference
+from genai_lab.core.visual_reference import VisualInputs, configure_visual_condition, prepare_visual_inputs
+from genai_lab.core.reference_regions import ReferenceRegions
+from genai_lab.core.scene_generation import reference_scales
 
 
 def mask(box):
@@ -82,7 +82,7 @@ def test_optional_analyzer_results_reach_approval_inputs_and_are_closed(source_i
             "garment": value.garment_mask.copy(), "foreground": Image.new("L", value.source.size, 255),
         }, {})
 
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions", regions)
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions", regions)
     calls = []
 
     class Analyzer:
@@ -106,7 +106,7 @@ def test_optional_analyzer_results_reach_approval_inputs_and_are_closed(source_i
 
 
 def test_unimplemented_garment_detail_mode_stops_before_analysis(source_inputs, monkeypatch, tmp_path):
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions",
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions",
                         lambda *a, **k: pytest.fail("미구현 모드에서 분석을 시작하면 안 됩니다."))
     with pytest.raises(ValueError, match="아직 연결되지"):
         prepare_visual_inputs(source_inputs.source, source_inputs.garment,
@@ -115,8 +115,8 @@ def test_unimplemented_garment_detail_mode_stops_before_analysis(source_inputs, 
 
 def test_input_review_shows_palette_without_auto_approval(source_inputs):
     from PySide6.QtWidgets import QApplication, QLabel
-    from genai_lab.part_color_analysis import analyze_part_colors
-    from genai_lab.visual_reference_review import VisualInputReview
+    from genai_lab.core.part_color_analysis import analyze_part_colors
+    from genai_lab.ui.visual_reference_review import VisualInputReview
     app = QApplication.instance() or QApplication([])
     source_inputs.color_evidence = {"hair": analyze_part_colors(source_inputs.source, source_inputs.identity_mask)}
     source_inputs.analysis_record = {"additional_parts_status": "analyzer_not_connected"}
@@ -132,7 +132,7 @@ def test_input_review_shows_palette_without_auto_approval(source_inputs):
 
 def test_default_detector_preview_reaches_ui_without_unverified_condition(source_inputs, tmp_path, monkeypatch):
     value = source_inputs
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions",
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *a, **k: ReferenceRegions({
             "identity": value.identity_mask.copy(), "hair": value.identity_mask.copy(),
             "face": Image.new("L", value.source.size),
@@ -153,7 +153,7 @@ def test_default_detector_preview_reaches_ui_without_unverified_condition(source
             calls.append("closed")
 
     monkeypatch.setattr(
-        "genai_lab.extra_parts_analysis.create_extra_parts_analyzer", lambda config, **kwargs: Detector()
+        "genai_lab.core.extra_parts_analysis.create_extra_parts_analyzer", lambda config, **kwargs: Detector()
     )
     result = prepare_visual_inputs(value.source, value.garment, {}, tmp_path)
     try:
@@ -162,7 +162,7 @@ def test_default_detector_preview_reaches_ui_without_unverified_condition(source
         assert "tail" in result.color_evidence
         assert result.analysis_record["additional_parts_status"] == "detected_not_conditioned"
         from PySide6.QtWidgets import QApplication, QLabel, QScrollArea
-        from genai_lab.visual_reference_review import VisualInputReview
+        from genai_lab.ui.visual_reference_review import VisualInputReview
         app = QApplication.instance() or QApplication([])
         dialog = VisualInputReview(result)
         try:
@@ -180,7 +180,7 @@ def test_source_region_experiment_encodes_four_rgb_references(source_inputs, tmp
     value = source_inputs
     value.source.paste("blue", (0, 40, 10, 80))
     value.source.paste("purple", (20, 0, 25, 5))
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions",
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *a, **k: ReferenceRegions({
             "identity": value.identity_mask.copy(), "hair": value.identity_mask.copy(),
             "face": Image.new("L", value.source.size),
@@ -212,7 +212,7 @@ def test_source_region_experiment_encodes_four_rgb_references(source_inputs, tmp
         def close(self):
             pass
 
-    monkeypatch.setattr("genai_lab.extra_parts_analysis.create_extra_parts_analyzer", lambda *a, **k: Detector())
+    monkeypatch.setattr("genai_lab.core.extra_parts_analysis.create_extra_parts_analyzer", lambda *a, **k: Detector())
     config = {"reference_analysis": {"part_detection": {"conditioning_mode": "source_regions_experiment"}}}
     result = prepare_visual_inputs(value.source, value.garment, config, tmp_path)
     try:
@@ -223,7 +223,7 @@ def test_source_region_experiment_encodes_four_rgb_references(source_inputs, tmp
         pipe = SimpleNamespace(_execution_device="cpu",
             set_ip_adapter_scale=lambda scales: seen.update(scales=scales),
             prepare_ip_adapter_image_embeds=lambda **kw: seen.update(images=kw["ip_adapter_image"]) or ["encoded"])
-        from genai_lab.reference_experiment_approval import approve_reference_experiment
+        from genai_lab.core.reference_experiment_approval import approve_reference_experiment
         approve_reference_experiment(result)
         condition = configure_visual_condition(pipe, result)
         assert seen["scales"] == pytest.approx(.4625)
@@ -238,16 +238,16 @@ def test_source_region_experiment_encodes_four_rgb_references(source_inputs, tmp
 
 
 def test_partial_overlap_filter_to_encoder_and_review(source_inputs, tmp_path, monkeypatch):
-    from genai_lab.extra_parts_analysis import EarTailAnalyzer
+    from genai_lab.core.extra_parts_analysis import EarTailAnalyzer
     from PySide6.QtWidgets import QApplication, QLabel
-    from genai_lab.visual_reference_review import VisualInputReview
+    from genai_lab.ui.visual_reference_review import VisualInputReview
     value = source_inputs
     value.source.paste("blue", (0, 40, 10, 80))
     value.source.paste("purple", (20, 0, 25, 5))
 
     # 꼬리 30%가 의상 마스크에 잘못 포함된 경우를 재현한다.
     value.garment_mask.paste(255, (0, 40, 3, 80))
-    monkeypatch.setattr("genai_lab.reference_regions.analyze_reference_regions",
+    monkeypatch.setattr("genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *a, **k: ReferenceRegions({
             "identity": value.identity_mask.copy(), "hair": value.identity_mask.copy(),
             "face": Image.new("L", value.source.size),
@@ -276,7 +276,7 @@ def test_partial_overlap_filter_to_encoder_and_review(source_inputs, tmp_path, m
             self.closed = True
 
     backend = Backend()
-    monkeypatch.setattr("genai_lab.extra_parts_analysis.create_extra_parts_analyzer",
+    monkeypatch.setattr("genai_lab.core.extra_parts_analysis.create_extra_parts_analyzer",
         lambda config, **kwargs: EarTailAnalyzer(backend, debug_dir=tmp_path, **kwargs))
     config = {
         "clothing_reference_generation": {
@@ -313,7 +313,7 @@ def test_partial_overlap_filter_to_encoder_and_review(source_inputs, tmp_path, m
         pipe = SimpleNamespace(_execution_device="cpu",
             set_ip_adapter_scale=lambda scales: seen.update(scales=scales),
             prepare_ip_adapter_image_embeds=lambda **kw: seen.update(images=kw["ip_adapter_image"]) or ["encoded"])
-        from genai_lab.reference_experiment_approval import approve_reference_experiment
+        from genai_lab.core.reference_experiment_approval import approve_reference_experiment
         approve_reference_experiment(result)
         condition = configure_visual_condition(pipe, result)
         assert seen["images"][0][2] is result.extra_references[1].rgb
@@ -335,7 +335,7 @@ def test_source_region_experiment_continues_without_optional_parts(
         source_inputs, tmp_path, monkeypatch):
     value = source_inputs
     monkeypatch.setattr(
-        "genai_lab.reference_regions.analyze_reference_regions",
+        "genai_lab.core.reference_regions.analyze_reference_regions",
         lambda *a, **k: ReferenceRegions({
             "identity": value.identity_mask.copy(),
             "hair": value.identity_mask.copy(),

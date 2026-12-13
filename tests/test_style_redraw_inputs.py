@@ -1,7 +1,7 @@
 """모드 B 준비 도우미(style_redraw_inputs: 얼굴 상자·특징 문장) 시험. 모델·GPU·네트워크 불필요."""
 import unittest
 
-from genai_lab.style_redraw_inputs import StyleRedrawInputError, face_box, garment_words, trait_rows
+from genai_lab.core.style_redraw_inputs import StyleRedrawInputError, face_box, garment_words, trait_rows
 
 
 def features(eye=None, skin_l=None, length=None, colours=None, styles=None):

@@ -5,10 +5,10 @@ import torch
 from PIL import Image, ImageDraw
 from test_style_redraw_repair_canvas import pipeline, fixtures, invoke
 from test_style_redraw_structure_reference import owner_for
-from genai_lab.style_redraw_local_repair import (
+from genai_lab.core.style_redraw_local_repair import (
     create_shared_inpaint, encode_repair_canvas, restore_outside_mask, draw_shared_inpaint,
 )
-from genai_lab.style_redraw_joint_hands import build_joint_hand_masks
+from genai_lab.core.style_redraw_joint_hands import build_joint_hand_masks
 
 POLICY = "neutral_joint_region_v1"
 
@@ -111,7 +111,7 @@ def test_invalid_policy_or_region_fails_before_encoding(bad):
 
 
 def test_draw_adapter_delivers_separate_initialization_evidence(monkeypatch):
-    import genai_lab.flux_prompt_delivery as delivery
+    import genai_lab.core.flux_prompt_delivery as delivery
     monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda:0)
     monkeypatch.setattr(delivery, "build_flux_condition", lambda p, text:({"prompt_embeds": torch.zeros(1, 3, 8)}, {}))
     image, mask = fixtures((112, 128))

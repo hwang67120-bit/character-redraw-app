@@ -7,8 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from genai_lab import flux_model_format as fmt
-from genai_lab import model_check, model_home
+from genai_lab.infra import flux_model_format as fmt
+from genai_lab.core import model_check
+from genai_lab.infra import model_home
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,7 +68,7 @@ def test_detect_mode_and_require_mode(tmp_path):
 
 
 def test_request_paths_pick_the_saved_copy_from_the_model_home(tmp_path, monkeypatch):
-    from genai_lab.style_redraw_pipeline import request_paths
+    from genai_lab.app.style_redraw_pipeline import request_paths
     runtime = SimpleNamespace(
         model_cache=tmp_path / "hf", head_semantic_repo=tmp_path / "repo", head_semantic_checkpoint=tmp_path / "ckpt"
     )
@@ -134,13 +135,13 @@ def test_installed_manifest_describes_the_verified_saved_copy():
     assert sum(row["size"] for row in files.values()) == manifest["total_bytes"] and 4.0 < manifest["total_bytes"] / 2**30 < 5.0
     original = json.loads((ROOT / "configs" / "flux_model_files.json").read_text(encoding="utf-8"))
     assert manifest["style_lora"] == original["style_lora"] and manifest["revision"] == original["revision"]
-    from genai_lab import model_setup
+    from genai_lab.app import model_setup
     assert set(model_setup.manifest_fingerprint()) == {"model_home_files", "flux_model_files", "flux_nf4_model_files"}
 
 
 def test_worker_reads_each_format_its_own_way_and_refuses_a_mismatch():
     """작업 프로세스의 읽기 분기(코드 확인 — 실제 읽기는 GPU 확인에서): 저장본은 양자화 설정 없이, 원본은 지금처럼."""
-    source = (ROOT / "genai_lab" / "style_redraw_worker.py").read_text(encoding="utf-8")
+    source = (ROOT / "genai_lab" / "app" / "workers" / "style_redraw_worker.py").read_text(encoding="utf-8")
     body = source[source.index("def load_flux_pipeline("):]  # 모델 읽기는 load_flux_pipeline(리팩터링 1단계), 그 뒤에 generate_flux
     check = body.index('require_mode(req["flux_model"], model_format)')
     saved_branch = body.index('if model_format == "prequantized":')

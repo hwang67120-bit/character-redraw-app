@@ -81,8 +81,8 @@ def test_face_reference_output_is_loaded_by_parent(tmp_path, monkeypatch):
     from pathlib import Path
     from types import SimpleNamespace
     from PIL import ImageDraw
-    from genai_lab.body_comparison import CharacterBodyComparisonSettings, execute_character_body_comparison
-    from genai_lab.target_masks import approve_target_masks
+    from genai_lab.core.body_comparison import CharacterBodyComparisonSettings, execute_character_body_comparison
+    from genai_lab.core.target_masks import approve_target_masks
     source = Image.new('RGB', (256, 256), 'white')
     blank = Image.new('L', source.size)
     approved = approve_target_masks(source, blank, blank, use_automatic_base=True, layered_priority=True)
@@ -107,7 +107,7 @@ def test_face_reference_output_is_loaded_by_parent(tmp_path, monkeypatch):
             model_ids=['mock'], elapsed_seconds=.2)), encoding='utf-8')
         return SimpleNamespace(returncode=0, stdout='', stderr='')
 
-    monkeypatch.setattr('genai_lab.body_comparison.subprocess.run', run)
+    monkeypatch.setattr('genai_lab.core.body_comparison.subprocess.run', run)
     settings = CharacterBodyComparisonSettings(Path(sys.executable), tmp_path, Path(__file__),
         tmp_path, tmp_path, 256, 256, 60, face_reference_enabled=True)
     result = execute_character_body_comparison(source, 'overall', settings, approved_target_masks=approved)

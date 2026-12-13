@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from genai_lab.pose_reference import (
+from genai_lab.core.pose_reference import (
     PoseReferenceSettings,
     PoseReferenceValidationError,
     approve_pose_reference_candidate,

@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from genai_lab.child_env import child_environment, hf_token_path, isolate_hf_credentials
+from genai_lab.infra.child_env import child_environment, hf_token_path, isolate_hf_credentials
 
 
 def test_isolation_moves_the_token_path_to_app_data_and_drops_token_variables():

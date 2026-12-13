@@ -1,10 +1,10 @@
 """긴 머리 경로(L1): 짧은 머리 경로 불변, 수염·배경·위치·생성 긴 머리 유지·측정을 GPU 없이 확인한다."""
 import numpy as np
 import pytest
-from genai_lab import head_paste_rules as rules
-from genai_lab.head_paste_rules import (TAGS, paste_canvas, paste_profile, prepare_original, shift_head,
+from genai_lab.core import head_paste_rules as rules
+from genai_lab.core.head_paste_rules import (TAGS, paste_canvas, paste_profile, prepare_original, shift_head,
     continuing_hair, figure_measurements, background_measure, rule_name)
-from genai_lab.studio_generation import long_hair_notice
+from genai_lab.app.studio_generation import long_hair_notice
 from test_head_paste_rules import sample_parts
 
 
@@ -166,7 +166,7 @@ class SquareSegmenter:
 
 
 def test_figure_hair_restores_original_coordinates_and_parses_source_once():
-    from genai_lab import head_paste_worker as worker
+    from genai_lab.app.workers import head_paste_worker as worker
     worker.FIGURE_PARTS.clear()
     rgb = np.full((1232, 736, 3), 255, np.uint8)
     rgb[100:300, 50:150] = 0
@@ -182,7 +182,7 @@ def test_figure_hair_restores_original_coordinates_and_parses_source_once():
 
 
 def test_long_hair_summary_only_for_long_rule():
-    from genai_lab.head_paste_worker import long_hair_summary
+    from genai_lab.app.workers.head_paste_worker import long_hair_summary
     assert long_hair_summary(dict(skin_dE=1.0)) is None
     summary = long_hair_summary(dict(rule="G3+H2+L1", shift_px=[3, 0], hair={}, figure={"hair_iou": 0.5}))
     assert summary["shift_px"] == [3, 0] and summary["figure"] == {"hair_iou": 0.5}
@@ -198,7 +198,7 @@ def two_eye_parts(centers, size=(60, 80)):
 
 
 def test_alignment_recovers_rotation_and_scale_from_two_eyes():
-    from genai_lab.head_paste_rules import align_long_hair
+    from genai_lab.core.head_paste_rules import align_long_hair
     original = two_eye_parts([(400, 500), (600, 500)])
     angle = np.radians(8)
     mid = np.array([512.0, 520.0])
@@ -213,7 +213,7 @@ def test_alignment_recovers_rotation_and_scale_from_two_eyes():
 
 
 def test_rotation_beyond_limit_skips():
-    from genai_lab.head_paste_rules import align_long_hair
+    from genai_lab.core.head_paste_rules import align_long_hair
     original = two_eye_parts([(400, 500), (600, 500)])
     generated = two_eye_parts([(420, 440), (590, 560)])  # 약 35도
     H = np.zeros((1024, 1024), bool)
@@ -222,7 +222,7 @@ def test_rotation_beyond_limit_skips():
 
 
 def test_bangs_may_cover_part_of_generated_eye_but_not_most():
-    from genai_lab.head_paste_rules import uncover_eyes
+    from genai_lab.core.head_paste_rules import uncover_eyes
     feat = np.zeros((1024, 1024), bool)
     feat[400:460, 250:330] = True   # 왼쪽 눈 4800px
     feat[400:460, 650:730] = True   # 오른쪽 눈

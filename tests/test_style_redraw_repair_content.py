@@ -1,5 +1,5 @@
 from PIL import Image, ImageDraw
-from genai_lab.style_redraw_repair_content import review_hand_repair_content
+from genai_lab.core.style_redraw_repair_content import review_hand_repair_content
 def fixtures():
     im = Image.new("RGB", (100, 100))
     mask = Image.new("L", im.size)

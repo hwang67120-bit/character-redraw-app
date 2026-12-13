@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 
-from genai_lab.hair_mask_refinement import (
+from genai_lab.core.hair_mask_refinement import (
     HairMaskRefinementSettings,
     refine_hair_mask,
 )

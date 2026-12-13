@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab import belly_redraw as br
+from genai_lab.experiments import belly_redraw as br
 
 W, H = 1024, 1360
 

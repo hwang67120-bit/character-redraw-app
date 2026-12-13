@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab.clothing_reference import (
+from genai_lab.core.clothing_reference import (
     ClothingCombinedMaskCandidate,
     ClothingDetectionSettings,
     ClothingPixelExtractionSettings,

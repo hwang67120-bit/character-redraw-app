@@ -15,11 +15,11 @@ if str(ROOT) not in sys.path:
 from scripts.head_contour_trial_inputs import (
     DESIGN, BASE_SHAS, CONTOUR_SHA, canonical, preflight, read, require, sha, verify_download,
 )
-from genai_lab.onepass_generation import (
+from genai_lab.core.onepass_generation import (
     DiffusersOnePassBackend, OnePassGenerationError, check_pipeline_support,
     encode_prompt_plan, generate_onepass_image, pipeline_callback_kwargs,
 )
-from genai_lab.onepass_generation_settings import scheduler_config
+from genai_lab.core.onepass_generation_settings import scheduler_config
 
 OFFLOAD = "text_encoder->text_encoder_2->image_encoder->adapter->unet->vae"
 STRENGTHS = [1.2, .9]

@@ -8,16 +8,16 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.approved_reference_run import ApprovedReferenceRun, canonical
-from genai_lab.generation_replay import (
+from genai_lab.core.approved_reference_run import ApprovedReferenceRun, canonical
+from genai_lab.app.generation_replay import (
     load_generation_replay_bundle,
     save_generation_replay_bundle,
 )
-from genai_lab.request import (
+from genai_lab.core.request import (
     CharacterFramingType,
     CharacterGenerationRequest,
 )
-from genai_lab.visual_reference import VisualInputs
+from genai_lab.core.visual_reference import VisualInputs
 
 
 def make_request(reference):
@@ -77,7 +77,7 @@ def test_generation_replay_round_trip_preserves_images_and_approval(
     directory = save_generation_replay_bundle(
         inputs, config, request, tmp_path)
     monkeypatch.setattr(
-        "genai_lab.approved_reference_run.require_reference_run",
+        "genai_lab.core.approved_reference_run.require_reference_run",
         lambda loaded, loaded_config, loaded_request: approval,
     )
     loaded, loaded_config, loaded_request, loaded_approval = (
@@ -107,7 +107,7 @@ def test_generation_replay_round_trip_preserves_images_and_approval(
 
 
 def test_restore_approved_inputs_does_not_create_new_approval(tmp_path):
-    from genai_lab.generation_orchestrator import (
+    from genai_lab.app.generation_orchestrator import (
         GenerationOrchestrator,
         GenerationPhase,
     )
@@ -164,7 +164,7 @@ def test_generation_replay_rejects_changed_artifact(tmp_path, monkeypatch):
 
 
 def test_json_safe_preserves_analysis_keys_reserved_only_for_config():
-    from genai_lab.generation_replay import _json_safe
+    from genai_lab.app.generation_replay import _json_safe
 
     record = {
         "part_color_descriptions": [{"part_name": "animal_ears"}],

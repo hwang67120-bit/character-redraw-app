@@ -1,4 +1,4 @@
-from genai_lab.ear_contract import (
+from genai_lab.core.ear_contract import (
     ANIMAL_EARS,
     HUMAN_EARS,
     build_source_ear_contract,

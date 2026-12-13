@@ -3,8 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 import numpy as np
-from genai_lab.head_paste_rules import TAGS
-from genai_lab.qwen_record_io import write_json
+from genai_lab.core.head_paste_rules import TAGS
+from genai_lab.core.qwen_record_io import write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("run_proportion_finishing", ROOT / "scripts/run_proportion_finishing.py")

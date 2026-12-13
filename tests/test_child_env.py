@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab.child_env import child_environment
+from genai_lab.infra.child_env import child_environment
 
 PARENT = {"SystemRoot": "C:\\Windows", "PATH": "C:\\Windows\\System32", "TEMP": "C:\\Temp", "APPDATA": "C:\\Profiles\\u\\AppData\\Roaming",
           "COMSPEC": "C:\\Windows\\system32\\cmd.exe", "NUMBER_OF_PROCESSORS": "16",
@@ -52,5 +52,5 @@ def test_a_real_child_python_starts_with_the_explicit_environment(tmp_path):
     ("qwen_pose_edit.py", "env = child_environment()", 1),                                           # Qwen 작업 프로세스
 ])
 def test_product_launchers_use_the_explicit_environment(module, needle, count):
-    source = (Path(__file__).resolve().parents[1] / "genai_lab" / module).read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parents[1] / "genai_lab" / "app" / module).read_text(encoding="utf-8")
     assert source.count(needle) == count and "env = dict(os.environ" not in source

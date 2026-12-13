@@ -6,14 +6,14 @@ import sys
 from types import SimpleNamespace
 import pytest
 from PIL import Image
-from genai_lab import finishing_backend as backend_module
-from genai_lab.finishing_backend import FinishingBackend
-from genai_lab.finishing_reference import checked_reference, observe_face_reference
-from genai_lab.studio_generation import StudioRuntime
-from genai_lab import studio_finishing as finishing
-from genai_lab.onepass_generation import OnePassGenerationError
-from genai_lab.proportion_inputs import sha, json_value
-from genai_lab.qwen_record_io import write_json
+from genai_lab.core import finishing_backend as backend_module
+from genai_lab.core.finishing_backend import FinishingBackend
+from genai_lab.core.finishing_reference import checked_reference, observe_face_reference
+from genai_lab.app.studio_generation import StudioRuntime
+from genai_lab.app import studio_finishing as finishing
+from genai_lab.core.onepass_generation import OnePassGenerationError
+from genai_lab.core.proportion_inputs import sha, json_value
+from genai_lab.core.qwen_record_io import write_json
 from test_studio_finishing import batch_at, Backend
 from test_onepass_generation import prompt
 from scripts import verify_finishing_face_reference as runner
@@ -158,7 +158,7 @@ def fake_backend(reference, *, wrong_scale=False):
             calls["removed"] += 1
 
     import torch
-    from genai_lab.finishing_memory import FaceEmbeddingCache, embedding_record
+    from genai_lab.core.finishing_memory import FaceEmbeddingCache, embedding_record
 
     class UNet(torch.nn.Module):
         def __init__(self):
@@ -344,7 +344,7 @@ def test_replay_runs_only_finishing_and_records_original_quality_setting(tmp_pat
     monkeypatch.setattr(runner, "prepare_backgrounds", lambda *a, **k:events.append("background"))
     monkeypatch.setattr(runner, "read_finishing", lambda _: {"status": "completed"})
     monkeypatch.setattr(runner, "read_background", lambda _: {"status": "completed"})
-    import genai_lab.onepass_generation as generation
+    import genai_lab.core.onepass_generation as generation
     monkeypatch.setattr(generation, "generate_onepass_request", lambda *a, **k:pytest.fail("새로 생성하면 안 됨"))
     state = runner.run_replay(report, tmp_path / "out", runtime)
     assert events == ["finish", "background"] and state["status"] == "completed"

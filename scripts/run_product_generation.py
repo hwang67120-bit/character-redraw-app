@@ -15,10 +15,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from genai_lab.generation_orchestrator import GenerationOrchestrator
-from genai_lab.generation_replay import load_generation_replay_bundle
-from genai_lab.model import prepare_pipeline
-from genai_lab.run_log import create_generation_run_log
+from genai_lab.app.generation_orchestrator import GenerationOrchestrator
+from genai_lab.app.generation_replay import load_generation_replay_bundle
+from genai_lab.core.model import prepare_pipeline
+from genai_lab.infra.run_log import create_generation_run_log
 from run import (
     check_environment,
     configure_console_encoding,

@@ -20,9 +20,9 @@ ROLES = {
              "diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus"],
 }
 REPO_MODULES = {
-    "gui": ["genai_lab.studio_product", "genai_lab.free_generation_pipeline", "genai_lab.outfit_edit_pipeline"],
+    "gui": ["genai_lab.ui.studio_product", "genai_lab.app.free_generation_pipeline", "genai_lab.app.outfit_edit_pipeline"],
     "pose": [],
-    "qwen": ["genai_lab.qwen_pose_worker"],
+    "qwen": ["genai_lab.app.workers.qwen_pose_worker"],
 }
 
 
@@ -65,7 +65,7 @@ def main():
 
     if role == "qwen":
         try:
-            from genai_lab.qwen_pose_settings import check_runtime_versions
+            from genai_lab.core.qwen_pose_settings import check_runtime_versions
             record["qwen_version_contract"] = dict(ok=True, versions=check_runtime_versions())
         except Exception as error:  # noqa: BLE001
             record["qwen_version_contract"] = dict(ok=False, error=str(error)[:300])

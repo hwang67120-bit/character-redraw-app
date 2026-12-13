@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab.qwen_pose_settings import OFFLOAD_ARGS, TRIAL_OFFLOADS, QwenPoseSettings
+from genai_lab.core.qwen_pose_settings import OFFLOAD_ARGS, TRIAL_OFFLOADS, QwenPoseSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,7 +22,7 @@ def test_product_settings_stay_on_the_current_offload_with_the_same_arguments():
 
     assert OFFLOAD_ARGS["group_block1"] == dict(num_blocks_per_group=1)        # 지금 제품과 같은 인자(겹치기 없음)
     assert set(TRIAL_OFFLOADS) == set(OFFLOAD_ARGS) - {"group_block1"}
-    source = (ROOT / "genai_lab" / "qwen_pose_worker.py").read_text(encoding="utf-8")
+    source = (ROOT / "genai_lab" / "app" / "workers" / "qwen_pose_worker.py").read_text(encoding="utf-8")
     assert source.count("enable_group_offload(") == 1 and "**OFFLOAD_ARGS[settings.offload]" in source
 
 

@@ -44,8 +44,8 @@ flowchart TD
 
 | 측정 결과 | 결과를 보고 바꾼 점 |
 |---|---|
-| 속눈썹 보정 적용 **0/6장 → 6/6장** | 모두 건너뛰어도 통과하던 검사에 실제 적용 건수를 넣고 보정 경로를 고쳤습니다. 재시험에서 눈 확대 영역 밖 변화는 0픽셀이었습니다. [보정 구현](genai_lab/lash_tint.py) · [관련 테스트](tests/test_lash_tint.py) |
-| RTX 4060 예약 메모리 **6.52~6.56 → 6.375~6.414 GiB** | 자세 계산이 끝나면 어댑터를 GPU에서 내리도록 바꿨습니다. 설정 한도인 6.5 GiB 안에서 기존 이미지 해시가 유지됐습니다. [생성 모듈](genai_lab/onepass_generation.py) |
+| 속눈썹 보정 적용 **0/6장 → 6/6장** | 모두 건너뛰어도 통과하던 검사에 실제 적용 건수를 넣고 보정 경로를 고쳤습니다. 재시험에서 눈 확대 영역 밖 변화는 0픽셀이었습니다. [보정 구현](genai_lab/core/lash_tint.py) · [관련 테스트](tests/test_lash_tint.py) |
+| RTX 4060 예약 메모리 **6.52~6.56 → 6.375~6.414 GiB** | 자세 계산이 끝나면 어댑터를 GPU에서 내리도록 바꿨습니다. 설정 한도인 6.5 GiB 안에서 기존 이미지 해시가 유지됐습니다. [생성 모듈](genai_lab/core/onepass_generation.py) |
 | 편집 모델 2종 모두 **마스크 밖 변화 0픽셀** | 두 모델 모두 안쪽의 치마 형태를 재현하는 데 실패했습니다. 이후 편집의 기준 그림은 사용자가 얼굴과 의상을 확인한 뒤 고르도록 했습니다. |
 
 둘째와 셋째 줄은 지금의 FLUX 한 경로로 옮기기 전, 초기 생성·편집 경로에서 얻은 결과입니다.
@@ -60,7 +60,7 @@ RTX 4060 8GB에서 이미지 생성과 설치 확인을 마쳤습니다. 12월 3
 
 RTX 2060 계열도 배포판의 VRAM 기준(8GB 이상)을 충족하는 구성에서는 동작할 것으로 예상합니다. 해당 계열은 실기 시험 전이며, 실제로 생성 가능한 최저 GPU 모델은 아직 확인하지 않았습니다.
 
-후보 생성부터 사용자 검토까지의 흐름은 [생성 파이프라인](genai_lab/style_redraw_pipeline.py)과 [회귀 테스트](tests/test_style_redraw_pipeline.py)에서 확인할 수 있습니다.
+후보 생성부터 사용자 검토까지의 흐름은 [생성 파이프라인](genai_lab/app/style_redraw_pipeline.py)과 [회귀 테스트](tests/test_style_redraw_pipeline.py)에서 확인할 수 있습니다.
 
 ## 지원하지 않는 것
 
@@ -76,12 +76,15 @@ RTX 2060 계열도 배포판의 VRAM 기준(8GB 이상)을 충족하는 구성�
 ```text
 character-redraw-app/
 ├─ gui_main.py                      Windows 작업실 실행
-├─ genai_lab/                       앱 코드
-│  ├─ studio_ui.py                  작업실 화면과 입력·결과 보기
-│  ├─ studio_product.py             사용자 화면(참조 이미지 → 이미지 생성 → 저장)
-│  ├─ style_redraw_pipeline.py      입력 준비부터 검토할 후보를 돌려주기까지
-│  ├─ style_redraw_worker.py        준비·생성 작업을 실행하는 워커
-│  └─ install_check.py              기준 이미지 기록과 재현 확인
+├─ genai_lab/                       앱 코드(위 계층이 아래 계층만 가져온다: ui → app → core → infra)
+│  ├─ ui/                           화면(PySide6). 예: studio_product.py 사용자 화면, studio_ui.py 작업실 화면
+│  ├─ app/                          요청 한 건의 흐름. 예: style_redraw_pipeline.py 입력 준비부터 검토할 후보까지,
+│  │  │                             install_check.py 기준 이미지 기록과 재현 확인
+│  │  ├─ workers/                   별도 프로세스로 띄우는 작업. 예: style_redraw_worker.py 준비·생성 실행
+│  │  └─ live_illustration/         저장한 그림을 움직이는 그림으로 만드는 흐름
+│  ├─ core/                         분석·측정·마스크·프롬프트 조립·검사 규칙
+│  ├─ infra/                        경로·모델 폴더·하위 프로세스 환경·실행 기록
+│  └─ experiments/                  앱에 연결하지 않은 시험 도구
 ├─ configs/
 │  └─ install_check/                설치 확인용 기준 정보와 seed별 이미지
 ├─ scripts/                         개발·검증 도구
@@ -91,7 +94,7 @@ character-redraw-app/
 └─ docs/                            자유 생성 경로의 설계 기록, README용 그림·영상(media/)
 ```
 
-옷을 바꾸는 요청 한 건을 따라가려면 [생성 흐름을 연결하는 코드](genai_lab/style_redraw_pipeline.py)의 `run_style_redraw`부터 보면 됩니다. 얼굴 다듬기의 적용 조건은 [얼굴 다듬기 테스트](tests/test_face_detail.py)에서 확인할 수 있습니다.
+옷을 바꾸는 요청 한 건을 따라가려면 [생성 흐름을 연결하는 코드](genai_lab/app/style_redraw_pipeline.py)의 `run_style_redraw`부터 보면 됩니다. 얼굴 다듬기의 적용 조건은 [얼굴 다듬기 테스트](tests/test_face_detail.py)에서 확인할 수 있습니다. 계층 방향(아래 계층이 위 계층을 가져오지 않음)은 [계층 검사](tests/test_layers.py)가 지킵니다.
 
 ## 라이선스와 사용 조건
 

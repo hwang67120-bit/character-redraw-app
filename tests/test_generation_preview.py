@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from genai_lab.generation_preview import latest_preview, load_factors, preview_rgb, unpack, write_preview
+from genai_lab.core.generation_preview import latest_preview, load_factors, preview_rgb, unpack, write_preview
 
 
 def pack(grid):

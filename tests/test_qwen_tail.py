@@ -12,15 +12,15 @@ from PIL import Image
 from PySide6.QtCore import Qt, QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QFileDialog
-from genai_lab.qwen_preservation import file_sha, json_sha
-from genai_lab.qwen_pose_settings import QwenPoseSettings
-from genai_lab.qwen_record_io import write_json
-from genai_lab.qwen_tail_edit import (assemble_tail_prompt, prepare_tail_spec, validate_tail_request,
+from genai_lab.core.qwen_preservation import file_sha, json_sha
+from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.app.qwen_tail_edit import (assemble_tail_prompt, prepare_tail_spec, validate_tail_request,
     make_tail_request, crop_bytes, TailEditWorkflow, run_tail_edit, tail_product_info)
-from genai_lab.qwen_tail_gui import TailInputDialog, screen_box_to_source
-from genai_lab.qwen_pose_worker import validate_request
-from genai_lab.studio_generation import StudioResults
-from genai_lab import studio_controller as controller
+from genai_lab.ui.qwen_tail_gui import TailInputDialog, screen_box_to_source
+from genai_lab.app.workers.qwen_pose_worker import validate_request
+from genai_lab.app.studio_generation import StudioResults
+from genai_lab.ui import studio_controller as controller
 from gui_main import GenAILabWindow
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures/qwen_tail_prompts.json").read_text(encoding="utf-8"))
@@ -58,7 +58,7 @@ def finished_edit(tmp_path, *, source=None, basis=None):
         returncode = 0
 
         def __init__(self, command, **kwargs):
-            assert command[1:3] == ["-m", "genai_lab.qwen_pose_worker"]
+            assert command[1:3] == ["-m", "genai_lab.app.workers.qwen_pose_worker"]
             assert kwargs["shell"] is False and kwargs["env"]["HF_HUB_OFFLINE"] == "1"
             Image.new("RGB", tuple(request["output_size"]), "blue").save(out / "raw.png")
             write_json(out / "run.json", {"status": "completed", "raw_sha256": file_sha(out / "raw.png"),
@@ -307,7 +307,7 @@ def test_optional_failure_keeps_original_batch_and_approval(tmp_path, monkeypatc
 
 
 def test_gui_tail_adoption_and_save_selected_product(tmp_path, monkeypatch):
-    import genai_lab.qwen_tail_gui as gui
+    import genai_lab.ui.qwen_tail_gui as gui
     app = QApplication.instance() or QApplication([])
     w = GenAILabWindow()
     source, _ = assets(tmp_path / "source")
@@ -331,7 +331,7 @@ def test_gui_tail_adoption_and_save_selected_product(tmp_path, monkeypatch):
 
 
 def test_gui_discard_edit_keeps_current_candidate(tmp_path, monkeypatch):
-    import genai_lab.qwen_tail_gui as gui
+    import genai_lab.ui.qwen_tail_gui as gui
     app = QApplication.instance() or QApplication([])
     w = GenAILabWindow()
     source, _ = assets(tmp_path / "source")
@@ -356,7 +356,7 @@ def test_tail_seed_cannot_drift_from_trial(tmp_path):
 
 
 def test_mouse_crop_keeps_original_box_after_resize(tmp_path):
-    from genai_lab.qwen_tail_gui import TailCropCanvas
+    from genai_lab.ui.qwen_tail_gui import TailCropCanvas
     app = QApplication.instance() or QApplication([])
     source, _ = assets(tmp_path)
     canvas = TailCropCanvas(source)
@@ -377,8 +377,8 @@ def test_mouse_crop_keeps_original_box_after_resize(tmp_path):
 @pytest.mark.parametrize("outcome", ["adopt", "failure", "cancel"])
 def test_actual_tail_button_request_process_review_and_export(tmp_path, monkeypatch, outcome):
     import time
-    import genai_lab.qwen_tail_edit as edit
-    import genai_lab.qwen_tail_gui as gui
+    import genai_lab.app.qwen_tail_edit as edit
+    import genai_lab.ui.qwen_tail_gui as gui
     app = QApplication.instance() or QApplication([])
     w = GenAILabWindow()
     source, _ = assets(tmp_path / "source")

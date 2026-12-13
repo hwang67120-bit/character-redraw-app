@@ -6,14 +6,14 @@ import sys
 import pytest
 from PIL import Image
 
-from genai_lab.clothing_reference_generation import (
+from genai_lab.core.clothing_reference_generation import (
     prepare_design_reference_request,
     resolve_redundant_ensemble_tags,
 )
-from genai_lab.request import (CharacterGenerationInput, CharacterGenerationSettings,
+from genai_lab.core.request import (CharacterGenerationInput, CharacterGenerationSettings,
                               CharacterFramingType, prepare_character_generation_request)
-from genai_lab.generator import generate_character_candidate
-from genai_lab.workflow import GenerationWorkflowContext, GenerationWorkflowStage
+from genai_lab.core.generator import generate_character_candidate
+from genai_lab.app.workflow import GenerationWorkflowContext, GenerationWorkflowStage
 
 
 class Tokenizer:
@@ -111,7 +111,7 @@ def test_outfit_conflicts_removed_before_token_limit_without_mutating_source(req
 
 
 def test_long_prompt_respects_both_tokenizers(request_data):
-    from genai_lab.reference_prompt_budget import PromptBudgetError
+    from genai_lab.core.reference_prompt_budget import PromptBudgetError
     other = Tokenizer()
     other.model_max_length = 45
     with pytest.raises(PromptBudgetError) as caught:
@@ -144,8 +144,8 @@ def test_reference_mode_pipeline_stays_approved_without_legacy_stages(
     calls = []
     checks = []
     import torch
-    from genai_lab.visual_reference import VisualInputs
-    from genai_lab.approved_reference_run import approve_reference_run, seal_encoded_condition
+    from genai_lab.core.visual_reference import VisualInputs
+    from genai_lab.core.approved_reference_run import approve_reference_run, seal_encoded_condition
     monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda: None)
     monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 0)
     monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
@@ -153,10 +153,10 @@ def test_reference_mode_pipeline_stays_approved_without_legacy_stages(
     def forbidden(*args, **kwargs):
         pytest.fail('옛 생성 단계가 호출됨')
 
-    import genai_lab.generator as generator_module
+    import genai_lab.core.generator as generator_module
     assert not hasattr(generator_module, 'execute_catvton_clothing_try_on')
-    monkeypatch.setattr('genai_lab.generator.correct_character_candidate_details', forbidden)
-    monkeypatch.setattr('genai_lab.generator.prepare_pose_control_input', forbidden)
+    monkeypatch.setattr('genai_lab.core.generator.correct_character_candidate_details', forbidden)
+    monkeypatch.setattr('genai_lab.core.generator.prepare_pose_control_input', forbidden)
 
     class Pipeline:
         tokenizer = Tokenizer()
@@ -212,7 +212,7 @@ def test_reference_mode_pipeline_stays_approved_without_legacy_stages(
     body.paste(255, (0, 32, 64, 112))
     inputs = VisualInputs(Image.new('RGB', (64, 112)), Image.new('RGB', (32, 32), 'red'),
                           Image.new('RGB', (32, 32), 'blue'), head, body)
-    from genai_lab.part_color_descriptions import PartColorDescription
+    from genai_lab.core.part_color_descriptions import PartColorDescription
     inputs.part_color_descriptions = ((PartColorDescription(
         "tail", ("blue",), "proposed", (), b"{}", "test"),) if diagnostic_colors_present else ())
     visual_config = {'identity_reference_scale': .85, 'garment_reference_scale': garment_scale,
@@ -247,7 +247,7 @@ def test_reference_mode_pipeline_stays_approved_without_legacy_stages(
         inputs, visual_config['visual_condition'])
     pipeline = Pipeline()
     monkeypatch.setattr(
-        'genai_lab.latent_refinement.refinement_pipeline_from',
+        'genai_lab.core.latent_refinement.refinement_pipeline_from',
         lambda base: pipeline,
     )
     candidate = generate_character_candidate(pipeline, config, request_data, tmp_path)
@@ -292,8 +292,8 @@ def test_removed_synthesis_has_no_runner_or_model_configuration():
 
 
 def test_removed_synthesis_api_fails_before_model_or_files(request_data, tmp_path):
-    from genai_lab.clothing import execute_catvton_clothing_try_on, CharacterClothingProtectionError
-    from genai_lab.generator import apply_clothing_to_generated_candidate
+    from genai_lab.core.clothing import execute_catvton_clothing_try_on, CharacterClothingProtectionError
+    from genai_lab.core.generator import apply_clothing_to_generated_candidate
     with pytest.raises(CharacterClothingProtectionError, match='제거'):
         execute_catvton_clothing_try_on(None, None, None, None, 1)
 
@@ -321,7 +321,7 @@ def test_garment_gender_removed_but_user_character_gender_remains(request_data):
 
 def test_native_base_prioritizes_full_body_and_deduplicates_animal_features(
         request_data):
-    from genai_lab.native_pipeline_contract import (
+    from genai_lab.core.native_pipeline_contract import (
         prepare_character_only_base_request,
     )
 
@@ -352,7 +352,7 @@ def test_native_base_prioritizes_full_body_and_deduplicates_animal_features(
 
 
 def test_native_base_unspecified_gender_does_not_emit_none_prompt(request_data):
-    from genai_lab.native_pipeline_contract import (
+    from genai_lab.core.native_pipeline_contract import (
         prepare_character_only_base_request,
     )
 
@@ -403,7 +403,7 @@ def test_optional_detail_overflow_keeps_core_and_records_omission(request_data):
         (tokenizer, tokenizer), character_gender='male')
     # 제품과 같은 토큰 계산기를 쓴다. 토큰 길이를 가정하지 않는다.
     from scripts.generation_inputs import _token_count
-    from genai_lab.reference_prompt_budget import build_reference_prompt
+    from genai_lab.core.reference_prompt_budget import build_reference_prompt
     _, required = build_reference_prompt(
         (tokenizer,),
         core_character=('1boy', 'male focus', 'masculine silhouette'),
@@ -418,7 +418,7 @@ def test_optional_detail_overflow_keeps_core_and_records_omission(request_data):
 
 @pytest.mark.parametrize('character_gender', ['unspecified', 'male', 'female'])
 def test_color_diagnostics_do_not_change_generation_prompt(request_data, character_gender):
-    from genai_lab.part_color_descriptions import PartColorDescription
+    from genai_lab.core.part_color_descriptions import PartColorDescription
     colors = (
         PartColorDescription('ears', ('light purple', 'blue', 'dark gray'), 'proposed', (), b'{}', 'test'),
         PartColorDescription('tail', ('dark blue', 'light blue'), 'proposed', (), b'{}', 'test'),

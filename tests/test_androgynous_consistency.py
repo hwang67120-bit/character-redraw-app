@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab import androgynous_consistency as ac
-from genai_lab import androgynous_lora as al
+from genai_lab.experiments import androgynous_consistency as ac
+from genai_lab.experiments import androgynous_lora as al
 
 
 def picture(value=120):

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from genai_lab import garment_reference as gr
+from genai_lab.app import garment_reference as gr
 
 
 def scene(bg=(150, 142, 141), size=(400, 300)):
@@ -100,7 +100,7 @@ def test_trim_keeps_garment_pixels_and_skips_when_no_margin():
 
 
 def test_result_notice_names_what_was_removed_and_stays_silent_otherwise():
-    from genai_lab.outfit_edit_results import garment_reference_notice
+    from genai_lab.core.outfit_edit_results import garment_reference_notice
     assert garment_reference_notice(None) == "" and garment_reference_notice(dict(changed=False)) == ""
     both = dict(changed=True, background=dict(status="applied"), head=dict(status="applied"))
     assert garment_reference_notice(both) == " 옷 참조의 배경을 흰색으로·머리 부분을 자동으로 뺐습니다(옷 자체는 그대로)."
@@ -110,7 +110,7 @@ def test_result_notice_names_what_was_removed_and_stays_silent_otherwise():
 
 def test_prepare_falls_back_to_the_original_file_when_analysis_fails(tmp_path, monkeypatch):
     from PIL import Image
-    from genai_lab import clothing_analysis
+    from genai_lab.core import clothing_analysis
     garment = tmp_path / "g.jpg"
     Image.fromarray(scene()).save(garment)
 
@@ -127,8 +127,8 @@ def test_prepare_falls_back_to_the_original_file_when_analysis_fails(tmp_path, m
 
 def test_studio_summary_counts_repeated_failure_types(tmp_path):
     import subprocess, sys as _sys
-    from genai_lab.outfit_edit import write_json
-    from genai_lab.outfit_judgement import record_judgement
+    from genai_lab.core.outfit_edit import write_json
+    from genai_lab.core.outfit_judgement import record_judgement
     for name, judgement in (("a", dict(judge="user", same_character="yes", outfit="partial", original_garment_remaining="some", severe_defect="none")),
                             ("b", dict(judge="user", same_character="yes", outfit="same", original_garment_remaining="some", severe_defect="present", defect_note="손 사라짐")),
                             ("c", None)):

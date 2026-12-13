@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from genai_lab.selected_garment_correction import GarmentCorrectionContractError
+from genai_lab.core.selected_garment_correction import GarmentCorrectionContractError
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'genai_lab/selected_garment_correction.py'
+SOURCE = ROOT / 'genai_lab/core/selected_garment_correction.py'
 
 
 def execute_guard(error_name, **values):
@@ -66,7 +66,7 @@ def test_synthetic_equal_protection_is_blocked():
 
 
 def test_current_coverage_status_vocabulary():
-    tree = ast.parse((ROOT / 'genai_lab/garment_edit_plan.py').read_text(encoding='utf-8-sig'))
+    tree = ast.parse((ROOT / 'genai_lab/core/garment_edit_plan.py').read_text(encoding='utf-8-sig'))
     function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
                     and n.name == 'project_target_garment_coverage')
     statuses = {v.value for n in ast.walk(function) if isinstance(n, ast.Dict)

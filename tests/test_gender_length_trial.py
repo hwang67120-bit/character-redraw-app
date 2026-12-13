@@ -35,8 +35,8 @@ def test_long_sentence_is_appended_to_integrity():
 
 
 def test_worker_raises_the_limit_only_in_its_own_process(tmp_path, monkeypatch):
-    from genai_lab import flux_prompt_delivery
-    from genai_lab import style_redraw_worker as w
+    from genai_lab.core import flux_prompt_delivery
+    from genai_lab.app.workers import style_redraw_worker as w
     seen = {}
     monkeypatch.setattr(flux_prompt_delivery, "MAX_PROMPT_TOKENS", 512)
     monkeypatch.setattr(
@@ -59,7 +59,7 @@ def test_variant_copies_inputs_changes_prompt_and_runs_worker_process(tmp_path, 
     (source / "request.json").write_text(json.dumps(dict(flux_model=str(tmp_path))), encoding="utf-8")
     (source / "character.png").write_text("x", encoding="utf-8")
     (source / "result-seed42.png").write_text("old", encoding="utf-8")
-    from genai_lab import studio_generation
+    from genai_lab.app import studio_generation
     monkeypatch.setattr(g, "tokens", lambda src, prompt, limit: 530)
     monkeypatch.setattr(
         studio_generation.StudioRuntime,

@@ -7,10 +7,11 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from genai_lab import qwen_pose_edit, qwen_pose_worker as worker
-from genai_lab.qwen_preservation import file_sha, json_sha
-from genai_lab.qwen_record_io import write_json
-from genai_lab.qwen_session import ENV, QwenSession, session_enabled
+from genai_lab.app import qwen_pose_edit
+from genai_lab.app.workers import qwen_pose_worker as worker
+from genai_lab.core.qwen_preservation import file_sha, json_sha
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.app.qwen_session import ENV, QwenSession, session_enabled
 
 
 def request(seed=42, **spec):

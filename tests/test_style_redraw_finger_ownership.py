@@ -2,8 +2,8 @@
 import copy
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_ownership import assess_candidate_ownership, bind_palm_anchors, image_digest
-from genai_lab.style_redraw_finger_structure import assess_finger_structure
+from genai_lab.core.style_redraw_finger_ownership import assess_candidate_ownership, bind_palm_anchors, image_digest
+from genai_lab.core.style_redraw_finger_structure import assess_finger_structure
 
 
 def fixture():

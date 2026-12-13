@@ -1,7 +1,7 @@
 """원본 땋은 머리 측정 → 짧은 땋은 머리 문장(D-262) — GPU 없이."""
-from genai_lab.braid_shape import braid_sentence, locate
-from genai_lab.style_redraw_inputs import trait_rows
-from genai_lab.style_redraw_prompt import compact_flux_prompt
+from genai_lab.core.braid_shape import braid_sentence, locate
+from genai_lab.core.style_redraw_inputs import trait_rows
+from genai_lab.core.style_redraw_prompt import compact_flux_prompt
 
 SHORT = ("A narrow braided section follows the temple on the viewer's right and is short: "
          "it ends at ear level, above the jawline, and does not hang down.")

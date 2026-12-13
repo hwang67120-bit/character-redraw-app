@@ -9,7 +9,7 @@ def palette(*clusters):
 
 
 def test_only_single_chromatic_hair_is_eligible():
-    from genai_lab.hair_auto_restore import reference_eligibility
+    from genai_lab.core.hair_auto_restore import reference_eligibility
     blue = palette((0.5, (53, 4, -22)), (0.3, (42, 4.5, -19.5)), (0.2, (65, 2, -24)))          # M6 같은 청회색
     black = palette((0.6, (21, 3, 1)), (0.4, (39, 3, 5)))
     streak = palette((0.6, (21, 3, 1)), (0.3, (39, 3, 5)), (0.05, (36, 31, 13)))               # F5 같은 빨간 줄
@@ -22,7 +22,7 @@ def test_only_single_chromatic_hair_is_eligible():
 
 
 def test_cast_test_separates_scene_lighting_from_hair_only_change():
-    from genai_lab.hair_auto_restore import cast_test
+    from genai_lab.core.hair_auto_restore import cast_test
     mask = np.ones((20, 20), bool)
     lab = np.zeros((20, 20, 3), np.float32)
     lab[..., 1], lab[..., 2] = 14, -10                       # 머리 a·b가 (4,−22) → (14,−10)로 이동
@@ -36,7 +36,7 @@ def test_cast_test_separates_scene_lighting_from_hair_only_change():
 
 
 def test_collateral_flags_changes_outside_hair_and_in_eyes():
-    from genai_lab.hair_auto_restore import collateral
+    from genai_lab.core.hair_auto_restore import collateral
     raw = np.zeros((40, 40, 3), np.uint8)
     hair = np.zeros((40, 40), bool)
     hair[:10] = True
@@ -54,7 +54,7 @@ def test_collateral_flags_changes_outside_hair_and_in_eyes():
 
 
 def test_band_error_needs_two_measured_bands():
-    from genai_lab.hair_auto_restore import band_error, band_medians
+    from genai_lab.core.hair_auto_restore import band_error, band_medians
     lab = np.zeros((60, 10, 3), np.float32)
     lab[..., 1] = 5
     mask = np.ones((60, 10), bool)
@@ -64,7 +64,7 @@ def test_band_error_needs_two_measured_bands():
 
 
 def test_ineligible_reference_keeps_the_raw_result():
-    from genai_lab.hair_auto_restore import decide
+    from genai_lab.core.hair_auto_restore import decide
     features = dict(items=dict(hair_color=palette((1.0, (21, 3, 1)))))
     image = np.zeros((40, 40, 3), np.uint8)
     out = decide(features, image, dict(hair=np.ones((40, 40), bool)), image, dict(hair=np.ones((40, 40), bool)))

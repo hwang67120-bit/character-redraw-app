@@ -33,19 +33,19 @@ def main(argv):
                   app_home=os.environ.get("GENAI_APP_HOME"), appdata=os.environ.get("APPDATA"), path=os.environ.get("PATH"),
                   sys_path=list(sys.path))
     try:
-        from genai_lab.child_env import isolate_hf_credentials
+        from genai_lab.infra.child_env import isolate_hf_credentials
         isolate_hf_credentials()
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication([])
-        from genai_lab.app_home import app_home
-        from genai_lab import model_setup
+        from genai_lab.infra.app_home import app_home
+        from genai_lab.app import model_setup
         packaged = app_home() is not None
         decision, value = model_setup.startup_decision(quick_check=None, packaged=packaged)
         report.update(
             packaged=packaged, decision=decision, decision_value=str(value), record_path=str(model_setup.record_path())
         )
         if phase == "first":
-            from genai_lab.model_setup_ui import ModelSetupWindow
+            from genai_lab.ui.model_setup_ui import ModelSetupWindow
             opened = []
             setup = ModelSetupWindow(on_ready=opened.append, reason=value if decision == "setup" else "")
             report["setup_status_at_start"] = setup.status.text()
@@ -70,9 +70,9 @@ def main(argv):
             studio = gui_main.open_studio(value if decision == "studio" else None)
             app.processEvents()
             report["studio_window"] = type(studio).__name__
-            from genai_lab import model_check
-            from genai_lab.qwen_pose_settings import QwenPoseSettings
-            from genai_lab.studio_generation import StudioRuntime
+            from genai_lab.core import model_check
+            from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+            from genai_lab.app.studio_generation import StudioRuntime
             runtime = StudioRuntime.from_environment()
             report["runtime"] = {k: str(v) for k, v in vars(runtime).items() if isinstance(v, Path)}
             for garment in (False, True):
@@ -103,7 +103,7 @@ def main(argv):
         elif phase in ("moved", "missing"):
             report["record"] = model_setup.load_record()
             if decision == "setup":
-                from genai_lab.model_setup_ui import ModelSetupWindow
+                from genai_lab.ui.model_setup_ui import ModelSetupWindow
                 setup = ModelSetupWindow(reason=value)
                 report["setup_status_at_start"] = setup.status.text()
                 setup.close()

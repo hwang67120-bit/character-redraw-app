@@ -1,8 +1,8 @@
 import copy
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_ownership import image_digest
-from genai_lab.style_redraw_hand_local_evidence import observe_local_hand_details
+from genai_lab.core.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_hand_local_evidence import observe_local_hand_details
 
 def data(xy=(20, 20), count=0):
     rgb = np.zeros((50, 50, 3), np.uint8)

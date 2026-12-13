@@ -1,5 +1,5 @@
-from genai_lab import outfit_remnant as om
-from genai_lab import style_redraw_worker as worker
+from genai_lab.core import outfit_remnant as om
+from genai_lab.app.workers import style_redraw_worker as worker
 
 ORIGINAL = {"long_sleeves": 0.45, "cropped_jacket": 0.41, "thighhighs": 0.65, "boots": 0.77, "blue_hair": 0.9}
 BIKINI = {"bikini": 0.95, "swimsuit": 0.93, "cow_print": 0.9}                       # 소매·겉옷·다리·신발을 정하지 않는 옷 그림

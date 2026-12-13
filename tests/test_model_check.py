@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from genai_lab import model_check
+from genai_lab.core import model_check
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,7 +64,7 @@ def test_missing_wd_tagger_stops_with_model_location_and_action(tmp_path):
 
 
 def test_size_and_hash_differences_are_reported_and_deep_only_hashes(tmp_path, monkeypatch):
-    import genai_lab.qwen_pose_settings as qps
+    import genai_lab.core.qwen_pose_settings as qps
     monkeypatch.setattr(qps, "validate_model_files", lambda settings: None)          # Qwen SHA 대조는 기존 함수 몫(여기선 분석 모델만)
     home, manifest, runtime, settings, files = tiny_home(tmp_path)
     (home / files["dwpose"]).write_bytes(b"short")
@@ -95,11 +95,11 @@ def test_outfit_flow_needs_more_models_than_staging():
     assert {"anime_seg", "head_detection"} <= set(model_check.FLOWS["outfit"]) - set(model_check.FLOWS["staging"])
 
 
-@pytest.mark.skipif(not __import__("genai_lab.local_paths", fromlist=["x"]).dev_path("genai_cache", "huggingface").is_dir(),
+@pytest.mark.skipif(not __import__("genai_lab.infra.local_paths", fromlist=["x"]).dev_path("genai_cache", "huggingface").is_dir(),
                     reason="개발용 지역 설정(local.dev.json)의 모델 캐시가 있을 때만 — 없으면 건너뜀(통과로 치지 않음)")
 def test_this_development_pc_passes_the_quick_check_with_its_existing_paths():
-    from genai_lab.qwen_pose_settings import QwenPoseSettings
-    from genai_lab.studio_generation import StudioRuntime
+    from genai_lab.core.qwen_pose_settings import QwenPoseSettings
+    from genai_lab.app.studio_generation import StudioRuntime
     runtime = StudioRuntime()
     settings = QwenPoseSettings.load(runtime.qwen_settings)
     for flow in ("outfit", "staging"):
@@ -109,7 +109,7 @@ def test_this_development_pc_passes_the_quick_check_with_its_existing_paths():
 
 def test_tagger_failure_is_not_turned_into_empty_tags(tmp_path, monkeypatch):
     from PIL import Image
-    from genai_lab import studio_free_generation as free_ui
+    from genai_lab.ui import studio_free_generation as free_ui
     picture = tmp_path / "c.png"
     Image.new("RGB", (8, 8), "white").save(picture)
     runtime = SimpleNamespace(model_cache=tmp_path / "hf")
@@ -125,7 +125,8 @@ def test_generate_stops_before_any_analysis_when_models_are_missing(monkeypatch,
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     monkeypatch.delenv("GENAI_STUDIO_DEVELOPER", raising=False)
     from PySide6.QtWidgets import QApplication
-    from genai_lab import qwen_outfit_edit, studio_free_generation as free_ui, studio_generation
+    from genai_lab.app import qwen_outfit_edit, studio_generation
+    from genai_lab.ui import studio_free_generation as free_ui
     QApplication.instance() or QApplication([])
     from gui_main import GenAILabWindow
     window = GenAILabWindow()

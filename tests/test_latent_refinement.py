@@ -4,7 +4,7 @@ import sys
 import pytest
 import torch
 
-from genai_lab.latent_refinement import (
+from genai_lab.core.latent_refinement import (
     prepare_refinement_latents,
     refinement_pipeline_from,
     resolve_latent_refinement,

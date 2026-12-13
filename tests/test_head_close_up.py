@@ -1,9 +1,9 @@
 """머리 확대 측정·귀 검사·원본 참조 그림(3.2, D-260) — GPU 없이."""
 from PIL import Image
 
-from genai_lab import head_close_up as h
-from genai_lab.style_redraw_inputs import trait_rows
-from genai_lab.style_redraw_pipeline import reference_picture
+from genai_lab.core import head_close_up as h
+from genai_lab.core.style_redraw_inputs import trait_rows
+from genai_lab.app.style_redraw_pipeline import reference_picture
 
 
 def test_head_box_rule_and_point_sources():
@@ -32,7 +32,7 @@ def test_close_up_words_exclude_braids_length_colour_and_repeat():
 
 
 def test_generic_mark_dropped_when_place_tag_present():
-    from genai_lab import head_close_up as h
+    from genai_lab.core import head_close_up as h
     _, marks = h.gained_words({"scar": 0.76, "scar_on_face": 0.61, "mole": 0.7, "fang": 0.6}, "")
     assert marks == ["mole", "scar_on_face", "fang"]      # 점수순. P4: 'scar'가 목·가슴에 번짐 → 자리 태그만
     _, marks = h.gained_words({"mole": 0.7, "mole_under_eye": 0.55}, "")

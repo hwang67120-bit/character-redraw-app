@@ -2,13 +2,13 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab.character_target_landmarks import (
+from genai_lab.core.character_target_landmarks import (
     CharacterTargetLandmarkError,
     CharacterTargetLandmarkSettings,
     extract_character_target_landmarks,
 )
-from genai_lab.clothing import ClothingCategory
-from genai_lab.pose_estimation import (
+from genai_lab.core.clothing import ClothingCategory
+from genai_lab.core.pose_estimation import (
     PoseControlPreparedInput,
     PoseJointCoordinateCandidate,
 )

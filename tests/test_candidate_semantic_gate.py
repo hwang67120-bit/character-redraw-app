@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from genai_lab.candidate_semantic_gate import (
+from genai_lab.core.candidate_semantic_gate import (
     CandidateSemanticGateSettings,
     compare_lower_body_transition,
     evaluate_candidate_semantics,
@@ -71,7 +71,7 @@ def test_tuple_scores_from_wd14_are_supported():
 
 def test_two_piece_topology_mismatch_is_diagnostic_only():
     contract = approved()
-    from genai_lab.garment_topology import resolve_garment_topology
+    from genai_lab.core.garment_topology import resolve_garment_topology
     contract["garment_topology"] = resolve_garment_topology(("bikini",))
     report = evaluate_candidate_semantics(
         contract,
@@ -136,7 +136,7 @@ def test_runtime_reset_recreates_scheduler_and_restores_scales(monkeypatch):
 
 
 def test_hair_structure_mismatch_is_diagnostic_only():
-    from genai_lab.hair_structure import resolve_hair_structure
+    from genai_lab.core.hair_structure import resolve_hair_structure
 
     contract = approved()
     contract["hair_structure"] = resolve_hair_structure(

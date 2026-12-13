@@ -3,8 +3,8 @@ from copy import deepcopy
 from PIL import Image
 import pytest
 
-from genai_lab.approved_reference_run import image_digest
-from genai_lab.native_pipeline_contract import (
+from genai_lab.core.approved_reference_run import image_digest
+from genai_lab.core.native_pipeline_contract import (
     NativePipelineConfigurationError,
     native_pipeline_enabled,
     final_refinement_enabled,

@@ -1,9 +1,9 @@
 import copy, json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_semantics import (make_semantic_view, parse_semantic_response,
+from genai_lab.core.style_redraw_finger_semantics import (make_semantic_view, parse_semantic_response,
     summarize_semantic_views, PROMPT_SHA256)
-from genai_lab.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_finger_ownership import image_digest
 
 def valid_fields():
     return dict(
@@ -112,7 +112,7 @@ def test_invalid_crop_does_not_clamp_candidate(point):
         make_semantic_view(np.zeros((200, 240, 3), np.uint8), dict(id="r", tip_xy=point), 32)
 
 def test_long_reason_warns_without_discarding_valid_visual_fields():
-    from genai_lab.style_redraw_finger_semantics import semantic_response_warnings
+    from genai_lab.core.style_redraw_finger_semantics import semantic_response_warnings
     fields = valid_fields()
     fields["reason"] = "a" * 141
     result = parse_semantic_response(json.dumps(fields))
@@ -129,7 +129,7 @@ def test_extremely_large_reason_rejected_as_response_contract_error():
     ("fingertip", "outside_predicted_hands"), ("knuckle", "outside_predicted_hands"),
     ("non_hand", "internal_surface_hypothesis")])
 def test_cross_evidence_conflict_never_overrides_mask_or_model_as_truth(kind, surface_state):
-    from genai_lab.style_redraw_finger_semantics import reconcile_semantic_surface
+    from genai_lab.core.style_redraw_finger_semantics import reconcile_semantic_surface
     rgb, records = views()
     for row in records:
         row["fields"].update(kind=kind, nail="uncertain", joint_fold="uncertain", palm_connection="uncertain")
@@ -144,7 +144,7 @@ def test_cross_evidence_conflict_never_overrides_mask_or_model_as_truth(kind, su
     assert not result["automatic_repair_trigger"] and semantic == old
 
 def test_matching_geometry_does_not_turn_hypothesis_into_confirmed_finger():
-    from genai_lab.style_redraw_finger_semantics import reconcile_semantic_surface
+    from genai_lab.core.style_redraw_finger_semantics import reconcile_semantic_surface
     rgb, records = views()
     semantic = summarize_semantic_views("r:6", image_digest(rgb), records)
     source = dict(source="tip_surface_evidence", image_sha256=image_digest(rgb),

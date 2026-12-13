@@ -9,12 +9,12 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from genai_lab.proportion_inputs import (
+from genai_lab.core.proportion_inputs import (
     HeadOutline, ProportionOptions, FOREGROUND_SHA, sha, require, validate_proportion_request,
     make_sketch, white_background, json_value)
-from genai_lab.proportion_generation import generate_proportion_batch
-from genai_lab.proportion_foreground import AnimeForeground
-from genai_lab.qwen_record_io import write_json
+from genai_lab.app.proportion_generation import generate_proportion_batch
+from genai_lab.core.proportion_foreground import AnimeForeground
+from genai_lab.core.qwen_record_io import write_json
 from scripts.head_contour_trial_inputs import (
     DESIGN, BASE_DIR, POSE_DIR, restore_request, verify_download, verify_locks, read, CONTROL_SHA, FACE_SHA, CONTOUR_SHA)
 

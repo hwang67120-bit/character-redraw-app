@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab import outfit_judgement
-from genai_lab.outfit_edit import write_json
+from genai_lab.core import outfit_judgement
+from genai_lab.core.outfit_edit import write_json
 
 
 def run_at(tmp_path, composited=True):

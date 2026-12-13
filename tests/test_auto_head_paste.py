@@ -10,15 +10,15 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtCore import QSettings
-from genai_lab import studio_head_paste as service
-from genai_lab import studio_head_paste_gui as gui
-from genai_lab import studio_controller as ui
-from genai_lab import head_paste_worker as worker
-from genai_lab.studio_generation import StudioRuntime, StudioResults
-from genai_lab.head_paste_rules import TAGS
-from genai_lab.head_paste_semantics import save_parts
-from genai_lab.proportion_inputs import sha
-from genai_lab.qwen_record_io import write_json
+from genai_lab.app import studio_head_paste as service
+from genai_lab.ui import studio_head_paste_gui as gui
+from genai_lab.ui import studio_controller as ui
+from genai_lab.app.workers import head_paste_worker as worker
+from genai_lab.app.studio_generation import StudioRuntime, StudioResults
+from genai_lab.core.head_paste_rules import TAGS
+from genai_lab.core.head_paste_semantics import save_parts
+from genai_lab.core.proportion_inputs import sha
+from genai_lab.core.qwen_record_io import write_json
 from gui_main import GenAILabWindow
 from test_studio_proportion import two_pass_batch, prepared
 from test_studio_head_paste import product_at, preview_at
@@ -265,9 +265,9 @@ def test_auto_generation_cancellation_does_not_become_four_successes(tmp_path, m
 
 def test_source_confirmation_identity_matches_post_generation_request(tmp_path):
     from dataclasses import asdict
-    from genai_lab.studio_proportion import confirmed_options
-    from genai_lab.proportion_inputs import json_value
-    from genai_lab.onepass_generation_settings import OnePassGenerationSettings
+    from genai_lab.app.studio_proportion import confirmed_options
+    from genai_lab.core.proportion_inputs import json_value
+    from genai_lab.core.onepass_generation_settings import OnePassGenerationSettings
     analysis, pose, draft = prepared(tmp_path)
     runtime = StudioRuntime()
     reference = dict(source=analysis['source'], sha256=sha(analysis['source']))
@@ -296,7 +296,7 @@ def test_source_confirmation_identity_matches_post_generation_request(tmp_path):
 
 
 def test_successful_task_clears_cache_before_next_callback(monkeypatch):
-    from genai_lab import generation_cleanup
+    from genai_lab.infra import generation_cleanup
     app = QApplication.instance() or QApplication([])
     calls = []
     monkeypatch.setattr(ui, 'release_cuda_cache', lambda torch:calls.append('clear') or {'reserved_bytes': 0})
@@ -350,7 +350,7 @@ def test_actual_generation_applies_four_after_preconfirmation(tmp_path, monkeypa
     monkeypatch.setattr(gui, 'review_hair', lambda *a:events.append('confirm') or True)
 
     def build(a, tags, gender, **kw):
-        from genai_lab.studio_generation import build_request
+        from genai_lab.app.studio_generation import build_request
         return build_request(a, tags, gender, **kw, tokenizers=(Tokens(), Tokens()), seeds=(1, 2, 3, 4),
             preferences=QSettings(str(tmp_path / 'prefs.ini'), QSettings.Format.IniFormat))
 
@@ -396,8 +396,8 @@ def test_actual_generation_applies_four_after_preconfirmation(tmp_path, monkeypa
 @pytest.mark.parametrize('fatal', [False, True])
 def test_redraw_reuses_model_and_isolates_only_recoverable_failure(tmp_path, monkeypatch, fatal):
     import accelerate
-    from genai_lab import head_paste_redraw as redraw
-    from genai_lab import finishing_offload, finishing_memory, onepass_generation
+    from genai_lab.core import head_paste_redraw as redraw
+    from genai_lab.core import finishing_offload, finishing_memory, onepass_generation
     calls = []
 
     class OOM(RuntimeError):

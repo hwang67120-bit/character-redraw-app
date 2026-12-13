@@ -5,10 +5,10 @@ import pytest
 import torch
 from PIL import Image, ImageDraw
 from test_style_redraw_repair_canvas import pipeline, fixtures, invoke
-from genai_lab.style_redraw_local_repair import (
+from genai_lab.core.style_redraw_local_repair import (
     create_shared_inpaint, encode_repair_canvas, restore_outside_mask, draw_shared_inpaint,
 )
-from genai_lab.style_redraw_structure_reference import validate_structure_reference, append_structure_instruction
+from genai_lab.core.style_redraw_structure_reference import validate_structure_reference, append_structure_instruction
 
 
 def guide_inputs(size):
@@ -68,7 +68,7 @@ def test_guide_reaches_transformer_without_changing_existing_reference_tokens(re
 
 
 def test_guide_is_normalized_once_and_ignored_background_cannot_leak():
-    from genai_lab.style_redraw_structure_reference import encode_structure_reference
+    from genai_lab.core.style_redraw_structure_reference import encode_structure_reference
     base = pipeline()
     image, mask = guide_inputs((112, 128))
     calls = []
@@ -119,7 +119,7 @@ def test_invalid_guide_blocks_before_model_encoding(bad):
 
 @pytest.mark.parametrize("count", [1, 2])
 def test_draw_adapter_delivers_guide_and_instruction(count, monkeypatch):
-    import genai_lab.flux_prompt_delivery as delivery
+    import genai_lab.core.flux_prompt_delivery as delivery
     monkeypatch.setattr(torch.cuda, "_lazy_init", lambda:pytest.fail("GPU를 초기화하면 안 됨"))
     monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda:0)
     text = []
@@ -156,7 +156,7 @@ def test_inputs_are_copied_and_missing_canvas_is_rejected():
 
 @pytest.mark.parametrize("count", [1, 2])
 def test_paired_hand_prompt_is_delivered_unchanged_through_draw(count, monkeypatch):
-    import genai_lab.flux_prompt_delivery as delivery
+    import genai_lab.core.flux_prompt_delivery as delivery
     monkeypatch.setattr(torch.cuda, "_lazy_init", lambda: pytest.fail("GPU를 초기화하면 안 됨"))
     monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda: 0)
     prompt = (f"Image {count+1} is the editing canvas; image {count+2} is a schematic, not anatomy truth. "
@@ -182,7 +182,7 @@ def test_paired_hand_prompt_is_delivered_unchanged_through_draw(count, monkeypat
 
 @pytest.mark.parametrize("bad", ["number", "missing", "index", "count"])
 def test_paired_hand_invalid_instruction_rejected(bad):
-    from genai_lab.style_redraw_structure_reference import validate_paired_hand_instruction
+    from genai_lab.core.style_redraw_structure_reference import validate_paired_hand_instruction
     prompt = ("Image 2 is the editing canvas; image 3 is a schematic, not anatomy truth. "
             "screen-left wrist; screen-right wrist; two distinct connected hands; "
             "keep hidden fingers hidden. Do not reproduce diagram colours or lines.")

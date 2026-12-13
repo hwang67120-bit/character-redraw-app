@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from genai_lab import qwen_record_io as records
+from genai_lab.core import qwen_record_io as records
 
 
 def read(path):
@@ -157,7 +157,7 @@ def test_forced_exit_recovers_last_snapshot_and_raw(tmp_path, cancelled, status)
 
 @pytest.mark.parametrize('outcome', ['completed', 'failed', 'cancelled'])
 def test_worker_finally_writes_terminal_without_models(tmp_path, monkeypatch, outcome):
-    import genai_lab.qwen_pose_worker as worker
+    import genai_lab.app.workers.qwen_pose_worker as worker
     records.write_json(tmp_path / 'request.json', {'cpu_only': True})
 
     def fake_generate(request, directory, record):

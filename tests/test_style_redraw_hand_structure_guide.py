@@ -6,10 +6,10 @@ from PIL import Image, ImageDraw
 from test_style_redraw_hand_structure_plan import inputs
 from test_style_redraw_repair_canvas import pipeline
 from test_style_redraw_structure_reference import owner_for
-from genai_lab.style_redraw_hand_structure_plan import build_hand_structure_plan
-from genai_lab.style_redraw_hand_structure_guide import (
+from genai_lab.core.style_redraw_hand_structure_plan import build_hand_structure_plan
+from genai_lab.core.style_redraw_hand_structure_guide import (
     make_guide_packet, bind_hand_structure_guide, render_hand_structure_guide)
-from genai_lab.style_redraw_local_repair import draw_shared_inpaint, restore_outside_mask
+from genai_lab.core.style_redraw_local_repair import draw_shared_inpaint, restore_outside_mask
 
 
 def packet_fixture(count=1):
@@ -56,7 +56,7 @@ def test_uncertain_or_conflicting_plan_blocks(bad):
 
 @pytest.mark.parametrize("count", [1, 2])
 def test_bound_guide_reaches_actual_cpu_transformer_with_pure_noise(count, monkeypatch):
-    import genai_lab.flux_prompt_delivery as delivery
+    import genai_lab.core.flux_prompt_delivery as delivery
     monkeypatch.setattr(torch.cuda, "_lazy_init", lambda:pytest.fail("GPU 금지"))
     monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda:0)
     plan, candidate, edit, packet = packet_fixture(count)

@@ -5,14 +5,14 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from genai_lab.hair_error_correction import (
+from genai_lab.core.hair_error_correction import (
     HairCorrectionContractError,
     _isolated_hair_mask,
     _isolated_hair_masks,
     correct_selected_hair,
     resolve_hair_error_correction,
 )
-from genai_lab.regional_reference import DetectedPart
+from genai_lab.core.regional_reference import DetectedPart
 
 
 def mask(box):
@@ -142,10 +142,10 @@ def test_selected_hair_inpaint_receives_only_hair_reference(monkeypatch):
         set_ip_adapter_scale=generation_scales.append)
     scores = iter((.4, .7))
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature",
+        "genai_lab.core.visual_reference.image_feature",
         lambda *args: np.array([1.0]))
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._similarity",
+        "genai_lab.core.part_error_correction._similarity",
         lambda *args: next(scores))
     request = SimpleNamespace(
         prompt="approved hair prompt",
@@ -215,9 +215,9 @@ def test_incompatible_view_skips_inpaint(monkeypatch):
             raise AssertionError("시점 불일치 후보에 Inpaint가 실행됐습니다.")
 
     monkeypatch.setattr(
-        "genai_lab.visual_reference.image_feature", lambda *args: np.array([1.0]))
+        "genai_lab.core.visual_reference.image_feature", lambda *args: np.array([1.0]))
     monkeypatch.setattr(
-        "genai_lab.part_error_correction._similarity", lambda *args: .4)
+        "genai_lab.core.part_error_correction._similarity", lambda *args: .4)
     request = SimpleNamespace(prompt="approved", negative_prompt="negative", seed=1)
     result, report = correct_selected_hair(
         SimpleNamespace(), generated,
@@ -276,7 +276,7 @@ def test_hair_correction_rejects_unapproved_parameter_change():
 def isolate_model_dependencies(monkeypatch):
     # 합성 후보로 채택 결정을 검사한다. 실제 제어 입력 규칙은
     # 별도의 test_output_coordinate_control에서 검사한다.
-    monkeypatch.setattr('genai_lab.hair_error_correction.run_isolated_inpaint',
+    monkeypatch.setattr('genai_lab.core.hair_error_correction.run_isolated_inpaint',
                         lambda pipe, control_report, **kwargs: pipe(**kwargs))
 
 
@@ -289,7 +289,7 @@ def test_high_clip_similarity_cannot_skip_failed_hair_color_gate(monkeypatch):
     parts = [DetectedPart('output_hair', mask((4, 2, 27, 24)), None, .5),
              DetectedPart('output_face', mask((10, 10, 21, 23)), None, .5)]
     analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: parts)
-    monkeypatch.setattr('genai_lab.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
+    monkeypatch.setattr('genai_lab.core.visual_reference.image_feature', lambda *args: np.array([1., 0.]))
     request = SimpleNamespace(prompt='blue hair', negative_prompt='', seed=42)
     inputs = SimpleNamespace(source=source, hair_mask=mask((4, 2, 27, 24)), extra_references=())
     image, report = correct_selected_hair(SimpleNamespace(), generated, inputs, config, request,
@@ -325,8 +325,8 @@ def test_human_ear_detector_is_diagnostic_only_for_hair_protection():
 
 
 def test_hair_refinement_prompt_uses_confirmed_parts_only():
-    from genai_lab.hair_error_correction import build_hair_refinement_prompt
-    from genai_lab.hair_structure import resolve_hair_structure
+    from genai_lab.core.hair_error_correction import build_hair_refinement_prompt
+    from genai_lab.core.hair_structure import resolve_hair_structure
 
     contract = resolve_hair_structure(("short_hair", "blunt_bangs"))
     prompt = build_hair_refinement_prompt("1girl, blue eyes", contract)

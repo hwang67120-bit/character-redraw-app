@@ -17,13 +17,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 def main(argv):
     out, full, no_wd = Path(argv[0]), Path(argv[1]), Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    from genai_lab.child_env import isolate_hf_credentials
+    from genai_lab.infra.child_env import isolate_hf_credentials
     isolate_hf_credentials()
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
-    from genai_lab import model_setup
-    from genai_lab.model_setup_ui import ModelSetupWindow
+    from genai_lab.app import model_setup
+    from genai_lab.ui.model_setup_ui import ModelSetupWindow
     report = {}
 
     def run(name, home, *, cancel_after=None, limit=900):

@@ -1,5 +1,5 @@
 """지원 범위 경고(D-113, GPU 없이): 알려진 실패 유형의 특징만, 근거 사례와 함께."""
-from genai_lab import outfit_support
+from genai_lab.core import outfit_support
 
 
 def test_known_failure_features_raise_warnings_with_evidence():

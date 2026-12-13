@@ -9,14 +9,14 @@ from PIL import Image
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QLabel
 
-from genai_lab.clothing import ClothingCategory
-from genai_lab.clothing_reference import (
+from genai_lab.core.clothing import ClothingCategory
+from genai_lab.core.clothing_reference import (
     ClothingMaskExtractionResult, ClothingMaskExtractionSettings,
     ClothingMaskRegionCandidateGroup, ClothingMaskReviewCandidate, ClothingRegionCandidate,
 )
-from genai_lab.target_mask_review import TargetMaskReviewDialog, fit_review_dialog
-from genai_lab.workflow import GenerationWorkflowContext
-from genai_lab.legacy_gui_dialogs import (
+from genai_lab.ui.target_mask_review import TargetMaskReviewDialog, fit_review_dialog
+from genai_lab.app.workflow import GenerationWorkflowContext
+from genai_lab.ui.legacy_gui_dialogs import (
     ClothingRegionReviewDialog, ClothingMaskReviewDialog,
     ClothingMaskExtractionWorker, create_pil_image_pixmap,
 )
@@ -236,7 +236,7 @@ def test_small_repair_uses_region_and_merges_only_after_review(monkeypatch):
             return QDialog.DialogCode.Accepted
 
     monkeypatch.setattr(
-        "genai_lab.target_mask_review.LocalMaskRepairReviewDialog",
+        "genai_lab.ui.target_mask_review.LocalMaskRepairReviewDialog",
         AcceptRepairDialog,
     )
     with Image.new("RGB", (64, 128), "white") as source:

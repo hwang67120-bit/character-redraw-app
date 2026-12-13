@@ -1,7 +1,7 @@
 import torch
 from types import SimpleNamespace
 
-from genai_lab.common_candidate_latents import (
+from genai_lab.core.common_candidate_latents import (
     correlated_candidate_latents,
     create_common_base_latents,
     resolve_common_candidate_latents,

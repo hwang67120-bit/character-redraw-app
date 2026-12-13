@@ -456,7 +456,7 @@ def run(args, record, recorder):
         extra["four_bit_layers"] = layers
 
     image = Image.open(args.reference).convert("RGB")
-    from genai_lab.flux_prompt_delivery import plan_flux_prompt, validate_text_condition
+    from genai_lab.core.flux_prompt_delivery import plan_flux_prompt, validate_text_condition
     with recorder.stage(7) as extra:
         plan = plan_flux_prompt(pipe.tokenizer, args.prompt, fp.MAX_SEQUENCE_LENGTH)
         if plan["truncated"]:
@@ -552,7 +552,7 @@ def run_encode(args, record, recorder):
         extra.update(four_bit_layers=dict(text_encoder=layers), transformer_loaded=pipe.transformer is not None,
                      vae_loaded=pipe.vae is not None, text_encoder_device=str(next(pipe.text_encoder.parameters()).device))
 
-    from genai_lab.flux_prompt_delivery import plan_flux_prompt, validate_text_condition
+    from genai_lab.core.flux_prompt_delivery import plan_flux_prompt, validate_text_condition
     with recorder.stage(6) as extra:
         plan = plan_flux_prompt(pipe.tokenizer, args.prompt, fp.MAX_SEQUENCE_LENGTH)
         if plan["truncated"]:

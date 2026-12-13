@@ -15,9 +15,9 @@ def test_face_sentence_points_to_original_image_2():
 
 
 def test_patched_prompt_reaches_face_stage_imports(monkeypatch):
-    import genai_lab.face_detail as fd
+    import genai_lab.core.face_detail as fd
     monkeypatch.setattr(fd, "PROMPT", ft.face_prompt())
-    from genai_lab.face_detail import PROMPT as seen          # style_redraw_worker.detail_faces가 부를 때와 같은 방식
+    from genai_lab.core.face_detail import PROMPT as seen          # style_redraw_worker.detail_faces가 부를 때와 같은 방식
     assert seen.endswith(ft.face_sentence())
     src = Path(fd.__file__).read_text(encoding="utf-8")
     assert '{PROMPT}' in src                                    # detail_face가 모듈 전역 PROMPT를 그때그때 읽음

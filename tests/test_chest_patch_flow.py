@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab import chest_composite as cc
-from genai_lab import chest_patch_flow as flow
+from genai_lab.experiments import chest_composite as cc
+from genai_lab.experiments import chest_patch_flow as flow
 
 
 def bra_mask(shape=(300, 300), dy=0):

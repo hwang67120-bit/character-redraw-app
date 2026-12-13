@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw
 
-from genai_lab.body_morphology import BodyMorphologyVector, freeze_body_morphology
-from genai_lab.body_morphology_similarity import (
+from genai_lab.core.body_morphology import BodyMorphologyVector, freeze_body_morphology
+from genai_lab.core.body_morphology_similarity import (
     BodyMorphologySimilaritySettings,
     evaluate_body_morphology_similarity,
 )

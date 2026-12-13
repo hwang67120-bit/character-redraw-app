@@ -24,9 +24,9 @@ ENV = dict(
 )
 ENV.pop("GENAI_QWEN_SESSION_REUSE", None)
 FAKE = r'''
-import sys, genai_lab.qwen_pose_worker as w
+import sys, genai_lab.app.workers.qwen_pose_worker as w
 def fake_generate(request, directory, record, cache=None):
-    import genai_lab.qwen_free_generation   # numpy·cv2 네이티브 모듈 — 요청 38에서 멈춘 가져오기
+    import genai_lab.app.qwen_free_generation   # numpy·cv2 네이티브 모듈 — 요청 38에서 멈춘 가져오기
     import numpy
     record["fake_generation"] = dict(numpy=numpy.__version__, cache_job=getattr(cache, "job", None))
     (directory / "raw.png").write_bytes(b"fake")
@@ -49,7 +49,7 @@ def job(control, n, request_text):
 
 def start(python, control, parent, extra=(), fake=False, log_name="worker.log"):
     args = ["--session", str(control)] + (["--parent-pid", str(parent[0]), "--parent-created", repr(parent[1])] if parent else []) + list(extra)
-    cmd = [python, "-c", FAKE] + args if fake else [python, "-m", "genai_lab.qwen_pose_worker"] + args
+    cmd = [python, "-c", FAKE] + args if fake else [python, "-m", "genai_lab.app.workers.qwen_pose_worker"] + args
     log = (control.parent / f"{control.name}-{log_name}").open("w", encoding="utf-8")
     return subprocess.Popen(cmd, cwd=str(ROOT), env=ENV, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT), log
 
@@ -131,7 +131,7 @@ def main(argv):
     control.mkdir()
     pidfile = out / "C3-child.pid"
     helper = (f"import os, subprocess, sys, time, psutil; me=(os.getpid(), psutil.Process(os.getpid()).create_time()); "
-              f"p=subprocess.Popen([{python!r}, '-m', 'genai_lab.qwen_pose_worker', '--session', {str(control)!r}, '--parent-pid', str(me[0]), "
+              f"p=subprocess.Popen([{python!r}, '-m', 'genai_lab.app.workers.qwen_pose_worker', '--session', {str(control)!r}, '--parent-pid', str(me[0]), "
               f"'--parent-created', repr(me[1])], cwd={str(ROOT)!r}, stdin=subprocess.DEVNULL); "
               f"open({str(pidfile)!r}, 'w').write(str(p.pid)); time.sleep(600)")
     parent = subprocess.Popen([sys.executable, "-c", helper], env=ENV)
@@ -158,7 +158,7 @@ def main(argv):
            worker_tree=tree, ended=ended.get("reason"), limit_seconds=30)
 
     # C4 취소(QwenSession.kill) — 실제 실행기 클래스로, 멈췄던 요청을 처리하는 중에
-    from genai_lab.qwen_session import QwenSession
+    from genai_lab.app.qwen_session import QwenSession
     control = out / "C4" / "qwen-session"
     (out / "C4").mkdir()
     folder = out / "C4" / "qwen"

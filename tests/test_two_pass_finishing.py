@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import pytest
 from PIL import Image
-from genai_lab.studio_generation import StudioResults
-from genai_lab.proportion_inputs import sha
-from genai_lab.qwen_record_io import write_json
+from genai_lab.app.studio_generation import StudioResults
+from genai_lab.core.proportion_inputs import sha
+from genai_lab.core.qwen_record_io import write_json
 from test_studio_proportion import two_pass_batch
 
 
@@ -82,7 +82,7 @@ def test_changed_redraw_image_is_rejected(tmp_path):
 
 
 def test_adoption_and_verification_check_finishing_against_the_viewed_source(tmp_path, monkeypatch):
-    from genai_lab import studio_optional_finishing as optional
+    from genai_lab.app import studio_optional_finishing as optional
     result = pasted_results(tmp_path)
     seen = []
 

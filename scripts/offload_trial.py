@@ -69,8 +69,8 @@ def main(argv):
     argv = [a for a in argv if a != "--dry"]
     base_request, base_raw, python, out = Path(argv[0]), Path(argv[1]), argv[2], Path(argv[3])
     order = tuple(argv[4:]) or ORDER
-    from genai_lab.child_env import child_environment
-    from genai_lab.qwen_pose_settings import OFFLOAD_ARGS, QwenPoseSettings
+    from genai_lab.infra.child_env import child_environment
+    from genai_lab.core.qwen_pose_settings import OFFLOAD_ARGS, QwenPoseSettings
     import psutil
     out.mkdir(parents=True)
     base = json.loads(base_request.read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def main(argv):
         sampler.start()
         start = time.time()
         with (directory / "worker.log").open("w", encoding="utf-8") as log:
-            proc = subprocess.Popen([python, "-m", "genai_lab.qwen_pose_worker", str(directory / "request.json")], cwd=str(ROOT),
+            proc = subprocess.Popen([python, "-m", "genai_lab.app.workers.qwen_pose_worker", str(directory / "request.json")], cwd=str(ROOT),
                                     env=child_environment(), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             try:

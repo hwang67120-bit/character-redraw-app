@@ -8,10 +8,10 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from genai_lab.style_redraw_flux import (COLOUR_SHIFT_CAP, body_part_tags, colour_match, flux_prompt, hand_flag, missing_body_parts,
+from genai_lab.core.style_redraw_flux import (COLOUR_SHIFT_CAP, body_part_tags, colour_match, flux_prompt, hand_flag, missing_body_parts,
                                          part_masks)
-from genai_lab.style_redraw_pipeline import run_style_redraw
-from genai_lab.style_reference_colors import rgb_to_lab
+from genai_lab.app.style_redraw_pipeline import run_style_redraw
+from genai_lab.core.style_reference_colors import rgb_to_lab
 
 
 class TestFluxHelpers(unittest.TestCase):
@@ -41,8 +41,8 @@ class TestFluxHelpers(unittest.TestCase):
 
     def test_framing_follows_how_much_of_the_body_the_original_shows(self):
         # D-247: 상반신 원본에 전신을 강제로 그리면 없는 다리를 지어내 비율·옷이 오염됨 → 원본이 보여 준 만큼만
-        from genai_lab.scene_composer import compose_scene
-        from genai_lab.style_redraw_flux import COWBOY_FRAMING, FULL_BODY_FRAMING, UPPER_FRAMING, framing
+        from genai_lab.core.scene_composer import compose_scene
+        from genai_lab.core.style_redraw_flux import COWBOY_FRAMING, FULL_BODY_FRAMING, UPPER_FRAMING, framing
         self.assertEqual(framing({"full_body": 0.9}), FULL_BODY_FRAMING)
         self.assertEqual(framing({"pink_footwear": 0.97}), FULL_BODY_FRAMING)
         self.assertEqual(framing({"upper_body": 0.8, "belt": 0.7, "pants": 0.6}), COWBOY_FRAMING)      # T009: 허리·바지 보임
@@ -61,7 +61,7 @@ class TestFluxHelpers(unittest.TestCase):
 
     def test_male_and_garment_words_are_written_out(self):
         # D-249: 남성이 여성 얼굴로, 옷 그림의 옷이 안 입혀짐 → 남성 문장·옷 그림 낱말
-        from genai_lab.style_redraw_flux import MALE_SENTENCE
+        from genai_lab.core.style_redraw_flux import MALE_SENTENCE
         p = flux_prompt([dict(text="black hair")], with_garment=True, body_parts=(), scene="Walking.", gender="male",
                         garment_words=["black vest", "white shirt"])
         self.assertIn(MALE_SENTENCE, p)
@@ -74,7 +74,7 @@ class TestFluxHelpers(unittest.TestCase):
 
     def test_furry_characters_get_a_weaker_style_lora(self):
         # D-245: 사람 캐릭터로 학습한 그림체 LoRA가 털 수인 얼굴을 사람 쪽으로 당김 → 원본 태그로 판별해 세기 0.3
-        from genai_lab.style_redraw_flux import FURRY_STYLE_LORA_WEIGHT, STYLE_LORA_WEIGHT, style_lora_weight
+        from genai_lab.core.style_redraw_flux import FURRY_STYLE_LORA_WEIGHT, STYLE_LORA_WEIGHT, style_lora_weight
         self.assertEqual(FURRY_STYLE_LORA_WEIGHT, 0.0)   # D-255: 털 수인은 학습한 그림체 없이 기본 그림체만
         self.assertEqual(style_lora_weight({"furry": 0.97, "furry_female": 0.98}), FURRY_STYLE_LORA_WEIGHT)
         self.assertEqual(style_lora_weight({"furry_male": 0.6}), FURRY_STYLE_LORA_WEIGHT)
@@ -85,7 +85,7 @@ class TestFluxHelpers(unittest.TestCase):
 
     def test_prompt_starts_with_style_lora_trigger_and_names_part_kinds(self):
         # D-236: 그림체 LoRA 트리거 낱말이 맨 앞, 귀·꼬리 종류를 적으면 LoRA가 귀 모양을 바꾸지 못했다(9/9)
-        from genai_lab.style_redraw_flux import STYLE_LORA_TRIGGER
+        from genai_lab.core.style_redraw_flux import STYLE_LORA_TRIGGER
         for p in (flux_prompt([]), flux_prompt([], with_garment=True), flux_prompt([], scene="Walking in a park.")):
             self.assertTrue(p.startswith(STYLE_LORA_TRIGGER + " "))
 
@@ -141,7 +141,7 @@ class TestFluxHelpers(unittest.TestCase):
         self.assertLess(down["hair"][0], 0)
 
     def test_output_size_is_the_chosen_high_resolution(self):
-        from genai_lab.style_redraw_flux import OUTPUT_SIZE
+        from genai_lab.core.style_redraw_flux import OUTPUT_SIZE
         self.assertEqual(OUTPUT_SIZE, (1024, 1360))                               # D-230 사용자가 고정한 그림체(처음부터 고해상도)
         self.assertTrue(all(v % 16 == 0 for v in OUTPUT_SIZE))                    # FLUX 잠재 격자에 맞는 크기
 

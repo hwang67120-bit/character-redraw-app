@@ -5,11 +5,11 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from genai_lab.reference_features import tag_scope, automatic_feature_selection
-from genai_lab.reference_prompt_budget import build_reference_prompt, PromptBudgetError
-from genai_lab.character_tag_review import CharacterTagReview
-from genai_lab.clothing_reference_generation import prepare_design_reference_request
-from genai_lab.request import CharacterFramingType
+from genai_lab.core.reference_features import tag_scope, automatic_feature_selection
+from genai_lab.core.reference_prompt_budget import build_reference_prompt, PromptBudgetError
+from genai_lab.ui.character_tag_review import CharacterTagReview
+from genai_lab.core.clothing_reference_generation import prepare_design_reference_request
+from genai_lab.core.request import CharacterFramingType
 
 
 class Tokenizer:
@@ -177,7 +177,7 @@ def test_live_prompt_preview_blocks_overflow_then_recovers():
 
 
 def test_garment_summary_filters_people_and_hides_details(monkeypatch):
-    from genai_lab import legacy_gui_dialogs
+    from genai_lab.ui import legacy_gui_dialogs
     app = QApplication.instance() or QApplication([])
     analyzed = SimpleNamespace(
         tag_candidates=candidates('jacket', 'blue_shirt', 'blue_hair', '1girl', 'white_background', 'novel_detail'),
@@ -206,7 +206,7 @@ def test_garment_summary_filters_people_and_hides_details(monkeypatch):
 
 
 def test_tokenizer_preflight_loads_only_two_tokenizers(monkeypatch):
-    from genai_lab.reference_prompt_budget import load_reference_tokenizers
+    from genai_lab.core.reference_prompt_budget import load_reference_tokenizers
     calls = []
 
     class MockTokenizer:

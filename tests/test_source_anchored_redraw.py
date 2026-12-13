@@ -3,7 +3,7 @@ import unittest
 
 from PIL import Image
 
-from genai_lab import source_anchored_redraw as sar
+from genai_lab.experiments import source_anchored_redraw as sar
 
 
 class SourceAnchoredRedrawTests(unittest.TestCase):

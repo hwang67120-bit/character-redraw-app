@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 from PIL import Image
-from genai_lab.style_redraw_anatomy import assess_hands, candidate_anatomy, gate_correction
-from genai_lab.style_redraw_results import StyleRedrawResults
-from genai_lab.style_redraw_pipeline import run_style_redraw, run_style_part_combine
+from genai_lab.core.style_redraw_anatomy import assess_hands, candidate_anatomy, gate_correction
+from genai_lab.core.style_redraw_results import StyleRedrawResults
+from genai_lab.app.style_redraw_pipeline import run_style_redraw, run_style_part_combine
 
 
 @pytest.mark.parametrize("count,eligible", [(1, True), (2, True), (3, False), (5, False),

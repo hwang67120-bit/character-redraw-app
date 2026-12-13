@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from genai_lab.workflow import (
+from genai_lab.app.workflow import (
     GenerationWorkflowContext,
     GenerationWorkflowStage,
 )

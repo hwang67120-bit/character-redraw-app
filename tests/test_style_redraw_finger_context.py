@@ -2,8 +2,8 @@
 import copy
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_context import annotate_candidate_context, _pixel_digest, CONTEXT_LABELS
-from genai_lab.style_redraw_finger_structure import assess_finger_structure
+from genai_lab.core.style_redraw_finger_context import annotate_candidate_context, _pixel_digest, CONTEXT_LABELS
+from genai_lab.core.style_redraw_finger_structure import assess_finger_structure
 
 
 def inputs():

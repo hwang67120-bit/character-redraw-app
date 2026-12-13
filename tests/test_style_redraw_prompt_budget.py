@@ -1,10 +1,10 @@
 """지시 축약 후 참조 역할, 자유 문장, 반복 보정의 보존 계약."""
 import pytest
-from genai_lab.style_redraw_prompt import (
+from genai_lab.core.style_redraw_prompt import (
     compact_flux_prompt, compact_scene, corrected_rejection_prompt,
     automatic_correction_prompt, BACKGROUND_DETAIL_V8, UPPER_SCENE_FRAMING,
 )
-from genai_lab.style_redraw_flux import STYLE, STYLE_LORA_TRIGGER, UPPER_FRAMING
+from genai_lab.core.style_redraw_flux import STYLE, STYLE_LORA_TRIGGER, UPPER_FRAMING
 
 
 def prepared():
@@ -62,7 +62,7 @@ def test_missing_items_are_kept_with_correct_reference_and_only_duplicates_remov
 
 
 def test_legacy_correction_uses_original_contract():
-    from genai_lab.identity_autofix import fixed_prompt, garment_fix_sentence
+    from genai_lab.core.identity_autofix import fixed_prompt, garment_fix_sentence
     p = dict(prompt="Keep the same face, pose and scene.", prompt_format_version=3)
     expected = fixed_prompt(p["prompt"], ["green_eyes"])
     sentence = garment_fix_sentence(["white_shirt"])
@@ -93,8 +93,8 @@ def test_long_free_text_is_not_silently_cut():
 
 
 def test_full_body_camera_margin_does_not_expand_upper_body_input():
-    from genai_lab.style_redraw_prompt import compact_flux_prompt
-    from genai_lab.style_redraw_flux import FULL_BODY_FRAMING, UPPER_FRAMING
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt
+    from genai_lab.core.style_redraw_flux import FULL_BODY_FRAMING, UPPER_FRAMING
     full = compact_flux_prompt([], scene="standing calmly", shot=FULL_BODY_FRAMING)
     upper = compact_flux_prompt([], scene="standing calmly", shot=UPPER_FRAMING)
     assert "both feet and space below the soles" in full["sections"]["framing"]

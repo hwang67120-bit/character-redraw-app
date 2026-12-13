@@ -4,8 +4,8 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from genai_lab import removal_diagnostics as diagnostics
-from genai_lab.body_comparison import create_human_agnostic_image_candidate
+from genai_lab.core import removal_diagnostics as diagnostics
+from genai_lab.core.body_comparison import create_human_agnostic_image_candidate
 
 
 def records():

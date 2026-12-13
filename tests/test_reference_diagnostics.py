@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 from PIL import Image
 import pytest
-from genai_lab.reference_diagnostics import timed_stage
-from genai_lab.reference_diagnostics import verify_and_save_ip_adapter_input
+from genai_lab.core.reference_diagnostics import timed_stage
+from genai_lab.core.reference_diagnostics import verify_and_save_ip_adapter_input
 import json
 import numpy as np
 
@@ -59,7 +59,7 @@ def test_contrast_is_not_called_valid_texture_and_input_is_unchanged(tmp_path):
 @pytest.mark.parametrize('fails', [False, True])
 def test_timing_captures_completion_or_failure_without_swallowing(monkeypatch, fails):
     clock = iter([10., 12.5])
-    monkeypatch.setattr('genai_lab.reference_diagnostics.perf_counter', lambda: next(clock))
+    monkeypatch.setattr('genai_lab.core.reference_diagnostics.perf_counter', lambda: next(clock))
     messages, timings = [], {}
     log = SimpleNamespace(write_stage=lambda *args: messages.append(args))
 

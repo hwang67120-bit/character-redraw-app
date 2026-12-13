@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from genai_lab.style_redraw_anatomy import BODY_CHECK_CATEGORIES, body_check_reasons
+from genai_lab.core.style_redraw_anatomy import BODY_CHECK_CATEGORIES, body_check_reasons
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -87,7 +87,7 @@ def test_garment_pose_trial_runs_three_conditions_with_fakes(tmp_path, monkeypat
     sys.path.insert(0, str(ROOT / "scripts/style_checks"))
     import garment_pose_trial as g
     import pose_sentence_trial as t
-    from genai_lab import studio_generation, style_redraw_pipeline
+    from genai_lab.app import studio_generation, style_redraw_pipeline
 
     def fake_results(directory, seeds):
         directory = Path(directory)
@@ -153,7 +153,7 @@ def test_app_default_runs_official_entry_with_garment_and_scene(tmp_path, monkey
     from PIL import Image
     sys.path.insert(0, str(ROOT / "scripts/style_checks"))
     import garment_pose_trial as g
-    from genai_lab import studio_generation, style_redraw_pipeline
+    from genai_lab.app import studio_generation, style_redraw_pipeline
     run = tmp_path / "run"
     (run / "flux").mkdir(parents=True)
     Image.new("RGB", (8, 8)).save(run / "flux" / "garment.png")
@@ -186,8 +186,8 @@ def test_one_pose_cases_new_then_old_with_only_two_phrases_reverted(tmp_path, mo
     from PIL import Image
     sys.path.insert(0, str(ROOT / "scripts/style_checks"))
     import one_pose_cases as m
-    from genai_lab import studio_generation, style_redraw_pipeline
-    from genai_lab.style_redraw_prompt import compact_flux_prompt
+    from genai_lab.app import studio_generation, style_redraw_pipeline
+    from genai_lab.core.style_redraw_prompt import compact_flux_prompt
     case, garment, character, _ = m.CASES[0]
     for rel in (garment, character):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)

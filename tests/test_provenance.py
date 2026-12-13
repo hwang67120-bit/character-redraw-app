@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from genai_lab.provenance import (
+from genai_lab.infra.provenance import (
     RunProvenance, TrackedConfig, adapter_loaded, observe_attempt,
     observe_gate, plain, recorder, track_config,
 )
@@ -193,13 +193,13 @@ def test_declared_comes_from_file_not_effective_override(tmp_path):
 
 def test_json_safe_replay_serialization_does_not_read_every_key(tmp_path):
     c = tracked(tmp_path, {"inactive": {"id": "never"}, "active": 1})
-    from genai_lab.generation_replay import _json_safe
+    from genai_lab.app.generation_replay import _json_safe
     assert _json_safe(c)["inactive"]["id"] == "never"
     assert recorder(c).read == {}
 
 
 def test_plain_caller_alias_is_not_replaced_or_claimed_fully_tracked(tmp_path):
-    from genai_lab.provenance import ensure_recorder
+    from genai_lab.infra.provenance import ensure_recorder
     section = {}
     config = {"approval": section}
     rec = ensure_recorder(config, root=tmp_path)

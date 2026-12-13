@@ -7,15 +7,15 @@ import time
 import pytest
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox
-from genai_lab import studio_optional_finishing as optional
-from genai_lab import studio_finishing as finishing
-from genai_lab import studio_background as background
-from genai_lab import studio_controller as ui
-from genai_lab.studio_generation import StudioResults, StudioRuntime
-from genai_lab.studio_finishing_gui import FinishingComparisonDialog, choose_finished
-from genai_lab.onepass_generation import OnePassCancelled
-from genai_lab.qwen_record_io import write_json
-from genai_lab.proportion_inputs import sha, json_value
+from genai_lab.app import studio_optional_finishing as optional
+from genai_lab.app import studio_finishing as finishing
+from genai_lab.app import studio_background as background
+from genai_lab.ui import studio_controller as ui
+from genai_lab.app.studio_generation import StudioResults, StudioRuntime
+from genai_lab.ui.studio_finishing_gui import FinishingComparisonDialog, choose_finished
+from genai_lab.core.onepass_generation import OnePassCancelled
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.core.proportion_inputs import sha, json_value
 from gui_main import GenAILabWindow
 from test_studio_finishing import batch_at, Backend, Foreground
 from test_studio_generation import wait_for

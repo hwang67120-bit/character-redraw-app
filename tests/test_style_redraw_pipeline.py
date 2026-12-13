@@ -8,8 +8,8 @@ import unittest
 
 from PIL import Image
 
-from genai_lab.style_redraw_pipeline import run_style_redraw
-from genai_lab.style_redraw_worker import joints_from_pose, support_warnings
+from genai_lab.app.style_redraw_pipeline import run_style_redraw
+from genai_lab.app.workers.style_redraw_worker import joints_from_pose, support_warnings
 
 RUNTIME = SimpleNamespace(
     model_cache=Path("cache"), head_semantic_repo=Path("repo"), head_semantic_checkpoint=Path("ckpt")
@@ -51,7 +51,7 @@ class TestCancel(unittest.TestCase):
 
     def test_running_process_is_stopped_on_cancel(self):
         import sys
-        from genai_lab.style_redraw_pipeline import StyleRedrawCancelled, run_process
+        from genai_lab.app.style_redraw_pipeline import StyleRedrawCancelled, run_process
         with TemporaryDirectory() as temp:
             t0 = time.time()
             asked = time.time() + 1.0
@@ -66,7 +66,7 @@ class TestCancel(unittest.TestCase):
     def test_timeout_stops_the_process_and_normal_exit_returns_code(self):
         import subprocess
         import sys
-        from genai_lab.style_redraw_pipeline import run_process
+        from genai_lab.app.style_redraw_pipeline import run_process
         with TemporaryDirectory() as temp:
             with self.assertRaises(subprocess.TimeoutExpired):
                 run_process([sys.executable, "-c", "import time; time.sleep(60)"], Path(temp) / "a.txt", 1.0)
@@ -245,7 +245,7 @@ def test_confirmed_body_build_saved_for_worker(tmp_path):
 
 def test_candidate_count_saved_for_worker_and_bad_count_refused(tmp_path):
     """후보 수(11/25 사용자, 2.0): 3~6장만, seed는 42부터 차례로. 기본(None)은 지금과 같은 42·43·44."""
-    from genai_lab.style_redraw_flux import SEEDS, candidate_seeds
+    from genai_lab.core.style_redraw_flux import SEEDS, candidate_seeds
     assert candidate_seeds() == SEEDS == candidate_seeds(3) == (42, 43, 44)
     assert candidate_seeds(6) == (42, 43, 44, 45, 46, 47)
     source = tmp_path / "source.png"

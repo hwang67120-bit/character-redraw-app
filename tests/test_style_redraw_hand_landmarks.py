@@ -1,8 +1,8 @@
 """고정 관절 출력이 실제 손가락 수 판정으로 오인되지 않는지 검사한다."""
 import copy
 import pytest
-from genai_lab.style_redraw_hand_landmarks import summarize_hand_landmarks
-from genai_lab.style_redraw_finger_structure import assess_finger_structure
+from genai_lab.core.style_redraw_hand_landmarks import summarize_hand_landmarks
+from genai_lab.core.style_redraw_finger_structure import assess_finger_structure
 
 SHA = "a" * 64
 

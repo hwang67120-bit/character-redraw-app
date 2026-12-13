@@ -14,7 +14,7 @@ MALE_TAGS = {"1boy": 0.98, "male_focus": 0.9, "short_hair": 0.8, "hoodie": 0.9, 
 
 
 def prepare(confirmed_gender):
-    from genai_lab import style_redraw_worker as worker
+    from genai_lab.app.workers import style_redraw_worker as worker
 
     class Tagger:
         def __init__(self, *a, **k):
@@ -34,9 +34,9 @@ def prepare(confirmed_gender):
         image = Image.new("RGB", (32, 32), "white")
         image.save(directory / "character.png")
         masks = {k: np.zeros((32, 32), bool) for k in ("skin", "hair", "upper", "lower")}
-        with patch("genai_lab.clothing_analysis.WdTagSession", Tagger), \
+        with patch("genai_lab.core.clothing_analysis.WdTagSession", Tagger), \
              patch.object(worker, "person_and_parts", return_value=({}, masks)), \
-             patch("genai_lab.character_features.extract_features", return_value={}), \
+             patch("genai_lab.core.character_features.extract_features", return_value={}), \
              patch.object(worker, "count_hands", return_value=[2]), \
              patch.object(worker, "prompt_delivery", return_value=dict(state="ready", token_count=300, limit=512, truncated=False)):
             worker.prepare_flux(directory, dict(model_cache=temp, confirmed_gender=confirmed_gender), image, np.asarray(image),

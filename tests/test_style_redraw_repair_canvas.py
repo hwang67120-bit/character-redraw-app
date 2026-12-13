@@ -8,7 +8,7 @@ import pytest
 import torch
 from PIL import Image
 from diffusers import FlowMatchEulerDiscreteScheduler
-from genai_lab.style_redraw_local_repair import create_shared_inpaint, encode_repair_canvas, restore_outside_mask
+from genai_lab.core.style_redraw_local_repair import create_shared_inpaint, encode_repair_canvas, restore_outside_mask
 
 class CpuModule(torch.nn.Module):
     def __init__(self):
@@ -149,8 +149,8 @@ def test_invalid_grid_or_mask_rejected_before_vae():
 
 @pytest.mark.parametrize("strength", [.6, .8])
 def test_complete_draw_adapter_preserves_full_canvas(strength, monkeypatch):
-    from genai_lab.style_redraw_local_repair import draw_shared_inpaint
-    import genai_lab.flux_prompt_delivery as delivery
+    from genai_lab.core.style_redraw_local_repair import draw_shared_inpaint
+    import genai_lab.core.flux_prompt_delivery as delivery
     p = pipeline()
     cleaned = []
     owner = SimpleNamespace(config=p.config, components=p.components,

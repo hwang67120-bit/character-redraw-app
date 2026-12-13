@@ -1,6 +1,6 @@
 import pytest
 from PIL import Image
-from genai_lab.style_redraw_finger_focus import (
+from genai_lab.core.style_redraw_finger_focus import (
     candidate_pixel_sha256, prepare_index_tip_repair, inspect_finger_focus_masks,
 )
 

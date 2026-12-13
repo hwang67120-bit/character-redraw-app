@@ -2,7 +2,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
 
 from scripts.generation_inputs import resolve_inference_size
-from genai_lab.generation_resolution_review import GenerationResolutionDialog
+from genai_lab.ui.generation_resolution_review import GenerationResolutionDialog
 
 
 def test_sizes_preserve_original_default_and_ratio():

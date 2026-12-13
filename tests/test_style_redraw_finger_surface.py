@@ -3,8 +3,8 @@ import copy
 import json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_finger_surface import assess_tip_surface_evidence
-from genai_lab.style_redraw_finger_ownership import image_digest
+from genai_lab.core.style_redraw_finger_surface import assess_tip_surface_evidence
+from genai_lab.core.style_redraw_finger_ownership import image_digest
 
 
 def fixture():

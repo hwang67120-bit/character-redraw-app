@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 import pytest
-from genai_lab.identity_measurement import measure_pixels
-from genai_lab.identity_report import compare_measurements, summary
+from genai_lab.core.identity_measurement import measure_pixels
+from genai_lab.core.identity_report import compare_measurements, summary
 
 
 def synthetic():

@@ -3,7 +3,7 @@
 ## 결론부터
 - 자유 생성 = **기준 이미지 + 확정된 특징표 + 요청(자세·구도·시점·배경·상황 문장, 없으면 무작위 전신 자세) → 새 그림 1장 → 특징 유지 검증 → 사람 승인**. 완성 기준 2단계(새 작품의 동일성: 특징 유지, 픽셀 아님)와 3단계(새로운 연출)를 겨냥한다.
 - 편집 단계와 다른 점 하나: **머리를 원본 픽셀로 붙이지 않는다.** 특징표(D-119~121)로 유지 조건을 주고 결과에서 특징을 비교하며, 동일성은 사람이 최종 판정한다. 그래서 결과 쪽 분할이 필요하다.
-- 2026-10-14 사용자 승인: 아래 7절의 5개를 모두 권고대로 확정했다(① Qwen 유지 ② 배경 허용 ③ 요청은 연출만 ④ 기준 이미지 둘 다 ⑤ 무작위 자세 고정 목록). 공통 함수 `genai_lab/free_generation_pipeline.py`(`run_free_generation`)와 작업실 자유 생성 버튼을 연결했다. CPU 검증과 GPU 품질 측정은 분리하며 요청 20은 아직 초안이다.
+- 2026-10-14 사용자 승인: 아래 7절의 5개를 모두 권고대로 확정했다(① Qwen 유지 ② 배경 허용 ③ 요청은 연출만 ④ 기준 이미지 둘 다 ⑤ 무작위 자세 고정 목록). 공통 함수 `genai_lab/app/free_generation_pipeline.py`(`run_free_generation`)와 작업실 자유 생성 버튼을 연결했다. CPU 검증과 GPU 품질 측정은 분리하며 요청 20은 아직 초안이다.
 
 ## 1. 입력 계약
 | 입력 | 내용 | 출처 |
@@ -106,7 +106,7 @@
 2. **생성 쪽 변경 조건**(셋 다): ① 캐릭터 하나에 맞춘 것이 아닌 공통 변경, ② 같은 실패 분류가 운영 판정에서 **2명 이상** 반복, ③ 미리 정한 기준으로 **한 요인만 바꾼** GPU 확인(요청 28 방식) 통과. 못 미치면 버린다.
 3. **판정·보정 쪽 변경**(검출 문턱·자동 보정 채택 조건)은 저장된 결과와 사람 판정으로 **오프라인 채점 먼저**(D-137 방식). 악화 1건이면 연결하지 않는다.
 4. **새 그림 절차**: 입력 확인(성인·성별·귀·꼬리·날개 예/아니오) → 고정 조합 생성 → 자동 판별(고정 실패 분류표, `genai_lab/free_generation_metrics.TAXONOMY`) → 검증된 자동 보정만(지금은 한 가지 색 계열 머리색, D-137) → 사람 선택·승인 → 20건마다 집계(`scripts/free_generation_metrics.py`).
-5. **특징 선택 단계**(`genai_lab/feature_selection.py`): 특징마다 조건/관찰/요청 때문에 제외로 나누고 이미지 근거 충돌을 `trace.input_facts.feature_selection.warnings`에 남긴다. 지시문은 바꾸지 않는다(1번). 검증 기준에서는 지우지 않는다.
+5. **특징 선택 단계**(`genai_lab/core/feature_selection.py`): 특징마다 조건/관찰/요청 때문에 제외로 나누고 이미지 근거 충돌을 `trace.input_facts.feature_selection.warnings`에 남긴다. 지시문은 바꾸지 않는다(1번). 검증 기준에서는 지우지 않는다.
 6. 반복되지 않은 실패는 사용자 안내 경고로만 남기고 **판정 결과를 바꾸지 않는다**(실패를 사후에 '지원 범위 밖'으로 돌려 통과 처리하지 않는다).
 7. **시험 방식 — 8단계로 거르고 40단계로 확인**(2026-10-21, D-143·D-144): 생성 쪽 한 요인 시험은 먼저 `experiment=dict(lightning8=True, single_attempt=True)`(8단계 가속, 한 줄 약 10분)로 훑고, 기준을 넘는 변경만 같은 줄·같은 seed를 40단계(제품 설정)로 다시 만들어 판정한다. 8단계에서 좋다고 40단계에서도 좋다고 보지 않는다(요청 30 F5: 8단계에서만 머리가 새까매짐). **최종 결과·운영 판정·기준선 측정은 늘 40단계.** 대조군은 같은 조건의 이전 결과를 다시 쓴다(같은 조건이면 픽셀까지 재현, 요청 28 A0).
 8. **캐릭터 특징의 중요도**(사용자 기준): 작은 머리 장식(꽃 장식 등)이 바뀐 것만으로는 실패로 세지 않는다(D-143). 판정 이유는 고정 실패 분류표로 기록한다.
@@ -114,7 +114,7 @@
 ## 12. 승인·저장·실패 처리 — 지금 동작 (2026-10-24 기록, D-181)
 
 > 초기 시나리오([history/SCENARIOS_2026-08.md](history/SCENARIOS_2026-08.md))에서 지금도 유효한데 현행 문서에 없던 요구사항(S15·S16·S17)을 옮기고, 코드의 지금 동작을 그대로 적었다. **이번 기록으로 제품 동작은 바꾸지 않았다.** 괄호 안 Sn은 초기 시나리오 대응표 번호.
-> 코드: `genai_lab/free_generation_results.py`(`FreeGenerationResults` — `approve_saved_by_user`·`reject_and_next`·`export`), `genai_lab/studio_product.py`(`save`), `genai_lab/studio_controller.py`(`save`).
+> 코드: `genai_lab/core/free_generation_results.py`(`FreeGenerationResults` — `approve_saved_by_user`·`reject_and_next`·`export`), `genai_lab/ui/studio_product.py`(`save`), `genai_lab/ui/studio_controller.py`(`save`).
 
 ### 12-1. 결과 상태
 

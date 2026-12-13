@@ -1,4 +1,4 @@
-from genai_lab import lash_colour_gate as g
+from genai_lab.core import lash_colour_gate as g
 
 
 def rec(skin, **eyes):
@@ -50,7 +50,7 @@ def test_partial_counts_only_when_allowed():
 
 def test_colour_words():
     # 11/30 2차: 사람 색상환(HSV) 기준 — 1차(Lab 색상각)는 파랑·남색을 'violet'으로 불러 G43 파란 속눈썹을 보라로 그리게 했음
-    from genai_lab import lash_correction as lc
+    from genai_lab.core import lash_correction as lc
     import numpy as np
 
     def lab(rgb):

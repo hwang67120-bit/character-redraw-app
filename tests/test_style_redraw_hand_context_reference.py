@@ -5,7 +5,7 @@ import torch
 from PIL import Image
 from test_style_redraw_repair_canvas import pipeline, fixtures
 from test_style_redraw_structure_reference import owner_for
-from genai_lab.style_redraw_local_repair import (
+from genai_lab.core.style_redraw_local_repair import (
     create_shared_inpaint, encode_repair_canvas, filter_canvas_reference_tokens,
 )
 

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from genai_lab.common_prompt_embeddings import (
+from genai_lab.core.common_prompt_embeddings import (
     encode_common_prompt_embeddings,
     validate_common_prompt_embeddings,
 )

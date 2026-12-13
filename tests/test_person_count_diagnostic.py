@@ -1,6 +1,6 @@
 from PIL import Image
 
-from genai_lab.person_count_diagnostic import evaluate_person_count
+from genai_lab.core.person_count_diagnostic import evaluate_person_count
 
 
 def config(**overrides):

@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from genai_lab.hair_inpaint_guard import (
+from genai_lab.core.hair_inpaint_guard import (
     evaluate_hair_promotion,
     guarded_hair_composite,
     resolve_hair_boundary_guard,

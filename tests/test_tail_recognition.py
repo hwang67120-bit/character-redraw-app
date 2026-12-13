@@ -10,13 +10,13 @@ import pytest
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QDialog, QCheckBox, QPushButton, QMessageBox
 
-from genai_lab.qwen_preservation import json_sha, file_sha
-from genai_lab.qwen_record_io import write_json
-from genai_lab.qwen_tail_edit import assemble_tail_prompt, make_tail_request, validate_tail_request
-from genai_lab.tail_recognition import (FIELDS, RecognitionSettings, recognize_tail, observation_key,
+from genai_lab.core.qwen_preservation import json_sha, file_sha
+from genai_lab.core.qwen_record_io import write_json
+from genai_lab.app.qwen_tail_edit import assemble_tail_prompt, make_tail_request, validate_tail_request
+from genai_lab.app.tail_recognition import (FIELDS, RecognitionSettings, recognize_tail, observation_key,
     approve_observations, validate_fields, verify_approval)
-from genai_lab.tail_recognition_worker import parse_observation
-from genai_lab.onepass_generation import OnePassCancelled
+from genai_lab.app.workers.tail_recognition_worker import parse_observation
+from genai_lab.core.onepass_generation import OnePassCancelled
 from test_qwen_tail import assets, spec_at, runtime, simple_batch, CHECKS
 
 
@@ -224,7 +224,7 @@ def test_strict_parser_rejects_missing_or_extra_fields():
 
 
 def test_review_requires_confirmation_and_can_exclude_wrong_color(tmp_path):
-    import genai_lab.qwen_tail_gui as gui
+    import genai_lab.ui.qwen_tail_gui as gui
     app = QApplication.instance() or QApplication([])
     spec = spec_at(tmp_path)
     captured = []
@@ -244,8 +244,8 @@ def test_review_requires_confirmation_and_can_exclude_wrong_color(tmp_path):
 
 @pytest.mark.parametrize("adopt", [True, False])
 def test_gui_recognition_exits_before_edit_and_cancel_keeps_images(tmp_path, monkeypatch, adopt):
-    import genai_lab.qwen_tail_gui as gui
-    import genai_lab.tail_recognition as recognition
+    import genai_lab.ui.qwen_tail_gui as gui
+    import genai_lab.app.tail_recognition as recognition
     from gui_main import GenAILabWindow
     from types import SimpleNamespace
     app = QApplication.instance() or QApplication([])
@@ -315,7 +315,7 @@ def test_gui_recognition_exits_before_edit_and_cancel_keeps_images(tmp_path, mon
 
 
 def test_timeout_joins_worker_and_leaves_failure_record(tmp_path, monkeypatch):
-    import genai_lab.tail_recognition as module
+    import genai_lab.app.tail_recognition as module
     spec = spec_at(tmp_path)
     state = {"joined": False, "calls": 0}
 
@@ -373,7 +373,7 @@ def test_model_response_does_not_change_source_or_crop(tmp_path):
 
 
 def test_copied_attribute_description_is_unknown_and_cannot_be_approved(tmp_path):
-    from genai_lab.tail_recognition import filter_unobserved_fields
+    from genai_lab.app.tail_recognition import filter_unobserved_fields
     values = fields("basis")
     values["face"] = "visible eye color and face shape"
     filtered, notes = filter_unobserved_fields("basis", values)
@@ -386,7 +386,7 @@ def test_copied_attribute_description_is_unknown_and_cannot_be_approved(tmp_path
 
 
 def test_species_guess_is_excluded_instead_of_becoming_a_preservation_command():
-    from genai_lab.tail_recognition import filter_unobserved_fields
+    from genai_lab.app.tail_recognition import filter_unobserved_fields
     values = fields("basis")
     values["ears"] = "cat ears, one on top of head, one on side"
     filtered, notes = filter_unobserved_fields("basis", values)
@@ -396,7 +396,8 @@ def test_species_guess_is_excluded_instead_of_becoming_a_preservation_command():
 
 @pytest.mark.parametrize("settings_exist", [False, True])
 def test_tail_recognition_requires_opt_in_even_with_saved_settings(tmp_path, monkeypatch, settings_exist):
-    from genai_lab import tail_recognition, qwen_tail_gui
+    from genai_lab.app import tail_recognition
+    from genai_lab.ui import qwen_tail_gui
     app = QApplication.instance() or QApplication([])
     source, _ = assets(tmp_path)
     saved = tmp_path / "vision-settings.json"
@@ -416,7 +417,8 @@ def test_tail_recognition_requires_opt_in_even_with_saved_settings(tmp_path, mon
 
 @pytest.mark.parametrize("enabled", [False, True])
 def test_selecting_recognition_environment_preserves_user_opt_in(tmp_path, monkeypatch, enabled):
-    from genai_lab import tail_recognition, qwen_tail_gui
+    from genai_lab.app import tail_recognition
+    from genai_lab.ui import qwen_tail_gui
     app = QApplication.instance() or QApplication([])
     source, _ = assets(tmp_path)
     monkeypatch.setattr(tail_recognition, "settings_path", lambda: tmp_path / "missing.json")
@@ -443,7 +445,7 @@ def test_selecting_recognition_environment_preserves_user_opt_in(tmp_path, monke
     (None, "model_null"),
 ])
 def test_filter_diagnostics_survive_parent_and_cache(tmp_path, value, code):
-    from genai_lab.tail_recognition import filter_observation, read_cache
+    from genai_lab.app.tail_recognition import filter_observation, read_cache
     original = {**fields("basis"), "ears": value}
     worker = filter_observation("basis", {"fields": original, "raw_text": json.dumps(original)})
     parent = filter_observation("basis", worker)
@@ -458,7 +460,7 @@ def test_filter_diagnostics_survive_parent_and_cache(tmp_path, value, code):
 
 
 def test_legacy_cache_recovers_reason_from_raw_without_inference(tmp_path):
-    from genai_lab.tail_recognition import read_cache
+    from genai_lab.app.tail_recognition import read_cache
     original = {**fields("basis"), "ears": "cat ears"}
     cached = {"key": "legacy", "role": "basis", "fields": {**original, "ears": None},
               "unmeasured": {"ears": "모델이 확인하지 못함"}, "raw_text": json.dumps(original)}
@@ -475,14 +477,14 @@ def test_legacy_cache_recovers_reason_from_raw_without_inference(tmp_path):
 
 
 def test_missing_legacy_raw_does_not_invent_filter_reason():
-    from genai_lab.tail_recognition import filter_observation
+    from genai_lab.app.tail_recognition import filter_observation
     result = filter_observation("basis", {"fields": {**fields("basis"), "ears": None}})
     assert result["unmeasured_codes"]["ears"] == "model_null"
     assert result["filtered_raw"] == {}
 
 
 def test_filtered_raw_cannot_be_approved_for_edit(tmp_path):
-    from genai_lab.tail_recognition import filter_observation
+    from genai_lab.app.tail_recognition import filter_observation
     spec = spec_at(tmp_path)
     observation = report(spec)
     observation["observations"]["basis"] = filter_observation("basis", {
@@ -516,8 +518,8 @@ def test_recognition_failure_has_run_error_reason(tmp_path):
 def test_review_shows_filter_reason_and_readonly_raw(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     from PySide6.QtWidgets import QLabel, QPlainTextEdit
-    from genai_lab.tail_recognition import filter_observation
-    from genai_lab.qwen_tail_gui import review_tail_recognition
+    from genai_lab.app.tail_recognition import filter_observation
+    from genai_lab.ui.qwen_tail_gui import review_tail_recognition
     spec = spec_at(tmp_path)
     observation = report(spec)
     observation["observations"]["basis"] = filter_observation("basis", {
@@ -539,7 +541,7 @@ def test_review_shows_filter_reason_and_readonly_raw(tmp_path, monkeypatch):
 
 
 def test_worker_parent_cache_preserve_excluded_raw_end_to_end(tmp_path):
-    from genai_lab.tail_recognition import filter_observation
+    from genai_lab.app.tail_recognition import filter_observation
     seen = []
     original = {**fields("basis"), "ears": "cat-like, pointed, with inner ear fur"}
 
@@ -577,7 +579,7 @@ def test_worker_parent_cache_preserve_excluded_raw_end_to_end(tmp_path):
 
 def test_question_echo_reason_is_preserved_and_prompt_unchanged(tmp_path):
     from copy import deepcopy
-    from genai_lab.tail_recognition import filter_observation
+    from genai_lab.app.tail_recognition import filter_observation
     spec = spec_at(tmp_path)
     observation = report(spec)
     item = filter_observation("basis", {"fields": {

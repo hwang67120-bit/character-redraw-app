@@ -3,7 +3,7 @@ from time import perf_counter
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.extra_parts_analysis import (
+from genai_lab.core.extra_parts_analysis import (
     EarTailAnalyzer,
     create_extra_parts_analyzer,
     deduplicate_ear_candidate_indices,

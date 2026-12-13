@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1] / "genai_lab"
-SCREEN = "genai_lab.studio_controller"
-LOGIC = ("character_features", "identity_anchors", "style_redraw_flux", "style_redraw_worker")
+SCREEN = "genai_lab.ui.studio_controller"
+LOGIC = ("core/character_features", "core/identity_anchors", "core/style_redraw_flux", "app/workers/style_redraw_worker")
 
 
 def imported(name):
-    """파일 하나가 끌어오는 모듈 이름(함수 안의 불러오기 포함). 입력: 파일 이름(확장자 없이). 반환: 집합."""
+    """파일 하나가 끌어오는 모듈 이름(함수 안의 불러오기 포함). 입력: genai_lab 아래 경로(확장자 없이). 반환: 집합."""
     found = set()
     for node in ast.walk(ast.parse((ROOT / f"{name}.py").read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
@@ -31,7 +31,7 @@ def test_logic_file_does_not_import_the_screen_file(name):
 
 
 def test_guess_rules_are_unchanged():
-    from genai_lab.character_features import guessed_body_parts, guessed_gender
+    from genai_lab.core.character_features import guessed_body_parts, guessed_gender
     assert guessed_gender({"character_scores": {"1boy": 0.6, "1girl": 0.88}}) == "female"
     assert guessed_gender({"character_scores": {"1boy": 0.7, "1girl": 0.2}}) == "male"
     assert guessed_gender({"character_scores": {"1boy": 0.49, "1girl": 0.3}}) == "unspecified"
@@ -46,7 +46,7 @@ def test_preferences_file_loads_qt_only_when_it_opens_the_store():
     """새 프로세스에서 불러오기만 하면 Qt가 올라오지 않는다(이미 Qt를 올린 시험 프로세스에서는 볼 수 없어 따로 띄운다)."""
     import subprocess
     import sys
-    code = ("import sys; import genai_lab.character_preferences, genai_lab.onepass_gender; "
+    code = ("import sys; import genai_lab.core.character_preferences, genai_lab.core.onepass_gender; "
             "print(sorted(n for n in sys.modules if n.split('.')[0] == 'PySide6'))")
     done = subprocess.run([sys.executable, "-c", code], cwd=ROOT.parent, capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr
@@ -54,6 +54,7 @@ def test_preferences_file_loads_qt_only_when_it_opens_the_store():
 
 
 def test_screen_uses_the_same_functions():
-    from genai_lab import character_features, studio_controller
+    from genai_lab.core import character_features
+    from genai_lab.ui import studio_controller
     assert studio_controller.guessed_body_parts is character_features.guessed_body_parts
     assert studio_controller.guessed_gender is character_features.guessed_gender

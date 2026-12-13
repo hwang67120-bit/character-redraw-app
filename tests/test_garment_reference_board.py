@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
-from genai_lab.garment_reference_board import prepare_garment_board
+from genai_lab.core.garment_reference_board import prepare_garment_board
 
 
 def test_disconnected_garments_enlarged_without_dropping_details():

@@ -3,9 +3,9 @@ import copy
 import json
 import numpy as np
 import pytest
-from genai_lab.style_redraw_arm_evidence import assess_arm_evidence
-from genai_lab.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy
-from genai_lab.style_redraw_correction_evidence import guard_correction_anatomy
+from genai_lab.core.style_redraw_arm_evidence import assess_arm_evidence
+from genai_lab.core.style_redraw_anatomy import assess_hands, attach_arm_evidence, candidate_anatomy
+from genai_lab.core.style_redraw_correction_evidence import guard_correction_anatomy
 
 
 def record():
@@ -111,7 +111,7 @@ def test_scale_independent_geometry_and_small_detection_jitter():
 
 
 def test_elbow_boundary_detected_without_visible_hand_boundary():
-    from genai_lab.style_redraw_arm_evidence import assess_arm_framing
+    from genai_lab.core.style_redraw_arm_evidence import assess_arm_framing
     a = record()
     a['arm_evidence']['arms'][0]['joints']['elbow']['x'] = 1
     f = assess_arm_framing(a['arm_evidence']['arms'], [d['box'] for d in a['detections']], 100, 100)
@@ -121,7 +121,7 @@ def test_elbow_boundary_detected_without_visible_hand_boundary():
 
 @pytest.mark.parametrize('phase', ['autofix', 'face-seed42', 'colour-seed42', 'furry-seed42'])
 def test_product_inspector_persists_pairwise_evidence(tmp_path, monkeypatch, phase):
-    from genai_lab import style_redraw_worker as w
+    from genai_lab.app.workers import style_redraw_worker as w
     a = record()
     p = dict(state='observed', points=[[[50, 10], [50, 30], [30, 30], [20, 50], [10, 70],
                                   [70, 30], [80, 50], [90, 70]]], scores=[[.9] * 8])
@@ -136,6 +136,6 @@ def test_product_inspector_persists_pairwise_evidence(tmp_path, monkeypatch, pha
 
 
 def test_wrong_candidate_pairing_fails_before_detector(tmp_path):
-    from genai_lab.style_redraw_worker import inspect_anatomy
+    from genai_lab.app.workers.style_redraw_worker import inspect_anatomy
     with pytest.raises(ValueError, match='기록 수'):
         inspect_anatomy(tmp_path, [np.zeros((2, 2, 3), np.uint8)], {}, 'autofix', previous=[])

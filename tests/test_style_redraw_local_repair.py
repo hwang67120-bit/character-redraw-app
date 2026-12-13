@@ -4,14 +4,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from PIL import Image
-from genai_lab.style_redraw_local_repair import (
+from genai_lab.core.style_redraw_local_repair import (
     RepairBudget, build_repair_mask, create_shared_inpaint,
     propose_local_repair, restore_outside_mask, draw_shared_inpaint,
 )
-import genai_lab.style_redraw_repair_model as model_contract
-from genai_lab.style_redraw_quality import build_contract
-from genai_lab.style_redraw_arm_evidence import assess_arm_evidence
-from genai_lab.style_redraw_anatomy import assess_hands, attach_arm_evidence
+import genai_lab.core.style_redraw_repair_model as model_contract
+from genai_lab.core.style_redraw_quality import build_contract
+from genai_lab.core.style_redraw_arm_evidence import assess_arm_evidence
+from genai_lab.core.style_redraw_anatomy import assess_hands, attach_arm_evidence
 
 KINDS = {"blue_eyes": {"kind": "body", "body": 1}, "white_shirt": {"kind": "outfit", "outfit": 1}}
 SCORES = {"blue_eyes": .9, "white_shirt": .9}
@@ -258,8 +258,8 @@ def test_non_distilled_rejected():
 
 def test_draw_adapter_long_condition_reference_seed_cleanup(monkeypatch):
     import torch
-    import genai_lab.style_redraw_local_repair as m
-    import genai_lab.flux_prompt_delivery as d
+    import genai_lab.core.style_redraw_local_repair as m
+    import genai_lab.core.flux_prompt_delivery as d
     calls = {}
 
     class Inpaint:
@@ -470,7 +470,7 @@ def required_fist_plan():
 
 
 def test_raw_spatial_failure_stops_before_composite_and_preserves_raw(tmp_path, monkeypatch):
-    import genai_lab.style_redraw_local_repair as m
+    import genai_lab.core.style_redraw_local_repair as m
     after = record()
     after['detections'][0]['box'] = [1, 65, 16, 76]
     calls = []

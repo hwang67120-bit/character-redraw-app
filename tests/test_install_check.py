@@ -1,4 +1,4 @@
-"""설치 확인(genai_lab/install_check.py, 설계 6절) CPU 시험: 판정·기록·보고서·화면 글. 실제 생성(GPU)은 가짜로 바꾼다."""
+"""설치 확인(genai_lab/app/install_check.py, 설계 6절) CPU 시험: 판정·기록·보고서·화면 글. 실제 생성(GPU)은 가짜로 바꾼다."""
 import json
 import shutil
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from genai_lab import install_check as ic
+from genai_lab.app import install_check as ic
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,7 +127,7 @@ def test_record_refuses_a_used_work_folder(tmp_path):
 
 
 def test_shipped_case_is_intact_and_its_scene_is_allowed():
-    from genai_lab.free_generation import check_request
+    from genai_lab.core.free_generation import check_request
     case = ic.load_case()
     assert case["character_path"].is_file() and case["garment"] is None
     assert check_request(case["scene"])["ok"]
@@ -136,7 +136,7 @@ def test_shipped_case_is_intact_and_its_scene_is_allowed():
 
 
 def test_summary_text_for_each_state():
-    from genai_lab.install_check_ui import summary_text
+    from genai_lab.ui.install_check_ui import summary_text
     assert "기준 결과가 없어" in summary_text(dict(state="no_reference", message="기록 전"))
     assert "그리지 못해" in summary_text(dict(state="generation_failed", message="모델 없음"))
     done = dict(state="done", overall="similar", seconds=301.2, system=dict(gpu="RTX 4060, 551.0, 8188 MiB"),
@@ -150,7 +150,7 @@ def test_summary_text_for_each_state():
 
 def test_window_shows_a_finished_report(tmp_path):
     from PySide6.QtWidgets import QApplication
-    from genai_lab.install_check_ui import InstallCheckWindow
+    from genai_lab.ui.install_check_ui import InstallCheckWindow
     app = QApplication.instance() or QApplication([])
     window = InstallCheckWindow(out_root=tmp_path)
     assert window.start_button.isEnabled() and not window.cancel_button.isEnabled()

@@ -2,8 +2,8 @@
 비율을 망가뜨리는 카메라·번지는 안개 없음, 조명 설계·색 구성(배경과 조명에만)·표정 포함."""
 import pytest
 
-from genai_lab.free_generation import check_request, free_conditions, mentions_background, request_conflicts
-from genai_lab.scene_composer import (
+from genai_lab.core.free_generation import check_request, free_conditions, mentions_background, request_conflicts
+from genai_lab.core.scene_composer import (
     ACTIONS, CAMERA, EXPRESSIONS, LIGHTING, TIME, VERSION, WEATHER, compose_scene, complete_user_scene,
 )
 
@@ -16,7 +16,7 @@ def test_same_seed_same_scene_and_many_different_scenes():
 
 def test_v8_only_smiling_expressions_so_the_mouth_is_drawn():
     """D-251: 무표정은 새 그림체에서 입이 흐린 점으로만 남았다(S70~S73) → 미소 계열만 남긴다."""
-    from genai_lab.scene_composer import NEUTRAL_EXPRESSIONS_REMOVED
+    from genai_lab.core.scene_composer import NEUTRAL_EXPRESSIONS_REMOVED
     assert len(EXPRESSIONS) == 6 and all("smile" in e or "grin" in e for e in EXPRESSIONS)
     assert not set(NEUTRAL_EXPRESSIONS_REMOVED) & set(EXPRESSIONS)
     texts = " ".join(compose_scene(s)["text"] for s in range(500))
@@ -26,7 +26,7 @@ def test_v8_only_smiling_expressions_so_the_mouth_is_drawn():
 
 def test_v3_drops_what_the_user_marked_as_failing():
     """D-232: 앉기·무릎 꿇기·웅크리기, 강한 역광·렌즈 번짐·강한 측광, 진한 색 조합, 교실을 뺐다(사용자 60장 판정)."""
-    from genai_lab.scene_composer import INDOOR, PALETTES
+    from genai_lab.core.scene_composer import INDOOR, PALETTES
     texts = " ".join(compose_scene(s)["text"] for s in range(2000))
     for word in (
         "sitting", "kneeling", "crouching", "lens glow", "strong side light", "crimson", "deep blue", "classroom"
@@ -85,7 +85,7 @@ def test_user_scene_gets_a_setting_only_when_it_has_none():
 
 def test_v9_random_actions_are_the_five_judged_ones_without_held_objects():
     """인체 단계 종료(2026-11-10): 무작위는 1·5·6·10·13번만(손에 물건을 든 우산·책·찻잔·쇼핑백은 사용자 결정으로 뺌). 17개 문장은 그대로 남는다(직접 요청·기록 재현용)."""
-    from genai_lab.scene_composer import RANDOM_ACTION_NUMBERS, RANDOM_ACTIONS
+    from genai_lab.core.scene_composer import RANDOM_ACTION_NUMBERS, RANDOM_ACTIONS
     assert len(ACTIONS) == 17 and RANDOM_ACTION_NUMBERS == (1, 5, 13)
     assert RANDOM_ACTIONS == tuple(ACTIONS[n - 1] for n in RANDOM_ACTION_NUMBERS)
     seen = {compose_scene(seed)["parts"]["action"] for seed in range(600)}
@@ -110,14 +110,14 @@ def test_v9_random_actions_are_the_five_judged_ones_without_held_objects():
 
 
 def test_direct_request_warning_tells_but_never_blocks():
-    from genai_lab.scene_composer import JUDGED_WARNING, UNJUDGED_WARNING, direct_request_warning
+    from genai_lab.core.scene_composer import JUDGED_WARNING, UNJUDGED_WARNING, direct_request_warning
     assert direct_request_warning("glancing over the shoulder on a bridge") == JUDGED_WARNING
     assert direct_request_warning("다리 위에서 뒤를 돌아보는") == JUDGED_WARNING
     assert direct_request_warning("공원을 걷는") == JUDGED_WARNING and direct_request_warning("standing on tiptoes") == JUDGED_WARNING
     assert direct_request_warning("giving a peace sign") == UNJUDGED_WARNING and direct_request_warning("쇼핑백을 든") == UNJUDGED_WARNING
     assert direct_request_warning("") == "" and direct_request_warning(None) == ""
     assert direct_request_warning("비 오는 밤거리에서 우산을 들고 서 있는") == ""
-    from genai_lab.scene_composer import CAUTION_WARNING
+    from genai_lab.core.scene_composer import CAUTION_WARNING
     for number in (1, 5, 6, 7, 10):                                               # 남긴 보통 동작과 우산(인체 6/6)은 알림이 없다
         assert direct_request_warning(ACTIONS[number - 1]) == "", number
 
@@ -134,7 +134,7 @@ def test_direct_request_warning_tells_but_never_blocks():
 
 
 def test_composed_scene_caution_only_for_the_weak_kept_action():
-    from genai_lab.scene_composer import CAUTION_WARNING, composed_scene_caution
+    from genai_lab.core.scene_composer import CAUTION_WARNING, composed_scene_caution
     by_action = {}
     for seed in range(600):
         scene = compose_scene(seed)
